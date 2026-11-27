@@ -51,7 +51,7 @@ describe("CallToActionForm analytics in production", () => {
         await user.type(screen.getByLabelText("Email"), "ada@example.com");
         await user.click(screen.getByRole("button", { name: "Subscribe" }));
 
-        expect(await screen.findAllByText("That didn't work for some reason. Try again.")).toHaveLength(2);
+        expect(await screen.findAllByText("That didn't work for some reason. Try again.")).toHaveLength(1);
         expect((window as any).gtag).toHaveBeenCalledWith("event", "form_submission", {
             event_category: "engagement",
             event_label: "error",

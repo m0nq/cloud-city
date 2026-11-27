@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 jest.mock("@/utils/api/mailer-actions", () => ({
@@ -33,6 +33,28 @@ describe("CallToActionForm", () => {
         expect(await screen.findByText("Gotta name...?")).toBeInTheDocument();
         expect(await screen.findByText("We'll need an valid email")).toBeInTheDocument();
         expect(mockSubscribeMember).not.toHaveBeenCalled();
+    });
+
+    it("forwards native required, invalid and error-description semantics", async () => {
+        const user = userEvent.setup();
+        render(<CallToActionForm />);
+
+        const firstName = screen.getByLabelText("First Name");
+        const email = screen.getByLabelText("Email");
+
+        expect(firstName).toBeRequired();
+        expect(firstName).toHaveAttribute("aria-required", "true");
+        expect(email).toBeRequired();
+        expect(email).toHaveAttribute("aria-required", "true");
+
+        await user.click(screen.getByRole("button", { name: "Subscribe" }));
+
+        expect(firstName).toHaveAttribute("aria-invalid", "true");
+        expect(firstName).toHaveAttribute("aria-describedby", "firstName-error");
+        expect(document.getElementById("firstName-error")).toHaveTextContent("Gotta name...?");
+        expect(email).toHaveAttribute("aria-invalid", "true");
+        expect(email).toHaveAttribute("aria-describedby", "email-error");
+        expect(document.getElementById("email-error")).toHaveTextContent("We'll need an valid email");
     });
 
     it("shows validation errors for invalid first and last names", async () => {
@@ -80,6 +102,7 @@ describe("CallToActionForm", () => {
             other: "",
         });
         expect(await screen.findByText(/Check your email to confirm your subscription/i)).toBeInTheDocument();
+        expect(screen.getByRole("status")).toHaveTextContent(/Check your email to confirm your subscription/i);
         expect((window as any).gtag).not.toHaveBeenCalled();
     });
 
@@ -93,7 +116,37 @@ describe("CallToActionForm", () => {
         await user.type(screen.getByLabelText("Email"), "ada@example.com");
         await user.click(screen.getByRole("button", { name: "Subscribe" }));
 
-        expect(await screen.findAllByText("That didn't work for some reason. Try again.")).toHaveLength(2);
+        expect(await screen.findAllByText("That didn't work for some reason. Try again.")).toHaveLength(1);
+        expect(screen.getByRole("alert")).toHaveAttribute("id", "signup-form-error");
+        expect(document.querySelector("form")).toHaveAttribute("aria-describedby", "signup-form-error");
         expect((window as any).gtag).not.toHaveBeenCalled();
+    });
+
+    it("prevents concurrent duplicate calls and exposes pending feedback", async () => {
+        const user = userEvent.setup();
+        let resolveSubmission: (value: { ok: boolean }) => void = () => undefined;
+        mockSubscribeMember.mockImplementationOnce(
+            () => new Promise(resolve => {
+                resolveSubmission = resolve;
+            }),
+        );
+
+        render(<CallToActionForm />);
+
+        await user.type(screen.getByLabelText("First Name"), "Ada");
+        await user.type(screen.getByLabelText("Email"), "ada@example.com");
+        const form = screen.getByRole("button", { name: "Subscribe" }).closest("form");
+        const submit = screen.getByRole("button", { name: "Subscribe" });
+
+        await user.click(submit);
+        expect(submit).toBeDisabled();
+        expect(submit).toHaveAttribute("aria-busy", "true");
+        expect(submit).toHaveTextContent("Submitting");
+
+        fireEvent.submit(form as HTMLFormElement);
+        expect(mockSubscribeMember).toHaveBeenCalledTimes(1);
+
+        resolveSubmission({ ok: true });
+        expect(await screen.findByText(/Check your email to confirm your subscription/i)).toBeInTheDocument();
     });
 });

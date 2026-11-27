@@ -1,4 +1,5 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 jest.mock("next/dynamic", () => {
     const React = require("react");
@@ -53,15 +54,21 @@ describe("SignupSection", () => {
         (global as any).IntersectionObserver = MockIntersectionObserver;
     });
 
-    it("renders static signup content and keeps form hidden before visibility trigger", () => {
+    it("renders the relationship surface and keeps email content hidden before disclosure activation", () => {
         render(<SignupSection />);
 
         expect(screen.getByRole("heading", { name: "Join Us!" })).toBeInTheDocument();
-        expect(screen.getByTestId("signup-content")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Follow on Partiful" })).toHaveAttribute(
+            "href",
+            "https://partiful.com/u/DP5LUHhnO6h071bspIY6",
+        );
+        expect(screen.getByText("Prefer email updates?")).toBeInTheDocument();
+        expect(screen.queryByTestId("signup-content")).not.toBeInTheDocument();
         expect(screen.queryByTestId("call-to-action-form")).not.toBeInTheDocument();
     });
 
-    it("preloads and then renders the dynamic form when observers fire", async () => {
+    it("preloads without exposing the form, then renders it after disclosure activation", async () => {
+        const user = userEvent.setup();
         render(<SignupSection />);
         const dynamicModule = jest.requireMock("next/dynamic");
         const dynamicPreload = dynamicModule.default.__preload as jest.Mock;
@@ -69,42 +76,31 @@ describe("SignupSection", () => {
         const preloadObserver = MockIntersectionObserver.instances.find(
             observer => observer.rootMargin === "500px",
         );
-        const visibilityObserver = MockIntersectionObserver.instances.find(
-            observer => observer.rootMargin === "100px",
-        );
-
         expect(preloadObserver).toBeDefined();
-        expect(visibilityObserver).toBeDefined();
 
         act(() => {
             preloadObserver?.trigger(false);
         });
         expect(dynamicPreload).toHaveBeenCalledTimes(1);
         expect(preloadObserver?.disconnect).toHaveBeenCalledTimes(1);
+        expect(screen.queryByTestId("call-to-action-form")).not.toBeInTheDocument();
 
-        act(() => {
-            visibilityObserver?.trigger(true);
-        });
+        await user.click(screen.getByText("Prefer email updates?"));
 
         await waitFor(() => {
             expect(screen.getByTestId("call-to-action-form")).toBeInTheDocument();
         });
-        expect(visibilityObserver?.disconnect).toHaveBeenCalledTimes(1);
     });
 
-    it("disconnects both observers on unmount", () => {
+    it("disconnects the preload observer on unmount", () => {
         const { unmount } = render(<SignupSection />);
 
         const preloadObserver = MockIntersectionObserver.instances.find(
             observer => observer.rootMargin === "500px",
         );
-        const visibilityObserver = MockIntersectionObserver.instances.find(
-            observer => observer.rootMargin === "100px",
-        );
 
         unmount();
 
         expect(preloadObserver?.disconnect).toHaveBeenCalled();
-        expect(visibilityObserver?.disconnect).toHaveBeenCalled();
     });
 });

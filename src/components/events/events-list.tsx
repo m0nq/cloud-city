@@ -141,8 +141,15 @@ export const EventsList = () => {
                                 <div className={styles.contentContainer}>
                                     <h4 className={styles.h4}>No upcoming events</h4>
                                     <p className={styles.paragraph}>
-                                        Sign up for our newsletter to get the latest.{" "}
-                                        <Link href="/#sign-up">☝🏽</Link>
+                                        Stay connected for future gatherings.
+                                    </p>
+                                    <p className={styles.paragraph}>
+                                        <Link href="https://partiful.com/u/DP5LUHhnO6h071bspIY6">
+                                            Follow us on Partiful <span aria-hidden="true">↗</span>
+                                        </Link>
+                                    </p>
+                                    <p className={styles.paragraph}>
+                                        <Link href="/#sign-up">Other ways to stay connected</Link>
                                     </p>
                                 </div>
                             </div>

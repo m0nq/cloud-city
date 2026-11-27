@@ -113,6 +113,15 @@ describe("EventsList", () => {
         render(<EventsList />);
 
         expect(await screen.findByText("No upcoming events")).toBeInTheDocument();
+        expect(screen.getByText("Stay connected for future gatherings.")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: /Follow us on Partiful/i })).toHaveAttribute(
+            "href",
+            "https://partiful.com/u/DP5LUHhnO6h071bspIY6",
+        );
+        expect(screen.getByRole("link", { name: "Other ways to stay connected" })).toHaveAttribute(
+            "href",
+            "/#sign-up",
+        );
     });
 
     it("renders fallback address and empty excerpt when optional event fields are missing", async () => {

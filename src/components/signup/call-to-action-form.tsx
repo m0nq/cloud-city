@@ -1,5 +1,6 @@
 import { ChangeEvent } from 'react';
 import { useState } from 'react';
+import { useRef } from 'react';
 import { memo } from 'react';
 import { useFormik } from 'formik';
 
@@ -55,7 +56,10 @@ const MemoizedInput = memo(({
         onChange,
         className,
         label,
-        error
+        error,
+        required = false,
+        ariaRequired = false,
+        ariaDescribedBy
     }: {
         id: string;
         name: string;
@@ -66,6 +70,9 @@ const MemoizedInput = memo(({
         className: string;
         label: string;
         error?: string;
+        required?: boolean;
+        ariaRequired?: boolean;
+        ariaDescribedBy?: string;
     }) => (
         <>
             <label className={styles.label} htmlFor={id}>
@@ -77,8 +84,12 @@ const MemoizedInput = memo(({
                 name={name}
                 className={className}
                 placeholder={placeholder}
-                value={value} />
-            {error && <ErrorMessage message={error} />}
+                value={value}
+                required={required}
+                aria-required={ariaRequired || undefined}
+                aria-invalid={Boolean(error)}
+                aria-describedby={ariaDescribedBy || (error ? `${id}-error` : undefined)} />
+            {error && <ErrorMessage id={`${id}-error`} message={error} role="alert" />}
         </>
     )
 );
@@ -86,6 +97,7 @@ const MemoizedInput = memo(({
 MemoizedInput.displayName = 'MemoizedInput';
 
 const CallToActionForm = memo(() => {
+    const submissionInFlight = useRef<Promise<void> | null>(null);
     const [state, setState] = useState({
         success: false,
         error: false,
@@ -98,35 +110,52 @@ const CallToActionForm = memo(() => {
         validateOnBlur: true,
         validateOnChange: true,
         onSubmit: async values => {
-            const { ok } = await subscribeMember(values);
-
-            // Track form submission
-            if (isProduction && window.gtag) {
-                window.gtag('event', 'form_submission', {
-                    event_category: 'engagement',
-                    event_label: ok ? 'success' : 'error'
-                });
+            if (submissionInFlight.current) {
+                return submissionInFlight.current;
             }
 
-            setState({
-                success: ok,
-                error: !ok,
-                message: ok ? 'Sign up was a success' : 'That didn\'t work for some reason. Try again.'
-            });
+            const request = (async () => {
+                const { ok } = await subscribeMember(values);
+
+                // Track form submission
+                if (isProduction && window.gtag) {
+                    window.gtag('event', 'form_submission', {
+                        event_category: 'engagement',
+                        event_label: ok ? 'success' : 'error'
+                    });
+                }
+
+                setState({
+                    success: ok,
+                    error: !ok,
+                    message: ok ? 'Sign up was a success' : 'That didn\'t work for some reason. Try again.'
+                });
+            })();
+
+            submissionInFlight.current = request;
+            try {
+                await request;
+            } finally {
+                submissionInFlight.current = null;
+            }
         }
     });
 
     return (
         <div className={styles.formContainer}>
             {state?.success ? (
-                <div className={styles.message}>
+                <div className={styles.message} role="status" aria-live="polite">
                     <p>
                         Check your email to confirm your subscription (double check your
                         spam and filters if you don&apos;t see it right away). 💖
                     </p>
                 </div>
             ) : (
-                <form className={styles.form} onSubmit={handleSubmit}>
+                <form
+                    className={styles.form}
+                    onSubmit={handleSubmit}
+                    noValidate
+                    aria-describedby={state.error ? 'signup-form-error' : undefined}>
                     <MemoizedInput
                         id="firstName"
                         name="firstName"
@@ -136,9 +165,9 @@ const CallToActionForm = memo(() => {
                         className={styles.input}
                         label="First Name"
                         error={errors.firstName}
-                        aria-required="true"
-                        aria-invalid={!!errors.firstName}
-                        aria-describedby={errors.firstName ? 'firstName-error' : undefined} />
+                        required
+                        ariaRequired
+                        ariaDescribedBy={errors.firstName ? 'firstName-error' : undefined} />
                     <MemoizedInput
                         id="lastName"
                         name="lastName"
@@ -156,19 +185,19 @@ const CallToActionForm = memo(() => {
                         onChange={handleChange}
                         className={styles.input}
                         label="Email"
-                        error={errors.email} />
+                        error={errors.email}
+                        required
+                        ariaRequired
+                        ariaDescribedBy={errors.email ? 'email-error' : undefined} />
                     <input type="text"
                         placeholder="Other"
                         className={styles.honeyPot}
                         onChange={handleChange}
                         name="other" />
-                    {state.error && <ErrorMessage message={state.message} />}
+                    {state.error && <ErrorMessage id="signup-form-error" message={state.message} role="alert" />}
                     <Button isPending={isSubmitting} className={styles.submitButton} type="submit" />
                 </form>
             )}
-            <p aria-live="polite" className="sr-only" role="status">
-                {state?.message}
-            </p>
         </div>
     );
 });
