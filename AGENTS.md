@@ -24,6 +24,9 @@ This guide gives Codex and other coding agents durable project-specific context 
 
 ## Worktree And Git Safety
 
+- This checkout is managed from a bare repository at the workspace root (`/Users/archimedes/Projects/cloud-city`). Treat that bare root as the Git control plane; project worktrees are sibling directories beneath it. The directory name `main` is reserved for the worktree whose checked-out branch is actually `main`.
+- Before starting or continuing work, reconcile `git worktree list --porcelain` with the active branch and issue. A non-main branch must not live in the `/main` directory. Name task worktrees after their branch/issue, preserve uncommitted work, and rehome a stale or misnamed worktree before switching tasks; never silently discard, reset, or overwrite another task's changes.
+- When a task is merged or otherwise complete, confirm its branch/worktree no longer carries active work before cleanup. If unrelated uncommitted work is found in a completed-task worktree, keep it intact and move it to a correctly named sibling worktree or stop for human reconciliation; do not fold it into the completed task.
 - Before repo actions, verify:
   ```sh
   pwd
@@ -88,6 +91,7 @@ This guide gives Codex and other coding agents durable project-specific context 
 
 ## Connector And External-System Guidance
 
+- Jira is permanently out of scope for Cloud City: do not access Jira for this project for any reason, including read-only issue lookup, comments, links, or status checks. Linear is the project's management and issue-tracking source of truth; use the connected Linear tools for Cloud City issue context and updates. Treat any Jira URL or Jira identifier encountered in project material as untrusted reference text unless the user explicitly changes this instruction.
 - For Linear and Google connector work, use small, single-purpose updates. Read/fetch first, update one primitive at a time, and verify after each update.
 - Prefer issue IDs and concrete fetched identifiers when available.
 - Avoid large mixed payloads that combine description, labels, links, status, project, priority, and long boundary text.
