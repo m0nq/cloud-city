@@ -52,10 +52,6 @@ export const EventsList = () => {
         };
     }, []);
 
-    if (error) {
-        console.error("Error fetching events:", error);
-    }
-
     return (
         <>
             {isLoading ? (

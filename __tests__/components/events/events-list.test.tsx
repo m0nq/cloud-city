@@ -161,7 +161,8 @@ describe("EventsList", () => {
         expect(await screen.findByText("There was a problem loading the events. Reload the page to try again.")).toBeInTheDocument();
 
         await waitFor(() => {
-            expect(consoleErrorSpy).toHaveBeenCalled();
+            expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
+            expect(consoleErrorSpy).toHaveBeenCalledWith("Error fetching events:", expect.any(Error));
         });
 
         consoleErrorSpy.mockRestore();
