@@ -33,4 +33,9 @@ describe("app/(main)/page", () => {
         expect(screen.getByTestId("dynamic-section-4")).toBeInTheDocument();
     });
 
+    it("keeps the relationship section eligible for server rendering", () => {
+        const dynamicMock = jest.requireMock("next/dynamic").default as jest.Mock;
+
+        expect(dynamicMock.mock.calls[0]?.[1]).toBeUndefined();
+    });
 });

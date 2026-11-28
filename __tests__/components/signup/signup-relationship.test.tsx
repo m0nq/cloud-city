@@ -19,6 +19,17 @@ describe("SignupRelationship", () => {
         expect(screen.queryByTestId("email-content")).not.toBeInTheDocument();
     });
 
+    it("extends the outer ornament lines around the preserved central peak", () => {
+        render(
+            <SignupRelationship>
+                <div>Email form</div>
+            </SignupRelationship>,
+        );
+
+        expect(document.querySelectorAll('svg[viewBox="0 0 100 42"]')).toHaveLength(2);
+        expect(document.querySelector('svg[viewBox="112 0 76 42"]')).toBeInTheDocument();
+    });
+
     it("preserves the mounted email content and entered values through close and reopen", async () => {
         const user = userEvent.setup();
 

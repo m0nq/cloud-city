@@ -19,14 +19,30 @@ export const SignupRelationship = ({ children }: SignupRelationshipProps) => {
 
     return (
         <section className={styles.relationship} aria-labelledby="join-title">
-            <svg className={styles.geometry} viewBox="0 0 300 42" aria-hidden="true">
-                <g stroke="currentColor" fill="none" strokeWidth="0.8">
-                    <path d="M8 35H112L150 3L188 35H292" />
-                    <path d="M39 28H115L150 0L185 28H261" />
-                    <path d="M125 35L150 14L175 35Z" />
-                </g>
-            </svg>
-            <h2 className={styles.h2} id="join-title">Join Us!</h2>
+            <div className={styles.geometry} aria-hidden="true">
+                <svg className={styles.geometryLine} viewBox="0 0 100 42" preserveAspectRatio="none">
+                    <g stroke="currentColor" fill="none" strokeWidth="0.8">
+                        <path d="M0 35H100" />
+                        <path d="M0 28H100" />
+                    </g>
+                </svg>
+                <svg className={styles.geometryPeak} viewBox="112 0 76 42">
+                    <g stroke="currentColor" fill="none" strokeWidth="0.8">
+                        <path d="M112 35L150 3L188 35" />
+                        <path d="M115 28L150 0L185 28" />
+                        <path d="M125 35L150 14L175 35Z" />
+                    </g>
+                </svg>
+                <svg className={styles.geometryLine} viewBox="0 0 100 42" preserveAspectRatio="none">
+                    <g stroke="currentColor" fill="none" strokeWidth="0.8">
+                        <path d="M0 35H100" />
+                        <path d="M0 28H100" />
+                    </g>
+                </svg>
+            </div>
+            <h2 className={styles.h2} id="join-title">
+                Join Us!
+            </h2>
             <p className={styles.intro}>Discover what&apos;s next for Cloud City.</p>
             <div className={styles.actions}>
                 <a className={styles.partiful} href={PARTIFUL_PROFILE_URL}>
@@ -39,7 +55,8 @@ export const SignupRelationship = ({ children }: SignupRelationshipProps) => {
                                 strokeWidth="1.6"
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
-                                fill="none" />
+                                fill="none"
+                            />
                         </svg>
                         <span className={styles.glint}>
                             <svg viewBox="0 0 20 20" aria-hidden="true">

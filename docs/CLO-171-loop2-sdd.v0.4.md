@@ -5,59 +5,58 @@ Accountable issue: [CLO-171](https://linear.app/cloud-city-fest/issue/CLO-171/ma
 Related accessibility owner: [CLO-174](https://linear.app/cloud-city-fest/issue/CLO-174/website-restore-signup-error-accessibility-and-footer-social-link)
 Status: Founder-authorized final bounded corrective increment; contextual acceptance remains pending
 
-## Authority and amendment status
+## Authority and provenance
 
-This document preserves all unaffected requirements in [Loop 2 SDD v0.3](./CLO-171-loop2-sdd.v0.3.md) and amends only the responsive ornament, animated-background contrast, and preview-verification requirements below. It is an integration refinement, not a new creative exploration, marketing-strategy change, alternate composition, or accepted-master revision.
+This document preserves unaffected requirements in [Loop 2 SDD v0.3](./CLO-171-loop2-sdd.v0.3.md) and amends only the final responsive ornament, relationship-specific contrast investigation, and preview-verification requirements. It is not a new creative exploration, marketing-strategy change, or accepted-master revision.
 
-Accepted creative direction remains A2 and Original 01. No navbar, hero, surrounding-section, copy, hierarchy, Partiful destination, email-provider, footer, or CLO-174 ownership change is authorized by this amendment.
-
-Authoritative sources:
-
-- [CLO-171](https://linear.app/cloud-city-fest/issue/CLO-171/marketing-reconcile-governed-digital-portfolio-and-necessary-audience)
-- [CLO-174](https://linear.app/cloud-city-fest/issue/CLO-174/website-restore-signup-error-accessibility-and-footer-social-link)
-- [approved review folder](https://drive.google.com/drive/folders/1Xq_Di2_2NJdnNvWdKtWUHyGzwmKi1uR1)
-- [Founder-accepted creative v0.3](https://drive.google.com/file/d/1kdm0_n0R4JYGUIIANkZP6rUOGEylTEO5/view)
-- [Design Context Reference v1.0](https://docs.google.com/document/d/1fGEBKzUrBFkFwwFNXEcw0QY_kuEyRIUqg01FLU52oeA/edit)
-- [Design Evaluation Guide v0.1, including §6.1](https://docs.google.com/document/d/17sVNxhuKAgIPrSdvGuDzvkFNgVLvmOv5nhWPSi6qxJc/edit)
-
-## Provenance and execution boundary
+Accepted creative direction remains A2 and Original 01.
 
 - Repository: `m0nq/cloud-city`
 - Feature base: `24b6dc34e331b3873b9c877cfe11fdc50a8a9d75`
-- Expected remote main: `4bced56a720f07edd4416a4cd396cac4c873a12f`
-- Previous candidate: `d40881e3e9b239924deaea32120f6f04ee8aba86`
+- Last reviewed candidate: `d40881e3e9b239924deaea32120f6f04ee8aba86`
+- Reconciled pre-increment HEAD: `b7a84265c11c45912fa0f0cd017e16fbb5028957`
 - Branch: `mw/CLO-171-relationship-experience`
 - Worktree: `/Users/archimedes/Projects/cloud-city/mw-CLO-171-relationship-experience`
-- Runtime: Node `24.14.1`, Corepack `0.34.6`, pnpm `11.9.0`
-- Install policy: reuse existing `node_modules`; no install is required when present; if separately authorized, use frozen-lockfile installation only
+- Runtime target: Node `24.14.1`, Corepack `0.34.6`, pnpm `11.9.0`
 
-Only the existing feature worktree may change. Main, the governance worktree, and unrelated sibling worktrees remain outside scope. Do not amend or rewrite prior commits. Git configuration repair remains separately governed; do not change `core.bare`, worktree registration, shell configuration, or bootstrap helpers.
+The native bare-repository registry recognizes the candidate worktree at the expected sibling path. The pre-increment HEAD differed from the last reviewed SHA because the earlier bounded correction had already been committed; the remaining tracked edits were preserved and reconciled before this increment. Git configuration repair remains separately governed.
 
-## User outcome and unchanged implementation baseline
+Authoritative references: [CLO-171](https://linear.app/cloud-city-fest/issue/CLO-171/marketing-reconcile-governed-digital-portfolio-and-necessary-audience), [CLO-174](https://linear.app/cloud-city-fest/issue/CLO-174/website-restore-signup-error-accessibility-and-footer-social-link), [approved review folder](https://drive.google.com/drive/folders/1Xq_Di2_2NJdnNvWdKtWUHyGzwmKi1uR1), [Founder-accepted creative v0.3](https://drive.google.com/file/d/1kdm0_n0R4JYGUIIANkZP6rUOGEylTEO5/view), [Design Context Reference v1.0](https://docs.google.com/document/d/1fGEBKzUrBFkFwwFNXEcw0QY_kuEyRIUqg01FLU52oeA/edit), and [Design Evaluation Guide v0.1 §6.1](https://docs.google.com/document/d/17sVNxhuKAgIPrSdvGuDzvkFNgVLvmOv5nhWPSi6qxJc/edit).
+
+## User outcome and integration baseline
 
 A visitor understands how to stay connected with future Cloud City gatherings, sees Partiful as the primary relationship action, and can intentionally disclose the existing email signup as a secondary path without implicit cross-enrollment.
 
 The homepage remains Banner → `SignupSection` → Mission → Events → Sustainability. `SignupSection` owns `#sign-up`; `SignupRelationship` owns the open A2 composition; `CallToActionForm` remains the existing Formik/provider-backed form; `newsletter-signup-provider.ts` remains the MailerLite boundary; and `EventsList` retains distinct loading, failure, populated, and empty branches.
 
+The smallest maintainable integration is the existing CSS/SVG refinement plus targeted regression tests. No new abstraction, provider, tracking event, dependency, Cypress infrastructure, or production integration is introduced.
+
 ## Amendment 1 — responsive architectural ornament
 
-At every supported breakpoint, the rendered ornament must be at least as wide as the primary Partiful CTA and no wider than the relationship content container. The existing centered peak geometry, angles, delicate linework, and accepted mobile composition remain unchanged. The CSS width contract uses the available content width up to the existing desktop cap rather than leaving the ornament at a fixed narrow mobile width. The responsive scaling is uniform, preserving the SVG viewBox proportions rather than distorting the peak.
+At every supported breakpoint, the rendered ornament is at least as wide as the primary Partiful CTA and no wider than the relationship content container. The mobile ornament container is capped at the CTA width (`21.25rem`); the desktop ornament is capped at `35rem`, while the desktop Partiful CTA is capped at `27.5rem`.
 
-The open and closed email states must preserve stable ornament/CTA proportions and must not create horizontal overflow. Use the smallest CSS/SVG adjustment consistent with the existing CSS-module and inline-SVG conventions.
+The central peak keeps its accepted `viewBox="112 0 76 42"`, angles, line weights, and geometry. Two flexible SVG line segments extend the outer horizontal linework to the responsive container. The central peak is not stretched to satisfy the width contract. The same relationship holds when the email disclosure is closed or open, and no horizontal overflow is introduced.
+
+The relationship container and touched responsive sizes use equivalent `rem` values where they express scalable layout. Pixel values remain only where exact optical or hairline precision is intentional.
 
 ## Amendment 2 — animated-background contrast
 
-The actual preview uses the existing tsparticles layer with source colors `#98DDFC`, `#5b17ef`, and `#c5c0c3`, animated opacity, blur, and transparent layering over body `#1f1b21`. Browser inspection visibly showed bright cyan, silver, and purple regions behind the relationship section and expanded form.
+The original animated cloud system remains unchanged. No relationship veil, attenuation layer, particle-color change, opacity change, or global background redesign is part of this increment.
 
-Evidence classification:
+Source evidence identifies the particle system as a transparent `@tsparticles` layer using cyan, violet, and silver source colors with animated opacity, blur, and movement. Theoretical compositing demonstrates a credible adverse-state risk: bright cyan/silver regions can reduce text contrast, but calculations are not rendered conformance evidence.
 
-- Theoretical calculation: at a representative particle opacity of `.7`, direct composite backgrounds produced bounded contrast as low as approximately `2.74:1` for white text over cyan and `3.20:1` over silver; cyan disclosure text and pink heading text were lower. These calculations are not universal rendered conformance results.
-- Actual rendered observation: the loopback preview visibly rendered bright cyan/silver/purple particle regions beneath the relationship copy and form. The browser extension exposes the canvas as an opaque DOM object without raw pixel readback, so exact per-pixel screenshot measurement is an Unknown in this environment.
-- Subjective observation: the bright particle field competes with the relationship copy and reduces the intended calm reading of the A2 section.
+The receiving browser inspection measured the static relationship surface over body `rgb(31, 27, 33)` as follows:
 
-The smallest localized correction is a soft, edge-fading atmospheric veil on the existing relationship section. It has no border, radius, enclosure, or new card surface; it does not redesign the particle system or alter Original 01. The center attenuation is sufficient to restore a dark reading under representative bright particle states while preserving visible peripheral atmosphere. Forced colors use `Canvas` for the veil fallback.
+| Element/state                             | Observed computed-color ratio | Classification                           |
+| ----------------------------------------- | ----------------------------: | ---------------------------------------- |
+| `Join Us!` pink heading / body            |                      `6.48:1` | actual static computed-style measurement |
+| supporting copy / body                    |                     `16.98:1` | actual static computed-style measurement |
+| email disclosure and focus outline / body |                     `11.39:1` | actual static computed-style measurement |
+| Partiful text / resting lavender surface  |                      `5.56:1` | actual static computed-style measurement |
 
-If future rendered pixel measurement demonstrates a WCAG 2.2 AA failure after this veil, stop and return the measured evidence to Design/Founder before increasing attenuation or making a consequential creative change. Evaluate heading, supporting copy, disclosure, focus indicators, and expanded-form text separately; inputs retain their existing solid field treatment.
+The rebuilt loopback preview exposed one rendered particle canvas, but the authorized browser inspection surface represented it as a DOM proxy without `getContext()` or pixel readback. Animated bright, silver, overlapping, and adverse frames were therefore not measured. Their contrast is **Unknown**, not pass or fail. The static measurements also do not prove contrast during motion, native zoom, or assistive-technology presentation.
+
+If a future isolated runtime exposes the real particle layer and confirms a consequential failure, return the measured evidence to Design and Founder. Any correction must be the smallest relationship-local treatment that preserves the original cloud system, open A2 composition, and exact Original 01 contract. Do not introduce an enclosed card or globally redesign the particle system.
 
 ## Unchanged creative, signup, and accessibility invariants
 
@@ -68,54 +67,59 @@ Retain exactly:
 3. primary `Follow on Partiful` to `https://partiful.com/u/DP5LUHhnO6h071bspIY6`
 4. secondary native disclosure `Prefer email updates?`
 
-Original 01 remains exact in the primary action: solid Deep Lavender `#8888DD`; accepted four-color 112-degree gradient and `.57` peak opacity; 520 ms spectral passage; directional arrow `translate(3px, -3px)` with the accepted 260 ms cubic-bezier transition; white 8×8 four-point glint; exact `animation: glint .19s .37s ease-out both;`; visible focus; touch activation; reduced-motion suppression; forced-colors fallback; and decorative SVGs hidden from assistive technology.
+Original 01 remains exact in the primary action: solid Deep Lavender `#8888DD`; accepted four-color 112-degree gradient; `.57` peak opacity; 520 ms spectral passage; directional arrow `translate(3px, -3px)` with its accepted 260 ms cubic-bezier transition; white 8×8 four-point glint; exact `animation: glint .19s .37s ease-out both;`; visible focus; touch activation; reduced-motion suppression; forced-colors fallback; and decorative SVGs hidden from assistive technology.
 
-Preserve existing signup accessibility and duplicate-submission protection. Valid values call `subscribeMember` once only after local validation; invalid values and the honeypot remain local-only; pending, provider-failure, confirmation, and analytics boundaries remain unchanged. CLO-174 remains separately owned and is not marked complete.
+Preserve existing signup accessibility and duplicate-submission protection. Valid values call `subscribeMember` once only after local validation; invalid values and the honeypot remain local-only; pending, provider-failure, confirmation, and analytics boundaries remain unchanged. CLO-174 retains ownership of its signup and footer remediation and is not marked complete.
 
 ## Amendment 3 — engineering and preview verification
 
-Keep CSS contract assertions scoped to their intended selectors where practical. Do not add a CSS parser, animation framework, testing dependency, permanent preview abstraction, or repository-wide browser infrastructure.
+Keep CSS contract assertions scoped to intended selectors. Do not add a CSS parser, animation framework, testing dependency, permanent preview abstraction, or repository-wide browser infrastructure.
 
-Reuse the existing Jest provider mocks and disposable loopback WordPress fixture. Browser interception or the CSP proxy alone is not server-side provider isolation. Do not perform valid provider submission, external account action, Partiful authentication/following, production WordPress access, or real analytics transmission. Do not copy `.env*` files or invoke bootstrap helpers that introduce credentials.
+Reuse the existing Jest provider mocks and the verified disposable loopback WordPress fixture. A CSP proxy or browser interception is not proof of server-side provider isolation. Do not perform valid provider submission, external account action, Partiful authentication/following, production WordPress access, or real analytics transmission. Do not copy `.env*` files or invoke bootstrap helpers that introduce credentials.
 
-Preview procedure:
+Verified temporary fixture files:
+
+- `/private/tmp/clo171-wordpress-fixture.js`
+- `/private/tmp/clo171-preview-csp-proxy.js`
+
+Safe local preview procedure, only after checking that the exact candidate build is being served:
 
 ```sh
 export PATH=/Users/archimedes/.nvm/versions/node/v24.14.1/bin:$PATH
 export COREPACK_HOME=/Users/archimedes/.cache/node/corepack
 export NEXT_TELEMETRY_DISABLED=1
 
-# Terminal 1: synthetic events only
+# Terminal 1: synthetic event responses only
 CLO171_WP_STATE=empty node /private/tmp/clo171-wordpress-fixture.js 4318
 
-# Terminal 2: existing candidate build, loopback WordPress only
+# Terminal 2: candidate build; loopback WordPress only
 cd /Users/archimedes/Projects/cloud-city/mw-CLO-171-relationship-experience
 WORDPRESS_API_URL=http://127.0.0.1:4318/graphql \
 CC_API_KEY= GA4_MEASUREMENT_ID= \
 corepack pnpm exec next start --hostname 127.0.0.1 --port 3400
 
-# Terminal 3: temporary CSP boundary; blocks external script execution
+# Terminal 3: temporary local CSP boundary; not server-side egress isolation
 node /private/tmp/clo171-preview-csp-proxy.js 3500 3400
 ```
 
-Safe browser URL: `http://127.0.0.1:3500/`. The parameterized fixture supports `?state=empty`, `populated`, `delayed`, and `failed` through a separate loopback preview. Stop only positively identified assignment processes by their exact command/PID; verify ports 4318, 3400, and 3500 are released afterward. Do not stop unrelated development processes.
+Safe browser URL: `http://127.0.0.1:3500/`. The fixture supports synthetic empty, populated, delayed, and failed event responses. Stop only positively identified assignment processes by exact command/PID and verify ports `4318`, `3400`, and `3500` are released. Do not stop unrelated development processes.
 
-## Acceptance IDs and validation
+## Acceptance IDs and TDD
 
 Existing v0.2/v0.3 acceptance IDs remain active. This amendment adds:
 
-- `CLO171-V04-RESP-01`: at 1440×900, intermediate desktop, 390×844, and 320×568, ornament width is no smaller than the primary CTA, no wider than its content container, and remains stable when email disclosure opens or closes.
-- `CLO171-V04-CON-01`: rendered bright particle states are investigated separately for heading, supporting copy, disclosure, focus, and expanded form; actual measurements, calculations, observations, and Unknowns are distinguished.
-- `CLO171-V04-CON-02`: any localized contrast treatment preserves open A2, visible atmosphere, Original 01, wrapping, keyboard focus, reduced motion, forced colors, and layout stability.
-- `CLO171-V04-REG-01`: existing selector ownership, exact optical values, signup boundaries, duplicate-submission guard, and event-state behavior remain covered.
+- `CLO171-V04-RESP-01`: at 1440×900, an intermediate desktop width, 390×844, and 320×568, the ornament is no smaller than the primary CTA, no wider than the relationship container, preserves the central peak, and remains stable through disclosure open/close.
+- `CLO171-V04-CON-01`: relationship contrast evidence distinguishes theoretical calculation, static rendered/computed measurement, animated rendered measurement, subjective observation, and Unknowns.
+- `CLO171-V04-CON-02`: any future localized contrast correction preserves the original cloud system, open A2, Original 01, wrapping, keyboard focus, reduced motion, forced colors, and layout stability.
+- `CLO171-V04-REG-01`: selector ownership, exact optical values, signup boundaries, duplicate-submission guard, and event-state behavior remain covered.
 
 TDD sequence:
 
-1. Red: add geometry-width and localized-veil contract assertions.
-2. Green: apply the smallest CSS-only responsive/contrast correction.
+1. Red: add geometry-structure and selector-ownership assertions.
+2. Green: apply the smallest SVG/CSS line-extension correction.
 3. Refactor only for a demonstrated duplication or maintainability issue.
 4. Run focused tests, then lint, typecheck, full Jest, and exact Turbopack build under the pinned runtime.
-5. Use deterministic browser inspection where supported; do not create another extensive screenshot package.
+5. Use deterministic browser inspection where supported; do not repeat screenshot-heavy collection.
 
 Required gates:
 
@@ -126,12 +130,14 @@ corepack pnpm test:runInBand
 corepack pnpm build
 ```
 
-Browser checks must cover resting, hover, active, focus, rapid entry/exit, keyboard, touch/no-hover, reduced motion, forced colors, responsive wrapping, disclosure open/close, and synthetic empty/loading/populated/failure event states. Native zoom, focused macOS VoiceOver, other browsers, physical devices, and real provider delivery remain human or later-implementation QA unless independently completed and recorded.
+Browser checks cover resting/hover/active/focus, rapid entry/exit, keyboard, touch/no-hover, reduced motion, forced colors, responsive wrapping, disclosure open/close, and synthetic empty/loading/populated/failure event states. Native zoom, focused macOS VoiceOver, other browsers, physical devices, and real provider delivery remain human or later implementation QA unless independently completed and recorded.
 
-## Human QA handoff and stop conditions
+Runtime evidence for the responsive contract: at 1440×900 the ornament measured `560px` wide against a `440px` Partiful CTA, with a `142px` central peak and no horizontal overflow; at 390×844 it measured `310px` against a `310px` CTA; at 320×568 it measured `240px` against a `240px` CTA. The 390×844 and 320×568 checks retained a `76px` central peak and remained overflow-free through disclosure open and close. The inspected browser reported no console errors.
 
-Founder QA should open the safe loopback URL at 1440×900, an intermediate width, 390×844, and 320×568; inspect ornament-to-CTA proportion, atmospheric contrast, optical motion, rapid re-entry, keyboard focus, disclosure behavior, native zoom, and VoiceOver reading/order. Do not click through to Partiful or submit valid signup data. Safe manual form checks are disclosure open/close, keyboard traversal, synthetic invalid values, and confirmation that invalid submission remains local. Provider pending/failure/confirmation and duplicate-valid behavior remain automated evidence unless a disposable server stub or denied egress is separately authorized.
+## Human QA, stop conditions, and handoff
 
-Stop if provenance, branch, worktree, parent/previous HEAD, isolation, accepted creative invariants, or full gates drift; if exact rendered contrast remains consequentially unresolved; or if a correction would require a card, particle redesign, provider mutation, credential access, dependency change, Git/shell configuration change, push, merge, deploy, or production action.
+Founder QA should inspect the safe loopback URL at 1440×900, an intermediate width, 390×844, and 320×568; verify ornament-to-CTA proportion, original atmosphere, optical motion, rapid re-entry, keyboard focus, disclosure behavior, native zoom, and focused VoiceOver. Do not follow Partiful or submit valid signup data. Safe manual form actions are disclosure open/close, keyboard traversal, synthetic invalid values, and confirmation that invalid submission stays local. Provider pending/failure/confirmation and duplicate-valid behavior remain automated evidence unless a disposable server stub or denied outbound egress is separately authorized.
 
-Return the new local candidate, exact base/previous/new SHA, scoped diff, acceptance-ID evidence, contrast findings and classifications, test results, preview start/stop procedure, remaining Unknowns, CLO-174 traceability, and self-review disposition. Contextual acceptance, integration to main, release, and production authority remain with independent CC / Web, CC / Design, Marketing, and Founder review.
+Stop if provenance, branch, worktree, base/previous HEAD, isolation, accepted creative invariants, or full gates drift; if rendered contrast becomes a consequential unresolved failure; or if a correction would require a card, cloud-system change, provider mutation, credential access, dependency/lockfile/CI change, Git or shell configuration change, push, merge, deploy, or production action.
+
+Return the exact new local SHA, scoped diff, acceptance-ID evidence, contrast classifications, gate results, preview start/stop procedure, remaining Unknowns, CLO-174 traceability, and self-review disposition. Contextual acceptance, integration to main, release, and production authority remain with independent CC / Web, CC / Design, Marketing, and Founder review.

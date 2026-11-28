@@ -42,16 +42,17 @@ describe("Original 01 relationship CSS contract", () => {
     it("retains reduced-motion and forced-colors safeguards", () => {
         expect(relationshipCss).toContain("@media (prefers-reduced-motion: reduce)");
         expect(relationshipCss).toContain("@media (forced-colors: active)");
-        expect(cssRule(".relationship::before")).toContain("background: radial-gradient(");
-        expect(relationshipCss).toContain(".relationship::before {\n    background: Canvas;");
-        expect(relationshipCss).toContain("background: Canvas;");
         expect(relationshipCss).toContain("color: LinkText;");
         expect(relationshipCss).toContain("outline: 2px solid Highlight;");
     });
 
-    it("keeps the ornament at least as wide as the primary action", () => {
-        expect(cssRule(".geometry")).toContain("width: min(100%, 340px);");
-        expect(cssRule(".actions")).toContain("width: min(100%, 340px);");
+    it("keeps outer linework flexible while preserving the central geometry", () => {
+        expect(cssRule(".geometry")).toContain("display: flex;");
+        expect(cssRule(".geometry")).toContain("width: min(100%, 21.25rem);");
+        expect(cssRule(".geometryLine")).toContain("flex: 1 1 0;");
+        expect(cssRule(".geometryPeak")).toContain("width: 4.75rem;");
+        expect(cssRule(".geometryPeak")).toContain("height: 2.625rem;");
+        expect(cssRule(".actions")).toContain("width: min(100%, 21.25rem);");
         expect(cssRule(".partiful")).toContain("width: 100%;");
     });
 
@@ -59,10 +60,14 @@ describe("Original 01 relationship CSS contract", () => {
         const desktopRefinement = relationshipCss.slice(relationshipCss.indexOf("@media (min-width: 768px)"));
 
         expect(desktopRefinement).toContain(".relationship {");
-        expect(desktopRefinement).toContain("max-width: 1120px;");
-        expect(desktopRefinement).toContain("width: min(100%, 560px);");
+        expect(desktopRefinement).toContain("max-width: 70rem;");
+        expect(desktopRefinement).toContain("width: min(35rem, 86%);");
+        expect(desktopRefinement).toContain("height: 4.9rem;");
+        expect(desktopRefinement).toContain("width: 8.875rem;");
+        expect(desktopRefinement).toContain("width: min(100%, 47.5rem);");
+        expect(desktopRefinement).toContain("width: min(100%, 27.5rem);");
         expect(desktopRefinement).toContain(".email {");
-        expect(desktopRefinement).toContain("width: min(100%, 560px);");
+        expect(desktopRefinement).toContain("width: min(100%, 35rem);");
         expect(desktopRefinement).toContain(".formContainer {");
         expect(desktopRefinement).toContain("max-width: 32rem;");
     });

@@ -19,32 +19,29 @@
 }
 
 .relationship {
-  @apply flex flex-col items-center justify-center w-full max-w-[1000px] min-h-[400px] text-center;
-  position: relative;
-  isolation: isolate;
+  @apply flex flex-col items-center justify-center w-full max-w-[62.5rem] min-h-[25rem] text-center;
   padding: 3rem 1.25rem 3.5rem;
 }
 
-.relationship::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  content: '';
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse at center,
-    rgb(31 27 33 / .72) 0%,
-    rgb(31 27 33 / .62) 58%,
-    rgb(31 27 33 / .45) 78%,
-    transparent 100%
-  );
+.geometry {
+  display: flex;
+  width: min(100%, 21.25rem);
+  height: 2.625rem;
+  margin-bottom: .8125rem;
+  color: #8888DD;
 }
 
-.geometry {
-  width: min(100%, 340px);
-  height: 42px;
-  margin-bottom: 13px;
-  color: #8888DD;
+.geometryLine {
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+}
+
+.geometryPeak {
+  flex: none;
+  width: 4.75rem;
+  height: 2.625rem;
 }
 
 .intro {
@@ -54,7 +51,7 @@
 }
 
 .actions {
-  width: min(100%, 340px);
+  width: min(100%, 21.25rem);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -239,10 +236,6 @@
 }
 
 @media (forced-colors: active) {
-  .relationship::before {
-    background: Canvas;
-  }
-
   .partiful,
   .partiful:hover,
   .partiful:active {
@@ -324,16 +317,20 @@
    section enough scale and breathing room to read as part of the homepage. */
 @media (min-width: 768px) {
   .relationship {
-    max-width: 1120px;
-    min-height: 520px;
+    max-width: 70rem;
+    min-height: 32.5rem;
     padding: 5rem 2.5rem 6rem;
   }
 
   .geometry {
-    width: min(100%, 560px);
-    height: auto;
-    aspect-ratio: 300 / 42;
+    width: min(35rem, 86%);
+    height: 4.9rem;
     margin-bottom: 1.75rem;
+  }
+
+  .geometryPeak {
+    width: 8.875rem;
+    height: 4.9rem;
   }
 
   .signupSection .h2 {
@@ -349,25 +346,25 @@
   }
 
   .actions {
-    width: min(100%, 760px);
-    max-width: 760px;
+    width: min(100%, 47.5rem);
+    max-width: 47.5rem;
     gap: 1.5rem;
   }
 
   .partiful {
-    width: min(100%, 440px);
+    width: min(100%, 27.5rem);
     min-height: 64px;
     padding: 16px 24px;
     font-size: 1.125rem;
   }
 
   .email {
-    width: min(100%, 560px);
+    width: min(100%, 35rem);
   }
 
   .emailPanel {
     width: 100%;
-    max-width: 560px;
+    max-width: 35rem;
   }
 
   .formContainer {
