@@ -42,9 +42,17 @@ describe("Original 01 relationship CSS contract", () => {
     it("retains reduced-motion and forced-colors safeguards", () => {
         expect(relationshipCss).toContain("@media (prefers-reduced-motion: reduce)");
         expect(relationshipCss).toContain("@media (forced-colors: active)");
+        expect(cssRule(".relationship::before")).toContain("background: radial-gradient(");
+        expect(relationshipCss).toContain(".relationship::before {\n    background: Canvas;");
         expect(relationshipCss).toContain("background: Canvas;");
         expect(relationshipCss).toContain("color: LinkText;");
         expect(relationshipCss).toContain("outline: 2px solid Highlight;");
+    });
+
+    it("keeps the ornament at least as wide as the primary action", () => {
+        expect(cssRule(".geometry")).toContain("width: min(100%, 340px);");
+        expect(cssRule(".actions")).toContain("width: min(100%, 340px);");
+        expect(cssRule(".partiful")).toContain("width: 100%;");
     });
 
     it("keeps the desktop refinement scoped to the relationship section", () => {
@@ -52,7 +60,7 @@ describe("Original 01 relationship CSS contract", () => {
 
         expect(desktopRefinement).toContain(".relationship {");
         expect(desktopRefinement).toContain("max-width: 1120px;");
-        expect(desktopRefinement).toContain("width: min(560px, 86%);");
+        expect(desktopRefinement).toContain("width: min(100%, 560px);");
         expect(desktopRefinement).toContain(".email {");
         expect(desktopRefinement).toContain("width: min(100%, 560px);");
         expect(desktopRefinement).toContain(".formContainer {");

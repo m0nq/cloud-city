@@ -20,11 +20,28 @@
 
 .relationship {
   @apply flex flex-col items-center justify-center w-full max-w-[1000px] min-h-[400px] text-center;
+  position: relative;
+  isolation: isolate;
   padding: 3rem 1.25rem 3.5rem;
 }
 
+.relationship::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgb(31 27 33 / .72) 0%,
+    rgb(31 27 33 / .62) 58%,
+    rgb(31 27 33 / .45) 78%,
+    transparent 100%
+  );
+}
+
 .geometry {
-  width: min(260px, 86%);
+  width: min(100%, 340px);
   height: 42px;
   margin-bottom: 13px;
   color: #8888DD;
@@ -222,6 +239,10 @@
 }
 
 @media (forced-colors: active) {
+  .relationship::before {
+    background: Canvas;
+  }
+
   .partiful,
   .partiful:hover,
   .partiful:active {
@@ -309,7 +330,7 @@
   }
 
   .geometry {
-    width: min(560px, 86%);
+    width: min(100%, 560px);
     height: auto;
     aspect-ratio: 300 / 42;
     margin-bottom: 1.75rem;
