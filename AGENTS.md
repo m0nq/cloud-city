@@ -81,6 +81,12 @@ This guide gives Codex and other coding agents durable project-specific context 
 - Preserve static build compatibility unless the touched route intentionally requires dynamic behavior.
 - For Agent Builder, do not add or modify runtime generation, model calls, prompts, routes, tools, integrations, Drive sync/writes, source reads, file existence checks, hashing, semantic source verification, persistence, runtime logging, release automation, rollback automation, or autonomous action unless explicitly approved and governed.
 
+## CSS Units
+
+- Prefer `rem` for scalable typography, spacing, sizing, and responsive values where equivalent semantics are available.
+- Retain `px` for exact optical contracts, hairline borders, glint geometry, and values where pixel precision is intentional.
+- Avoid broad unit migrations during unrelated feature work; preserve rendered behavior and convert only touched values unless a separate design-system change is approved.
+
 ## Testing And Verification
 
 - Match verification to risk. For small component or utility changes, run the relevant Jest test or `corepack pnpm test:runInBand`.
