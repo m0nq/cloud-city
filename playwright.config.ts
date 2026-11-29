@@ -17,7 +17,8 @@ const runtimeEnv = {
     PATH: process.env.PATH || '',
     HOME: process.env.HOME || '',
     TMPDIR: process.env.TMPDIR || '/tmp',
-    NEXT_TELEMETRY_DISABLED: '1'
+    NEXT_TELEMETRY_DISABLED: '1',
+    ...(process.env.COREPACK_HOME ? { COREPACK_HOME: process.env.COREPACK_HOME } : {})
 };
 
 export default defineConfig({
@@ -31,7 +32,8 @@ export default defineConfig({
     forbidOnly: Boolean(process.env.CI),
     retries: process.env.CI ? 1 : 0,
     reporter: [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
-    globalTeardown: './scripts/clo-140-playwright-teardown.mjs',
+    globalSetup: './scripts/clo-140-agents-setup.ts',
+    globalTeardown: './scripts/clo-140-agents-teardown.ts',
     use: {
         baseURL,
         colorScheme: 'dark',

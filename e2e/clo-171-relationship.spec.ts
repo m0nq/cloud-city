@@ -10,6 +10,8 @@ type BrowserDiagnostics = {
     consoleErrors: string[];
     consoleWarnings: string[];
     pageErrors: string[];
+    expectedConsoleErrorSubstrings: string[];
+    expectedConsoleWarningSubstrings: string[];
     externalAttempts: string[];
     externalAborts: { url: string; error: string | undefined }[];
     externalResponses: string[];
@@ -43,6 +45,7 @@ const launchStatePreview = async (state: 'empty' | 'populated' | 'delayed' | 'fa
                 TMPDIR: process.env.TMPDIR || '/tmp',
                 NODE_ENV: 'production',
                 NEXT_TELEMETRY_DISABLED: '1',
+                ...(process.env.COREPACK_HOME ? { COREPACK_HOME: process.env.COREPACK_HOME } : {}),
                 WORDPRESS_API_URL: `${fixtureURL}/graphql?state=${state}`,
                 CC_API_KEY: '',
                 GA4_MEASUREMENT_ID: ''
@@ -96,6 +99,8 @@ const installBrowserDiagnostics = async (page: Page) => {
         consoleErrors: [],
         consoleWarnings: [],
         pageErrors: [],
+        expectedConsoleErrorSubstrings: [],
+        expectedConsoleWarningSubstrings: [],
         externalAttempts: [],
         externalAborts: [],
         externalResponses: [],
@@ -143,6 +148,15 @@ const installBrowserDiagnostics = async (page: Page) => {
     });
 };
 
+const unexpectedConsoleMessages = (messages: string[], expectedSubstrings: string[], diagnostics: BrowserDiagnostics) =>
+    messages.filter(message => {
+        if (expectedSubstrings.some(substring => message.includes(substring))) {
+            return false;
+        }
+
+        return !(message === 'Failed to load resource: net::ERR_FAILED' && diagnostics.externalAborts.length > 0);
+    });
+
 const axeFingerprint = (ruleId: string, node: { html: string; target: unknown }) => {
     const href = node.html.match(/\shref="([^"]+)"/)?.[1];
     const target = Array.isArray(node.target) ? node.target.join(' > ') : String(node.target);
@@ -165,10 +179,33 @@ test.afterEach(async ({ page }, testInfo) => {
         return;
     }
 
+    const unexpectedConsoleErrors = unexpectedConsoleMessages(
+        diagnostics.consoleErrors,
+        diagnostics.expectedConsoleErrorSubstrings,
+        diagnostics
+    );
+    const unexpectedConsoleWarnings = unexpectedConsoleMessages(
+        diagnostics.consoleWarnings,
+        diagnostics.expectedConsoleWarningSubstrings,
+        diagnostics
+    );
+
     await testInfo.attach('browser-diagnostics', {
-        body: Buffer.from(JSON.stringify(diagnostics, null, 2)),
+        body: Buffer.from(
+            JSON.stringify(
+                {
+                    ...diagnostics,
+                    unexpectedConsoleErrors,
+                    unexpectedConsoleWarnings
+                },
+                null,
+                2
+            )
+        ),
         contentType: 'application/json'
     });
+    expect(unexpectedConsoleErrors, 'Unexpected console errors').toEqual([]);
+    expect(unexpectedConsoleWarnings, 'Unexpected console warnings').toEqual([]);
     expect(diagnostics.pageErrors, 'Unexpected page errors').toEqual([]);
 });
 
@@ -338,6 +375,10 @@ test.describe('touch/no-hover', () => {
 
 test('keeps synthetic event states distinct and visitor-readable', async ({ page }, testInfo) => {
     const events = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Events' }) });
+    const diagnostics = diagnosticsByPage.get(page);
+    if (!diagnostics) {
+        throw new Error('Browser diagnostics were not installed for the synthetic event-state test.');
+    }
 
     const statePreview = async (
         state: 'empty' | 'populated' | 'delayed' | 'failed',
@@ -364,6 +405,7 @@ test('keeps synthetic event states distinct and visitor-readable', async ({ page
         },
         3420
     );
+    diagnostics.expectedConsoleErrorSubstrings.push('status of 500');
     await statePreview(
         'populated',
         async () => {
@@ -382,20 +424,18 @@ test('keeps synthetic event states distinct and visitor-readable', async ({ page
         3422
     );
 
-    const diagnostics = diagnosticsByPage.get(page);
-    const expectedSyntheticConsoleErrors =
-        diagnostics?.consoleErrors.filter(message => message.includes('Error fetching events:')) || [];
-    const expectedBrowserFailureDiagnostics =
-        diagnostics?.consoleErrors.filter(
-            message =>
-                message.includes('Failed to load resource: net::ERR_FAILED') ||
-                message.includes('Failed to load resource: the server responded with a status of 500')
-        ) || [];
-    const unexpectedConsoleErrors =
-        diagnostics?.consoleErrors.filter(
-            message =>
-                !message.includes('Error fetching events:') && !expectedBrowserFailureDiagnostics.includes(message)
-        ) || [];
+    diagnostics.expectedConsoleWarningSubstrings.push(
+        "preloaded using link preload but not used within a few seconds from the window's load event"
+    );
+
+    const expectedSyntheticConsoleErrors = diagnostics.consoleErrors.filter(message =>
+        message.includes('Error fetching events:')
+    );
+    const expectedBrowserFailureDiagnostics = diagnostics.consoleErrors.filter(
+        message =>
+            message.includes('Failed to load resource: net::ERR_FAILED') ||
+            message.includes('Failed to load resource: the server responded with a status of 500')
+    );
     await testInfo.attach('event-state-diagnostics', {
         body: Buffer.from(
             JSON.stringify(
@@ -405,8 +445,12 @@ test('keeps synthetic event states distinct and visitor-readable', async ({ page
                     serverLogBoundary:
                         'EventsList catch-block diagnostics are server-side and are not expected in the browser console.',
                     expectedBrowserFailureDiagnostics,
-                    unexpectedConsoleErrors,
-                    pageErrors: diagnostics?.pageErrors || []
+                    unexpectedConsoleErrors: unexpectedConsoleMessages(
+                        diagnostics.consoleErrors,
+                        diagnostics.expectedConsoleErrorSubstrings,
+                        diagnostics
+                    ),
+                    pageErrors: diagnostics.pageErrors
                 },
                 null,
                 2
@@ -414,8 +458,8 @@ test('keeps synthetic event states distinct and visitor-readable', async ({ page
         ),
         contentType: 'application/json'
     });
-    expect(unexpectedConsoleErrors).toEqual([]);
-    expect(diagnostics?.pageErrors).toEqual([]);
+    expect(expectedBrowserFailureDiagnostics).toContainEqual(expect.stringContaining('status of 500'));
+    expect(diagnostics.pageErrors).toEqual([]);
 
     await statePreview(
         'delayed',
@@ -431,11 +475,12 @@ test('keeps synthetic event states distinct and visitor-readable', async ({ page
 test('reports applicable A/AA axe findings in collapsed and expanded states', async ({ page }, testInfo) => {
     await page.goto('/');
     const relationship = relationshipSection(page);
-    const scans: { state: 'collapsed' | 'expanded'; violations: AxeScanResult['violations'] }[] = [];
+    const axeTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
+    const scans: { state: 'collapsed' | 'expanded'; results: AxeScanResult }[] = [];
 
     const scan = async (state: 'collapsed' | 'expanded') => {
-        const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
-        scans.push({ state, violations: results.violations });
+        const results = await new AxeBuilder({ page }).withTags(axeTags).analyze();
+        scans.push({ state, results });
         return results;
     };
 
@@ -445,7 +490,7 @@ test('reports applicable A/AA axe findings in collapsed and expanded states', as
     await scan('expanded');
 
     const findings = scans.flatMap(scanResult =>
-        scanResult.violations.flatMap(violation =>
+        scanResult.results.violations.flatMap(violation =>
             violation.nodes.map(node => ({
                 state: scanResult.state,
                 rule: violation.id,
@@ -459,11 +504,31 @@ test('reports applicable A/AA axe findings in collapsed and expanded states', as
     const inherited = findings.filter(finding => inheritedAxeFindings.has(finding.fingerprint));
     const unresolved = findings.filter(finding => !inheritedAxeFindings.has(finding.fingerprint));
 
+    await testInfo.attach('axe-results', {
+        body: Buffer.from(
+            JSON.stringify(
+                {
+                    policy: axeTags,
+                    scans: scans.map(({ state, results }) => ({
+                        state,
+                        violations: results.violations,
+                        incomplete: results.incomplete,
+                        passes: results.passes,
+                        inapplicable: results.inapplicable
+                    }))
+                },
+                null,
+                2
+            )
+        ),
+        contentType: 'application/json'
+    });
+
     await testInfo.attach('axe-findings', {
         body: Buffer.from(
             JSON.stringify(
                 {
-                    policy: ['wcag2a', 'wcag2aa'],
+                    policy: axeTags,
                     inherited: inherited.map(finding => ({
                         ...finding,
                         owner: inheritedAxeFindings.get(finding.fingerprint)
