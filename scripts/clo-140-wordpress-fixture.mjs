@@ -30,8 +30,8 @@ const json = (response, statusCode, body) => {
     response.end(payload);
 };
 
-const responseForState = () => {
-    if (state === 'populated' || state === 'delayed') {
+const responseForState = currentState => {
+    if (currentState === 'populated' || currentState === 'delayed') {
         return {
             data: {
                 posts: {
@@ -83,16 +83,19 @@ const server = http.createServer(async (request, response) => {
     }
 
     if (requestURL.pathname === '/graphql') {
-        if (state === 'delayed') {
+        const requestedState = requestURL.searchParams.get('state');
+        const requestState = allowedStates.has(requestedState) ? requestedState : state;
+
+        if (requestState === 'delayed') {
             await new Promise(resolve => setTimeout(resolve, 1200));
         }
 
-        if (state === 'failed') {
+        if (requestState === 'failed') {
             json(response, 503, { errors: [{ message: 'Synthetic WordPress failure' }] });
             return;
         }
 
-        json(response, 200, responseForState());
+        json(response, 200, responseForState(requestState));
         return;
     }
 

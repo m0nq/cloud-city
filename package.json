@@ -15,7 +15,8 @@
         "start": "next start",
         "serve": "npx serve@latest out",
         "lint": "eslint .",
-        "typecheck": "tsc --noEmit --pretty false",
+        "typegen": "next typegen",
+        "typecheck": "next typegen && tsc --project tsconfig.typecheck.json --noEmit --pretty false",
         "format": "prettier . --write",
         "hooks:install": "node scripts/install-git-hooks.mjs",
         "agent-builder": "tsx scripts/agent-builder/index.ts",
@@ -29,7 +30,8 @@
         "test:watch": "jest --watch",
         "e2e:cypress": "cypress open",
         "e2e:playwright": "playwright test",
-        "e2e:clo-171": "playwright test e2e/clo-171-relationship.spec.ts"
+        "e2e:clo-171": "playwright test e2e/clo-171-relationship.spec.ts",
+        "e2e:clo-171:dev": "CLO140_E2E_MODE=development playwright test e2e/clo-171-relationship.spec.ts"
     },
     "dependencies": {
         "@ai-sdk/openai": "^3.0.53",

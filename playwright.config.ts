@@ -2,6 +2,16 @@ import { defineConfig, devices } from '@playwright/test';
 
 const baseURL = process.env.CLO140_BASE_URL || 'http://127.0.0.1:3417';
 const fixtureURL = process.env.CLO140_FIXTURE_URL || 'http://127.0.0.1:4318';
+const e2eMode = process.env.CLO140_E2E_MODE || 'production';
+
+if (!['production', 'development'].includes(e2eMode)) {
+    throw new Error(`Unsupported CLO140_E2E_MODE: ${e2eMode}`);
+}
+
+const appCommand =
+    e2eMode === 'development'
+        ? 'corepack pnpm dev -- --hostname 127.0.0.1 --port 3417'
+        : 'corepack pnpm build && corepack pnpm exec next start -H 127.0.0.1 -p 3417';
 
 const runtimeEnv = {
     PATH: process.env.PATH || '',
@@ -21,6 +31,7 @@ export default defineConfig({
     forbidOnly: Boolean(process.env.CI),
     retries: process.env.CI ? 1 : 0,
     reporter: [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
+    globalTeardown: './scripts/clo-140-playwright-teardown.mjs',
     use: {
         baseURL,
         colorScheme: 'dark',
@@ -40,22 +51,30 @@ export default defineConfig({
     webServer: [
         {
             command: 'node scripts/clo-140-wordpress-fixture.mjs',
+            name: 'CLO-140 WordPress fixture',
             url: `${fixtureURL}/health`,
             timeout: 120_000,
             reuseExistingServer: false,
+            gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
+            stdout: 'pipe',
+            stderr: 'pipe',
             env: {
                 ...runtimeEnv,
                 CLO140_FIXTURE_PORT: '4318'
             }
         },
         {
-            command: 'next dev --hostname 127.0.0.1 --port 3417',
+            command: appCommand,
+            name: `CLO-140 ${e2eMode} preview`,
             url: baseURL,
             timeout: 120_000,
             reuseExistingServer: false,
+            gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
+            stdout: 'pipe',
+            stderr: 'pipe',
             env: {
                 ...runtimeEnv,
-                NODE_ENV: 'development',
+                NODE_ENV: e2eMode,
                 WORDPRESS_API_URL: `${fixtureURL}/graphql`,
                 CC_API_KEY: '',
                 GA4_MEASUREMENT_ID: ''
