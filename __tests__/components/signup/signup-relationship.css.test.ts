@@ -71,4 +71,13 @@ describe("Original 01 relationship CSS contract", () => {
         expect(desktopRefinement).toContain(".formContainer {");
         expect(desktopRefinement).toContain("max-width: 32rem;");
     });
+
+    it("scopes the v0.5 foreground protection to affected relationship text", () => {
+        expect(relationshipCss).toContain(
+            ".relationship .h2,\n.relationship .intro,\n.relationship .emailSummary,\n.relationship .contentContainer .paragraph,\n.relationship .formContainer .label,\n.relationship .message,\n.relationship [role=\"alert\"]",
+        );
+        expect(relationshipCss).toContain("text-shadow: 0 0 .375rem rgb(24 24 32 / .88);");
+        expect(relationshipCss).toContain("text-shadow: none !important;");
+        expect(relationshipCss).not.toContain(".relationship .partiful");
+    });
 });
