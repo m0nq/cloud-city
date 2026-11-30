@@ -21,7 +21,7 @@ const Home = (): ReactNode => (
         <Suspense fallback={<div className="w-full h-[18.75rem] animate-pulse bg-gray-800/20 rounded-lg" />}>
             <MissionSection />
         </Suspense>
-        <Suspense fallback={<div className="w-full h-[18.75rem] animate-pulse bg-gray-800/20 rounded-lg" />}>
+        <Suspense fallback={<div className="w-full h-[300px] animate-pulse bg-gray-800/20 rounded-lg" />}>
             <EventsSection />
         </Suspense>
         <Suspense fallback={<div className="w-full h-[25rem] animate-pulse bg-gray-800/20 rounded-lg" />}>

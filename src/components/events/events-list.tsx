@@ -52,6 +52,10 @@ export const EventsList = () => {
         };
     }, []);
 
+    if (error) {
+        console.error("Error fetching events:", error);
+    }
+
     return (
         <>
             {isLoading ? (
@@ -137,15 +141,8 @@ export const EventsList = () => {
                                 <div className={styles.contentContainer}>
                                     <h4 className={styles.h4}>No upcoming events</h4>
                                     <p className={styles.paragraph}>
-                                        Stay connected for future gatherings.
-                                    </p>
-                                    <p className={styles.paragraph}>
-                                        <Link href="https://partiful.com/u/DP5LUHhnO6h071bspIY6">
-                                            Follow us on Partiful <span aria-hidden="true">↗</span>
-                                        </Link>
-                                    </p>
-                                    <p className={styles.paragraph}>
-                                        <Link href="/#sign-up">Other ways to stay connected</Link>
+                                        Sign up to get the latest.{" "}
+                                        <Link href="/#sign-up">☝🏽</Link>
                                     </p>
                                 </div>
                             </div>

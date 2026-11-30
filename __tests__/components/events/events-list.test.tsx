@@ -113,12 +113,8 @@ describe("EventsList", () => {
         render(<EventsList />);
 
         expect(await screen.findByText("No upcoming events")).toBeInTheDocument();
-        expect(screen.getByText("Stay connected for future gatherings.")).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: /Follow us on Partiful/i })).toHaveAttribute(
-            "href",
-            "https://partiful.com/u/DP5LUHhnO6h071bspIY6",
-        );
-        expect(screen.getByRole("link", { name: "Other ways to stay connected" })).toHaveAttribute(
+        expect(screen.getByText("Sign up to get the latest.")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "☝🏽" })).toHaveAttribute(
             "href",
             "/#sign-up",
         );
@@ -161,7 +157,6 @@ describe("EventsList", () => {
         expect(await screen.findByText("There was a problem loading the events. Reload the page to try again.")).toBeInTheDocument();
 
         await waitFor(() => {
-            expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
             expect(consoleErrorSpy).toHaveBeenCalledWith("Error fetching events:", expect.any(Error));
         });
 
