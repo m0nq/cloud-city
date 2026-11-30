@@ -9,7 +9,7 @@
         "node": "24.x"
     },
     "scripts": {
-        "dev": "next dev",
+        "dev": "next dev --webpack",
         "build": "next build",
         "analyze": "ANALYZE=true next build",
         "start": "next start",
