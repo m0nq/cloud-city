@@ -251,6 +251,9 @@ test('supports keyboard disclosure, focus visibility, persistence, and form vali
     const ornament = relationship.locator('div[aria-hidden="true"]').first();
     const before = await ornament.boundingBox();
 
+    await expect(primaryCTA).toHaveAttribute('href', 'https://partiful.com/u/DP5LUHhnO6h071bspIY6');
+    await expect(primaryCTA).not.toHaveAttribute('href', '/#sign-up');
+    await expect(relationship.getByText("Discover what's next.", { exact: true })).toBeVisible();
     await primaryCTA.focus();
     await expect(primaryCTA).toBeFocused();
     const focusStyle = await primaryCTA.evaluate(node => {
@@ -374,7 +377,7 @@ test.describe('touch/no-hover', () => {
 });
 
 test('keeps synthetic event states distinct and visitor-readable', async ({ page }, testInfo) => {
-    const events = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Events' }) });
+    const events = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Events', exact: true }) });
     const diagnostics = diagnosticsByPage.get(page);
     if (!diagnostics) {
         throw new Error('Browser diagnostics were not installed for the synthetic event-state test.');
@@ -397,11 +400,13 @@ test('keeps synthetic event states distinct and visitor-readable', async ({ page
     await statePreview(
         'empty',
         async () => {
+            await expect(events).toHaveCount(1);
             await expect(events.getByRole('heading', { name: 'No upcoming events' })).toBeVisible();
-            await expect(events.getByRole('link', { name: 'Follow us on Partiful' })).toHaveAttribute(
-                'href',
-                /partiful\.com/
+            await expect(events.locator('p').filter({ hasText: 'Sign up to get the latest.' })).toHaveText(
+                /^\s*Sign up to get the latest\.\s*☝🏽\s*$/
             );
+            await expect(events.getByRole('link', { name: '☝🏽', exact: true })).toHaveAttribute('href', '/#sign-up');
+            await expect(events.getByRole('link', { name: 'Follow us on Partiful', exact: true })).toHaveCount(0);
         },
         3420
     );
@@ -410,7 +415,7 @@ test('keeps synthetic event states distinct and visitor-readable', async ({ page
         'populated',
         async () => {
             await expect(events.getByRole('heading', { name: 'Synthetic Cloud City Gathering' })).toBeVisible();
-            await expect(events.getByRole('heading', { name: 'No upcoming events' })).not.toBeVisible();
+            await expect(events.getByRole('heading', { name: 'No upcoming events' })).toHaveCount(0);
         },
         3421
     );
