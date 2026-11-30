@@ -1,0 +1,561 @@
+import { expect, Page, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { spawn } from 'node:child_process';
+
+const fixtureURL = process.env.CLO140_FIXTURE_URL || 'http://127.0.0.1:4318';
+
+const localHosts = new Set(['127.0.0.1', 'localhost']);
+
+type BrowserDiagnostics = {
+    consoleErrors: string[];
+    consoleWarnings: string[];
+    pageErrors: string[];
+    expectedConsoleErrorSubstrings: string[];
+    expectedConsoleWarningSubstrings: string[];
+    externalAttempts: string[];
+    externalAborts: { url: string; error: string | undefined }[];
+    externalResponses: string[];
+    externalNavigations: string[];
+};
+
+const diagnosticsByPage = new WeakMap<Page, BrowserDiagnostics>();
+type AxeScanResult = Awaited<ReturnType<AxeBuilder['analyze']>>;
+
+const isExternalRequest = (url: string) => {
+    const parsed = new URL(url);
+    return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && !localHosts.has(parsed.hostname);
+};
+
+const setFixtureState = async (state: 'empty' | 'populated' | 'delayed' | 'failed') => {
+    const response = await fetch(`${fixtureURL}/__clo140/state/${state}`);
+    expect(response.ok).toBeTruthy();
+};
+
+const launchStatePreview = async (state: 'empty' | 'populated' | 'delayed' | 'failed', port: number) => {
+    const previewURL = `http://127.0.0.1:${port}`;
+    const output: string[] = [];
+    const preview = spawn(
+        process.execPath,
+        ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', String(port)],
+        {
+            cwd: process.cwd(),
+            env: {
+                PATH: process.env.PATH || '',
+                HOME: process.env.HOME || '',
+                TMPDIR: process.env.TMPDIR || '/tmp',
+                NODE_ENV: 'production',
+                NEXT_TELEMETRY_DISABLED: '1',
+                ...(process.env.COREPACK_HOME ? { COREPACK_HOME: process.env.COREPACK_HOME } : {}),
+                WORDPRESS_API_URL: `${fixtureURL}/graphql?state=${state}`,
+                CC_API_KEY: '',
+                GA4_MEASUREMENT_ID: ''
+            },
+            stdio: ['ignore', 'pipe', 'pipe']
+        }
+    );
+    preview.stdout?.on('data', chunk => output.push(String(chunk)));
+    preview.stderr?.on('data', chunk => output.push(String(chunk)));
+
+    const stop = async () => {
+        if (preview.exitCode !== null) {
+            return;
+        }
+
+        await new Promise<void>(resolve => {
+            const timeout = setTimeout(() => {
+                preview.kill('SIGKILL');
+                resolve();
+            }, 5_000);
+            preview.once('exit', () => {
+                clearTimeout(timeout);
+                resolve();
+            });
+            preview.kill('SIGTERM');
+        });
+    };
+
+    const deadline = Date.now() + 30_000;
+    while (Date.now() < deadline) {
+        try {
+            const response = await fetch(previewURL);
+            if (response.status < 500) {
+                return { url: previewURL, stop };
+            }
+        } catch {
+            // The preview is still starting.
+        }
+
+        await new Promise(resolve => setTimeout(resolve, 250));
+    }
+
+    await stop();
+    throw new Error(`Synthetic ${state} preview did not become ready.\n${output.join('')}`);
+};
+
+const relationshipSection = (page: Page) => page.locator('section[aria-labelledby="join-title"]');
+
+const installBrowserDiagnostics = async (page: Page) => {
+    const diagnostics: BrowserDiagnostics = {
+        consoleErrors: [],
+        consoleWarnings: [],
+        pageErrors: [],
+        expectedConsoleErrorSubstrings: [],
+        expectedConsoleWarningSubstrings: [],
+        externalAttempts: [],
+        externalAborts: [],
+        externalResponses: [],
+        externalNavigations: []
+    };
+    diagnosticsByPage.set(page, diagnostics);
+
+    page.on('console', message => {
+        if (message.type() === 'error') {
+            diagnostics.consoleErrors.push(message.text());
+        }
+        if (message.type() === 'warning') {
+            diagnostics.consoleWarnings.push(message.text());
+        }
+    });
+    page.on('pageerror', error => diagnostics.pageErrors.push(error.message));
+    page.on('request', request => {
+        if (isExternalRequest(request.url())) {
+            diagnostics.externalAttempts.push(request.url());
+            if (request.isNavigationRequest()) {
+                diagnostics.externalNavigations.push(request.url());
+            }
+        }
+    });
+    page.on('requestfailed', request => {
+        if (isExternalRequest(request.url())) {
+            diagnostics.externalAborts.push({
+                url: request.url(),
+                error: request.failure()?.errorText
+            });
+        }
+    });
+    page.on('response', response => {
+        if (isExternalRequest(response.url())) {
+            diagnostics.externalResponses.push(response.url());
+        }
+    });
+    await page.route('**/*', async route => {
+        if (isExternalRequest(route.request().url())) {
+            await route.abort();
+            return;
+        }
+
+        await route.continue();
+    });
+};
+
+const unexpectedConsoleMessages = (messages: string[], expectedSubstrings: string[], diagnostics: BrowserDiagnostics) =>
+    messages.filter(message => {
+        if (expectedSubstrings.some(substring => message.includes(substring))) {
+            return false;
+        }
+
+        return !(message === 'Failed to load resource: net::ERR_FAILED' && diagnostics.externalAborts.length > 0);
+    });
+
+const axeFingerprint = (ruleId: string, node: { html: string; target: unknown }) => {
+    const href = node.html.match(/\shref="([^"]+)"/)?.[1];
+    const target = Array.isArray(node.target) ? node.target.join(' > ') : String(node.target);
+    return `${ruleId}|${href || target}`;
+};
+
+const inheritedAxeFindings = new Map([
+    ['link-name|https://www.instagram.com/cloudcityfestival', 'CLO-174: footer Instagram icon accessible name'],
+    ['link-name|https://www.facebook.com/cloudcityfestival/', 'CLO-174: footer Facebook icon accessible name']
+]);
+
+test.beforeEach(async ({ page }) => {
+    await installBrowserDiagnostics(page);
+    await setFixtureState('empty');
+});
+
+test.afterEach(async ({ page }, testInfo) => {
+    const diagnostics = diagnosticsByPage.get(page);
+    if (!diagnostics) {
+        return;
+    }
+
+    const unexpectedConsoleErrors = unexpectedConsoleMessages(
+        diagnostics.consoleErrors,
+        diagnostics.expectedConsoleErrorSubstrings,
+        diagnostics
+    );
+    const unexpectedConsoleWarnings = unexpectedConsoleMessages(
+        diagnostics.consoleWarnings,
+        diagnostics.expectedConsoleWarningSubstrings,
+        diagnostics
+    );
+
+    await testInfo.attach('browser-diagnostics', {
+        body: Buffer.from(
+            JSON.stringify(
+                {
+                    ...diagnostics,
+                    unexpectedConsoleErrors,
+                    unexpectedConsoleWarnings
+                },
+                null,
+                2
+            )
+        ),
+        contentType: 'application/json'
+    });
+    expect(unexpectedConsoleErrors, 'Unexpected console errors').toEqual([]);
+    expect(unexpectedConsoleWarnings, 'Unexpected console warnings').toEqual([]);
+    expect(diagnostics.pageErrors, 'Unexpected page errors').toEqual([]);
+});
+
+test('preserves relationship geometry and reflow across supported widths', async ({ page }) => {
+    for (const viewport of [
+        { width: 1440, height: 900 },
+        { width: 1024, height: 900 },
+        { width: 390, height: 844 },
+        { width: 320, height: 568 }
+    ]) {
+        await page.setViewportSize(viewport);
+        await page.goto('/');
+
+        const relationship = relationshipSection(page);
+        await expect(relationship).toBeVisible();
+        const ornament = relationship.locator('div[aria-hidden="true"]').first();
+        const primaryCTA = relationship.getByRole('link', { name: 'Follow on Partiful' });
+        const relationshipBox = await relationship.boundingBox();
+        const ornamentBox = await ornament.boundingBox();
+        const ctaBox = await primaryCTA.boundingBox();
+
+        expect(relationshipBox).not.toBeNull();
+        expect(ornamentBox).not.toBeNull();
+        expect(ctaBox).not.toBeNull();
+        expect(ornamentBox?.width).toBeGreaterThanOrEqual((ctaBox?.width || 0) - 1);
+        expect(ornamentBox?.width).toBeLessThanOrEqual((relationshipBox?.width || 0) + 1);
+        const documentWidths = await page.evaluate(() => ({
+            scrollWidth: document.documentElement.scrollWidth,
+            clientWidth: document.documentElement.clientWidth
+        }));
+        expect(documentWidths.scrollWidth).toBeLessThanOrEqual(documentWidths.clientWidth);
+    }
+});
+
+test('supports keyboard disclosure, focus visibility, persistence, and form validation', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+
+    const relationship = relationshipSection(page);
+    const primaryCTA = relationship.getByRole('link', { name: 'Follow on Partiful' });
+    const disclosure = relationship.getByText('Prefer email updates?', { exact: true });
+    const details = relationship.locator('details');
+    const ornament = relationship.locator('div[aria-hidden="true"]').first();
+    const before = await ornament.boundingBox();
+
+    await primaryCTA.focus();
+    await expect(primaryCTA).toBeFocused();
+    const focusStyle = await primaryCTA.evaluate(node => {
+        const computed = getComputedStyle(node);
+        return {
+            outlineStyle: computed.outlineStyle,
+            outlineWidth: computed.outlineWidth,
+            outlineOffset: computed.outlineOffset
+        };
+    });
+    expect(focusStyle.outlineStyle).toBe('solid');
+    expect(focusStyle.outlineWidth).toBe('2px');
+    expect(focusStyle.outlineOffset).toBe('5px');
+
+    await page.keyboard.press('Tab');
+    await expect(disclosure).toBeFocused();
+    await page.keyboard.press('Enter');
+
+    await expect(details).toHaveAttribute('open', '');
+    const firstName = relationship.getByLabel('First Name');
+    const email = relationship.getByLabel('Email');
+    await expect(firstName).toHaveAttribute('aria-required', 'true');
+    await expect(email).toHaveAttribute('aria-required', 'true');
+    await firstName.fill('Synthetic Tester');
+    await email.fill('synthetic@example.invalid');
+    const after = await ornament.boundingBox();
+    expect(after?.width).toBeCloseTo(before?.width || 0, 0);
+
+    await disclosure.focus();
+    await page.keyboard.press('Enter');
+    await expect(details).not.toHaveAttribute('open', '');
+    await page.keyboard.press('Enter');
+    await expect(firstName).toHaveValue('Synthetic Tester');
+    await expect(email).toHaveValue('synthetic@example.invalid');
+
+    await firstName.fill('');
+    await email.fill('not-an-email');
+    await relationship.getByRole('button', { name: 'Subscribe' }).click();
+    await expect(relationship.getByText('Gotta name...?')).toHaveAttribute('role', 'alert');
+    await expect(firstName).toHaveAttribute('aria-invalid', 'true');
+    await expect(firstName).toHaveAttribute('aria-describedby', 'firstName-error');
+    await expect(relationship.getByText("That email doesn't look quite right...")).toHaveAttribute('role', 'alert');
+    await expect(email).toHaveAttribute('aria-describedby', 'email-error');
+});
+
+test('recovers Original 01 motion through rapid pointer re-entry and media safeguards', async ({ page }) => {
+    await page.goto('/');
+    const relationship = relationshipSection(page);
+    const primaryCTA = relationship.getByRole('link', { name: 'Follow on Partiful' });
+    const arrow = primaryCTA.locator('svg').first();
+    const glint = primaryCTA.locator('span[aria-hidden="true"] > span').first();
+    await primaryCTA.scrollIntoViewIfNeeded();
+    const box = await primaryCTA.boundingBox();
+    expect(box).not.toBeNull();
+
+    await page.mouse.move(0, 0);
+    await page.mouse.move((box?.x || 0) + (box?.width || 0) / 2, (box?.y || 0) + (box?.height || 0) / 2);
+    await expect.poll(() => arrow.evaluate(node => getComputedStyle(node).transform)).not.toBe('none');
+    await page.mouse.move(0, 0);
+    await expect.poll(() => arrow.evaluate(node => getComputedStyle(node).transform)).toBe('none');
+    await page.mouse.move((box?.x || 0) + (box?.width || 0) / 2, (box?.y || 0) + (box?.height || 0) / 2);
+    await page.mouse.move(0, 0);
+    await expect.poll(() => arrow.evaluate(node => getComputedStyle(node).transform)).toBe('none');
+
+    await primaryCTA.hover();
+    const hoverContract = await primaryCTA.evaluate(node => {
+        const before = getComputedStyle(node, '::before');
+        const arrowNode = node.querySelector('svg');
+        const arrowStyle = arrowNode ? getComputedStyle(arrowNode) : null;
+        return {
+            sweepDuration: before.animationDuration,
+            sweepTiming: before.animationTimingFunction,
+            arrowTransform: arrowStyle?.transform,
+            arrowTransition: arrowStyle?.transitionDuration
+        };
+    });
+    expect(hoverContract.sweepDuration).toBe('0.52s');
+    expect(hoverContract.sweepTiming).toBe('ease-out');
+    expect(hoverContract.arrowTransform).not.toBe('none');
+    expect(hoverContract.arrowTransition).toBe('0.26s');
+    await expect(glint).toHaveCSS('width', '8px');
+    await expect(glint).toHaveCSS('height', '8px');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await primaryCTA.hover();
+    const reducedContract = await primaryCTA.evaluate(node => {
+        const before = getComputedStyle(node, '::before');
+        const arrowNode = node.querySelector('svg');
+        const arrowStyle = arrowNode ? getComputedStyle(arrowNode) : null;
+        return {
+            sweepAnimation: before.animationName,
+            arrowTransition: arrowStyle?.transitionDuration
+        };
+    });
+    expect(reducedContract.sweepAnimation).toBe('none');
+    expect(reducedContract.arrowTransition).toBe('0s');
+
+    await page.emulateMedia({ reducedMotion: 'no-preference', forcedColors: 'active' });
+    await expect(primaryCTA).toBeVisible();
+    await expect(arrow).toBeVisible();
+});
+
+test.describe('touch/no-hover', () => {
+    test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+    test('keeps basic disclosure activation usable without hover', async ({ page }) => {
+        await page.goto('/');
+        const relationship = relationshipSection(page);
+        const media = await page.evaluate(() => ({
+            hover: window.matchMedia('(hover: hover)').matches,
+            coarse: window.matchMedia('(pointer: coarse)').matches
+        }));
+        expect(media.hover).toBeFalsy();
+        expect(media.coarse).toBeTruthy();
+
+        const disclosure = relationship.getByText('Prefer email updates?', { exact: true });
+        await disclosure.tap();
+        await expect(relationship.locator('details')).toHaveAttribute('open', '');
+        await expect(relationship.getByLabel('First Name')).toBeVisible();
+    });
+});
+
+test('keeps synthetic event states distinct and visitor-readable', async ({ page }, testInfo) => {
+    const events = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Events' }) });
+    const diagnostics = diagnosticsByPage.get(page);
+    if (!diagnostics) {
+        throw new Error('Browser diagnostics were not installed for the synthetic event-state test.');
+    }
+
+    const statePreview = async (
+        state: 'empty' | 'populated' | 'delayed' | 'failed',
+        assertion: () => Promise<void>,
+        port: number
+    ) => {
+        const preview = await launchStatePreview(state, port);
+        try {
+            await page.goto(`${preview.url}/`);
+            await assertion();
+        } finally {
+            await preview.stop();
+        }
+    };
+
+    await statePreview(
+        'empty',
+        async () => {
+            await expect(events.getByRole('heading', { name: 'No upcoming events' })).toBeVisible();
+            await expect(events.getByRole('link', { name: 'Follow us on Partiful' })).toHaveAttribute(
+                'href',
+                /partiful\.com/
+            );
+        },
+        3420
+    );
+    diagnostics.expectedConsoleErrorSubstrings.push('status of 500');
+    await statePreview(
+        'populated',
+        async () => {
+            await expect(events.getByRole('heading', { name: 'Synthetic Cloud City Gathering' })).toBeVisible();
+            await expect(events.getByRole('heading', { name: 'No upcoming events' })).not.toBeVisible();
+        },
+        3421
+    );
+    await statePreview(
+        'failed',
+        async () => {
+            await expect(
+                events.getByText('There was a problem loading the events. Reload the page to try again.')
+            ).toBeVisible();
+        },
+        3422
+    );
+
+    diagnostics.expectedConsoleWarningSubstrings.push(
+        "preloaded using link preload but not used within a few seconds from the window's load event"
+    );
+
+    const expectedSyntheticConsoleErrors = diagnostics.consoleErrors.filter(message =>
+        message.includes('Error fetching events:')
+    );
+    const expectedBrowserFailureDiagnostics = diagnostics.consoleErrors.filter(
+        message =>
+            message.includes('Failed to load resource: net::ERR_FAILED') ||
+            message.includes('Failed to load resource: the server responded with a status of 500')
+    );
+    await testInfo.attach('event-state-diagnostics', {
+        body: Buffer.from(
+            JSON.stringify(
+                {
+                    failedState: 'visitor recovery rendered',
+                    expectedSyntheticConsoleErrors,
+                    serverLogBoundary:
+                        'EventsList catch-block diagnostics are server-side and are not expected in the browser console.',
+                    expectedBrowserFailureDiagnostics,
+                    unexpectedConsoleErrors: unexpectedConsoleMessages(
+                        diagnostics.consoleErrors,
+                        diagnostics.expectedConsoleErrorSubstrings,
+                        diagnostics
+                    ),
+                    pageErrors: diagnostics.pageErrors
+                },
+                null,
+                2
+            )
+        ),
+        contentType: 'application/json'
+    });
+    expect(expectedBrowserFailureDiagnostics).toContainEqual(expect.stringContaining('status of 500'));
+    expect(diagnostics.pageErrors).toEqual([]);
+
+    await statePreview(
+        'delayed',
+        async () => {
+            await expect(events.getByRole('heading', { name: 'Synthetic Cloud City Gathering' })).toBeVisible({
+                timeout: 5_000
+            });
+        },
+        3423
+    );
+});
+
+test('reports applicable A/AA axe findings in collapsed and expanded states', async ({ page }, testInfo) => {
+    await page.goto('/');
+    const relationship = relationshipSection(page);
+    const axeTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
+    const scans: { state: 'collapsed' | 'expanded'; results: AxeScanResult }[] = [];
+
+    const scan = async (state: 'collapsed' | 'expanded') => {
+        const results = await new AxeBuilder({ page }).withTags(axeTags).analyze();
+        scans.push({ state, results });
+        return results;
+    };
+
+    await scan('collapsed');
+    await relationship.getByText('Prefer email updates?', { exact: true }).click();
+    await expect(relationship.getByLabel('First Name')).toBeVisible();
+    await scan('expanded');
+
+    const findings = scans.flatMap(scanResult =>
+        scanResult.results.violations.flatMap(violation =>
+            violation.nodes.map(node => ({
+                state: scanResult.state,
+                rule: violation.id,
+                impact: violation.impact,
+                fingerprint: axeFingerprint(violation.id, node),
+                html: node.html,
+                target: node.target
+            }))
+        )
+    );
+    const inherited = findings.filter(finding => inheritedAxeFindings.has(finding.fingerprint));
+    const unresolved = findings.filter(finding => !inheritedAxeFindings.has(finding.fingerprint));
+
+    await testInfo.attach('axe-results', {
+        body: Buffer.from(
+            JSON.stringify(
+                {
+                    policy: axeTags,
+                    scans: scans.map(({ state, results }) => ({
+                        state,
+                        violations: results.violations,
+                        incomplete: results.incomplete,
+                        passes: results.passes,
+                        inapplicable: results.inapplicable
+                    }))
+                },
+                null,
+                2
+            )
+        ),
+        contentType: 'application/json'
+    });
+
+    await testInfo.attach('axe-findings', {
+        body: Buffer.from(
+            JSON.stringify(
+                {
+                    policy: axeTags,
+                    inherited: inherited.map(finding => ({
+                        ...finding,
+                        owner: inheritedAxeFindings.get(finding.fingerprint)
+                    })),
+                    unresolved
+                },
+                null,
+                2
+            )
+        ),
+        contentType: 'application/json'
+    });
+    expect(unresolved, unresolved.map(finding => finding.fingerprint).join(', ')).toEqual([]);
+});
+
+test('proves the browser interception boundary without external completion or navigation', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => fetch('https://example.invalid/clo140-interception-probe').catch(() => undefined));
+
+    const diagnostics = diagnosticsByPage.get(page);
+    await expect
+        .poll(() => diagnostics?.externalAttempts.some(url => url.includes('clo140-interception-probe')))
+        .toBeTruthy();
+    await expect
+        .poll(() => diagnostics?.externalAborts.some(item => item.url.includes('clo140-interception-probe')))
+        .toBeTruthy();
+    expect(diagnostics?.externalResponses).toEqual([]);
+    expect(diagnostics?.externalNavigations).toEqual([]);
+    await expect(page).toHaveURL(/127\.0\.0\.1:3417/);
+});
