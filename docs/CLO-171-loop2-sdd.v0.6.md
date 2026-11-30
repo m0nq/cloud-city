@@ -4,6 +4,10 @@ Status: Founder-authorized closeout amendment; contextual acceptance and release
 
 This amendment preserves SDD v0.5, the accepted A2 / Original 01 direction, the current localized foreground halo, accepted copy, Partiful-first hierarchy, email disclosure, signup behavior, event states, and CLO-174 ownership.
 
+## Final supporting copy
+
+Founder-approved Marketing copy is `Discover what's next.`. No other audience-facing copy or relationship hierarchy changes are included in this closeout.
+
 ## Scope decision
 
 The animated-background contrast concern is explicitly deferred to the future website redesign. This is a scope deferral, not an accessibility-conformance claim. Do not tune the halo, change the cloud system, run further contrast experiments, or reopen creative exploration under CLO-171.

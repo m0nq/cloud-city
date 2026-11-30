@@ -15,6 +15,7 @@ describe("SignupRelationship", () => {
             "href",
             "https://partiful.com/u/DP5LUHhnO6h071bspIY6",
         );
+        expect(screen.getByText("Discover what's next.")).toBeInTheDocument();
         expect(screen.getByText("Prefer email updates?")).toBeInTheDocument();
         expect(screen.queryByTestId("email-content")).not.toBeInTheDocument();
     });

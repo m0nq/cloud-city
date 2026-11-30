@@ -9,6 +9,7 @@ The CLO-140 foundation remains separate at `/Users/archimedes/Projects/cloud-cit
 ## Boundaries
 
 - Do not continue contrast remediation, halo refinement, cloud modification, or creative exploration.
+- Apply only the Founder-approved supporting copy `Discover what's next.` and its focused regression assertion.
 - Do not modify `~/.config/zsh` helpers, Git configuration, dependencies, lockfiles, CI, production data, credentials, accounts, or external systems.
 - Do not copy `.env*` files from unrelated worktrees. Real WordPress configuration requires an approved source and remains separate from synthetic browser isolation.
 - Use the existing loopback fixture and blank provider/analytics variables for local browser verification.

@@ -43,7 +43,7 @@ export const SignupRelationship = ({ children }: SignupRelationshipProps) => {
             <h2 className={styles.h2} id="join-title">
                 Join Us!
             </h2>
-            <p className={styles.intro}>Discover what&apos;s next for Cloud City.</p>
+            <p className={styles.intro}>Discover what&apos;s next.</p>
             <div className={styles.actions}>
                 <a className={styles.partiful} href={PARTIFUL_PROFILE_URL}>
                     <span className={styles.label}>Follow on Partiful</span>
