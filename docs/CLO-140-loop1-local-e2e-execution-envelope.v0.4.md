@@ -18,10 +18,10 @@ corepack pnpm lint
 corepack pnpm typecheck
 corepack pnpm test:runInBand
 corepack pnpm build
-corepack pnpm e2e:clo-171
+corepack pnpm test:e2e
 ```
 
-The production-mode Playwright suite remains the default. Existing installed dependencies and browser binaries are reused. No dependency, lockfile, application-source, CI, shell, Git, `AGENTS.md` policy, account, provider, analytics or production changes are authorized.
+The production-mode Playwright suite remains the default through the generic `test:e2e` command, which discovers the configured repository E2E suite. `test:e2e:ui` is an interactive developer-only variant using the same Playwright configuration and lifecycle. Existing installed dependencies and browser binaries are reused. No dependency, lockfile, application-source, CI, shell, Git, `AGENTS.md` policy, account, provider, analytics or production changes are authorized.
 
 ## Safe-stop conditions
 
