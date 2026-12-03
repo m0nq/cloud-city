@@ -2,6 +2,12 @@ name: CI/CD Pipeline
 env:
     PNPM_CACHE_DEPENDENCY_PATH: pnpm-lock.yaml
     VERCEL_CLI_VERSION: 68.2.0
+    VERCEL_CLI_INTEGRITY: 'sha512-+/Xr8Gy66Y+EWePfEIhIikf2fkgeChbOgug4GoBO/kWHDYcMzg6hETUeXUrqAKoiMTLD8PK9nykuykQy0gqDDw=='
+    COREPACK_VERSION: 0.36.0
+    COREPACK_INTEGRITY: 'sha512-SiiJsBhZqdBiPHTEl6OT3sASrRrKIcYTQMsVGXx6EE/gM8WFMwYjeIX8Tt8RiU4Iv2J6LbT8KpGfCOsBpRWB/w=='
+    EXPECTED_PNPM_VERSION: 12.26.0
+    EXPECTED_PACKAGE_MANAGER: 'pnpm@12.26.0+sha512.5b4e5e08e703dcbc8bfe091e747d1cf70b3449d96da39137b050cb4904f3eaa4ce3cf9e45fb09a3290a64f03d8e8b370f95b90ef9a937fd00fb39f83348345a9'
+    PNPM_MINIMUM_RELEASE_AGE: '1440'
 
 on:
     # Runs on pushes targeting the default branch
@@ -112,12 +118,20 @@ jobs:
                     node-version-file: .nvmrc
                     package-manager-cache: false
 
-            -   name: Enable pnpm via Corepack
+            -   name: Enable and verify pinned package manager
                 run: |
-                    npm install --global corepack@0.36.0
+                    set -euo pipefail
+                    expected_node="$(tr -d '\\r\\n' < .nvmrc)"
+                    test "$(node --version)" = "v${expected_node}"
+                    actual_corepack_integrity="$(npm view --registry=https://registry.npmjs.org corepack@${COREPACK_VERSION} dist.integrity)"
+                    test "${actual_corepack_integrity}" = "${COREPACK_INTEGRITY}"
+                    npm install --global "corepack@${COREPACK_VERSION}"
                     corepack enable
-                    pnpm config set store-dir ~/.pnpm-store
-                    pnpm --version
+                    test "$(corepack --version)" = "${COREPACK_VERSION}"
+                    test "$(node -p \"require('./package.json').packageManager\")" = "${EXPECTED_PACKAGE_MANAGER}"
+                    test "$(corepack pnpm --version)" = "${EXPECTED_PNPM_VERSION}"
+                    test -n "$(corepack pnpm exec node -p 'process.execPath')"
+                    corepack pnpm config set store-dir ~/.pnpm-store
 
             -   name: Cache pnpm store
                 uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
@@ -130,20 +144,26 @@ jobs:
                         ${{ runner.os }}-pnpm-store-
 
             -   name: Install dependencies
-                run: pnpm install --frozen-lockfile
+                run: |
+                    set -euo pipefail
+                    if grep -Eq 'minimumReleaseAgeExclude|minimum-release-age-exclude' pnpm-workspace.yaml; then
+                      echo 'minimumReleaseAgeExclude is not permitted in production verification' >&2
+                      exit 1
+                    fi
+                    corepack pnpm install --frozen-lockfile --minimum-release-age "${PNPM_MINIMUM_RELEASE_AGE}"
 
             -   name: Run linter
-                run: pnpm lint
+                run: corepack pnpm lint
 
             -   name: Run typecheck
-                run: pnpm typecheck
+                run: corepack pnpm typecheck
 
             -   name: Build with Next.js
                 env:
                     CC_API_KEY: ${{ secrets.CC_API_KEY }}
                     WORDPRESS_API_URL: ${{ secrets.WORDPRESS_API_URL }}
                     GA4_MEASUREMENT_ID: ${{ secrets.GA4_MEASUREMENT_ID }}
-                run: pnpm build
+                run: corepack pnpm build
 
     test:
         name: Unit Tests 🧪
@@ -158,12 +178,20 @@ jobs:
                     node-version-file: .nvmrc
                     package-manager-cache: false
 
-            -   name: Enable pnpm via Corepack
+            -   name: Enable and verify pinned package manager
                 run: |
-                    npm install --global corepack@0.36.0
+                    set -euo pipefail
+                    expected_node="$(tr -d '\\r\\n' < .nvmrc)"
+                    test "$(node --version)" = "v${expected_node}"
+                    actual_corepack_integrity="$(npm view --registry=https://registry.npmjs.org corepack@${COREPACK_VERSION} dist.integrity)"
+                    test "${actual_corepack_integrity}" = "${COREPACK_INTEGRITY}"
+                    npm install --global "corepack@${COREPACK_VERSION}"
                     corepack enable
-                    pnpm config set store-dir ~/.pnpm-store
-                    pnpm --version
+                    test "$(corepack --version)" = "${COREPACK_VERSION}"
+                    test "$(node -p \"require('./package.json').packageManager\")" = "${EXPECTED_PACKAGE_MANAGER}"
+                    test "$(corepack pnpm --version)" = "${EXPECTED_PNPM_VERSION}"
+                    test -n "$(corepack pnpm exec node -p 'process.execPath')"
+                    corepack pnpm config set store-dir ~/.pnpm-store
 
             -   name: Cache pnpm store
                 uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
@@ -175,11 +203,17 @@ jobs:
                         ${{ runner.os }}-node-${{ hashFiles('.nvmrc') }}-pnpm-store-
                         ${{ runner.os }}-pnpm-store-
 
-            -   name: Install dependencies
-                run: pnpm install --frozen-lockfile
+            -   name: Install dependencies with release-age policy
+                run: |
+                    set -euo pipefail
+                    if grep -Eq 'minimumReleaseAgeExclude|minimum-release-age-exclude' pnpm-workspace.yaml; then
+                      echo 'minimumReleaseAgeExclude is not permitted in production verification' >&2
+                      exit 1
+                    fi
+                    corepack pnpm install --frozen-lockfile --minimum-release-age "${PNPM_MINIMUM_RELEASE_AGE}"
 
             -   name: Run unit tests with coverage
-                run: pnpm test:coverage
+                run: corepack pnpm test:coverage
 
     # Deployment job
     deploy:
@@ -199,12 +233,22 @@ jobs:
                     node-version-file: .nvmrc
                     package-manager-cache: false
 
-            -   name: Enable pnpm via Corepack
+            -   name: Enable and verify pinned package manager
                 run: |
-                    npm install --global corepack@0.36.0
+                    set -euo pipefail
+                    expected_node="$(tr -d '\\r\\n' < .nvmrc)"
+                    test "$(node --version)" = "v${expected_node}"
+                    actual_corepack_integrity="$(npm view --registry=https://registry.npmjs.org corepack@${COREPACK_VERSION} dist.integrity)"
+                    test "${actual_corepack_integrity}" = "${COREPACK_INTEGRITY}"
+                    npm install --global "corepack@${COREPACK_VERSION}"
                     corepack enable
-                    pnpm config set store-dir ~/.pnpm-store
-                    pnpm --version
+                    test "$(corepack --version)" = "${COREPACK_VERSION}"
+                    test "$(node -p \"require('./package.json').packageManager\")" = "${EXPECTED_PACKAGE_MANAGER}"
+                    test "$(corepack pnpm --version)" = "${EXPECTED_PNPM_VERSION}"
+                    test -n "$(corepack pnpm exec node -p 'process.execPath')"
+                    actual_vercel_integrity="$(npm view --registry=https://registry.npmjs.org \"vercel@${VERCEL_CLI_VERSION}\" dist.integrity)"
+                    test "${actual_vercel_integrity}" = "${VERCEL_CLI_INTEGRITY}"
+                    corepack pnpm config set store-dir ~/.pnpm-store
 
             -   name: Cache pnpm store
                 uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
@@ -216,17 +260,26 @@ jobs:
                         ${{ runner.os }}-node-${{ hashFiles('.nvmrc') }}-pnpm-store-
                         ${{ runner.os }}-pnpm-store-
 
+            -   name: Install dependencies with release-age policy
+                run: |
+                    set -euo pipefail
+                    if grep -Eq 'minimumReleaseAgeExclude|minimum-release-age-exclude' pnpm-workspace.yaml; then
+                      echo 'minimumReleaseAgeExclude is not permitted in production verification' >&2
+                      exit 1
+                    fi
+                    corepack pnpm install --frozen-lockfile --minimum-release-age "${PNPM_MINIMUM_RELEASE_AGE}"
+
             -   name: Pull Vercel Environment Information
                 env:
                     CC_VERCEL_TOKEN: ${{ secrets.CC_VERCEL_TOKEN }}
                 run:
-                    pnpm dlx vercel@${VERCEL_CLI_VERSION} pull --yes --non-interactive --environment=production
+                    corepack pnpm dlx vercel@${VERCEL_CLI_VERSION} pull --yes --non-interactive --environment=production
                     --token=${CC_VERCEL_TOKEN}
 
             -   name: Build Project Artifacts
                 env:
                     CC_VERCEL_TOKEN: ${{ secrets.CC_VERCEL_TOKEN }}
-                run: pnpm dlx vercel@${VERCEL_CLI_VERSION} build --prod --token=${CC_VERCEL_TOKEN}
+                run: corepack pnpm dlx vercel@${VERCEL_CLI_VERSION} build --prod --token=${CC_VERCEL_TOKEN}
 
             -   name: Deploy Project Artifacts to Vercel
                 id: deploy
@@ -234,7 +287,7 @@ jobs:
                     CC_VERCEL_TOKEN: ${{ secrets.CC_VERCEL_TOKEN }}
                 run: |
                     deploy_json="$(mktemp)"
-                    pnpm dlx vercel@${VERCEL_CLI_VERSION} deploy --prebuilt --prod --token=${CC_VERCEL_TOKEN} --format json > "${deploy_json}"
+                    corepack pnpm dlx vercel@${VERCEL_CLI_VERSION} deploy --prebuilt --prod --token=${CC_VERCEL_TOKEN} --format json > "${deploy_json}"
                     deployment_url="$(node -e 'const fs=require("fs");const deployment=JSON.parse(fs.readFileSync(process.argv[1], "utf8"));const url=deployment.url; if (!url) process.exit(1); process.stdout.write(url.startsWith("http") ? url : `https://${url}`);' "${deploy_json}")"
                     echo "deployment_url=${deployment_url}" >> "${GITHUB_OUTPUT}"
                     echo "Production deployment: ${deployment_url}"
@@ -245,7 +298,7 @@ jobs:
                     DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment_url }}
                 run: |
                     for path in / /blog /privacy-policy; do
-                      status="$(pnpm dlx vercel@${VERCEL_CLI_VERSION} curl "${path}" --deployment "${DEPLOYMENT_URL}" --token=${CC_VERCEL_TOKEN} -- --location --silent --show-error --output /dev/null --write-out '%{http_code}')"
+                      status="$(corepack pnpm dlx vercel@${VERCEL_CLI_VERSION} curl "${path}" --deployment "${DEPLOYMENT_URL}" --token=${CC_VERCEL_TOKEN} -- --location --silent --show-error --output /dev/null --write-out '%{http_code}')"
                       echo "${path} -> ${status}"
                       if [ "${status}" != "200" ]; then
                         exit 1
