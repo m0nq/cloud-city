@@ -206,9 +206,11 @@ not a substitute for a developer-provided CMS configuration.
 
 ### CI/CD
 
-- The candidate verification workflow runs only for pushes to its authorized
-  candidate branch. It has read-only contents permission, uses no deployment
-  step, and is not a release signal.
+- The candidate verification workflow runs for non-`main` branch pushes (tags,
+  pull requests, manual dispatches, and deleted-branch events do not execute
+  its verification job). It checks out the pushed SHA, has read-only contents
+  permission, cancels superseded runs per ref, uses no deployment step, and is
+  not a release signal.
 - GitHub Actions runs the deploy-capable `CI/CD Pipeline` workflow on pushes to
   `main`; its manual dispatch path is also deploy-capable.
 - The workflow uses Node.js 24, the repo-pinned `pnpm` version from `package.json`, and deploys to Vercel after build and test pass.
