@@ -97,12 +97,15 @@ Fork &/or clone this repo get a local copy. To get up and running, follow these 
 
 ### Prerequisites
 
-This project uses Node.js 24 LTS with `pnpm` via Corepack.
+This project currently uses the qualified Node.js 24 baseline declared in
+`.nvmrc` (`24.23.0`) with the repository-pinned `pnpm` package manager via
+Corepack. Node.js 26 LTS qualification remains a separate follow-up; do not
+infer completion of that work from this baseline.
 
-- Node.js 24 LTS
+- Node.js `24.23.0`
   ```sh
-  nvm install 24
-  nvm use 24
+  nvm install 24.23.0
+  nvm use 24.23.0
   ```
 
 ### Installation
@@ -112,20 +115,26 @@ This project uses Node.js 24 LTS with `pnpm` via Corepack.
    git clone https://github.com/m0nq/cloud-city.git
    cd cloud-city
    ```
-2. Enable corepack and prepare pnpm
+2. Use the standalone Corepack release exercised by CI and enable it
    ```sh
-   corepack enable pnpm
-   corepack use pnpm@10.33.0
+   npm install --global corepack@0.36.0
+   corepack enable
+   corepack --version
    ```
-3. Install packages
+   `package.json` is the source of truth for the package-manager version and
+   integrity pin
+   (`pnpm@11.29.0+sha512.d913f9b37cd5fe6780052e809774edabb7bdcf69a6e6d9b8fd3b38bc052fa8a7d891b6c201a38fb504a07ffce2e5e8c262ef54fb8f57db62f22d353a30bc8a96`).
+   Do not run `corepack use`, because it rewrites that declaration.
+3. Install packages with the pinned manager
    ```sh
-   pnpm install
+   corepack pnpm install --frozen-lockfile
    ```
 4. Create a local environment file
    ```sh
    cp .env.example .env.local
    ```
-5. Set the required environment variables in `.env.local`
+5. Set the required environment variables in `.env.local` for ordinary local
+   development
    - `WORDPRESS_API_URL`: required for blog and event content via WPGraphQL
    - `CC_API_KEY`: required for MailerLite newsletter signup
    - `GA4_MEASUREMENT_ID`: optional locally, used for Google Analytics when configured
@@ -133,28 +142,71 @@ This project uses Node.js 24 LTS with `pnpm` via Corepack.
    - `MAILERLITE_FROM_NAME`: optional display name for draft campaigns and provider fallbacks
    - local scripts also support `.env`, but `.env.local` is the preferred single source for local setup
 
+Next.js loads supported `.env*` files automatically. Keep real provider values
+in ignored local files only; never copy them into a synthetic worktree or use
+them for fixture-backed QA.
+
+### Worktree modes and fixture-backed QA
+
+If the workstation provides the project worktree helpers, use their synthetic
+mode for agent or verification work: `worktreeinit --mode synthetic` performs
+identity/context checks without copying local env or instruction files, reading
+Keychain, seeding IDE metadata, or installing dependencies. The default
+developer mode may perform those local bootstrap actions, so inspect the
+workstation helper documentation before using it.
+
+For reproducible agent commands, use the workstation's `project-runtime.sh`
+launcher with its synthetic, offline, package-manager-required mode. It
+resolves the declared Node and Corepack/pnpm versions without relying on
+ambient executables; its machine-specific filesystem path is intentionally not
+part of this repository's onboarding contract.
+
+For a credential-free browser check, use the existing
+[loopback execution envelope](docs/CLO-171-loop2-execution-envelope.v0.6.md)
+and its synthetic WordPress fixture. The essential shape is:
+
+```sh
+# Terminal A: keep the synthetic fixture running.
+CLO140_FIXTURE_PORT=4318 corepack pnpm exec node scripts/clo-140-wordpress-fixture.mjs
+
+# Terminal B: build and serve against loopback only.
+WORDPRESS_API_URL=http://127.0.0.1:4318/graphql \
+CC_API_KEY= GA4_MEASUREMENT_ID= NEXT_TELEMETRY_DISABLED=1 \
+corepack pnpm build
+WORDPRESS_API_URL=http://127.0.0.1:4318/graphql \
+CC_API_KEY= GA4_MEASUREMENT_ID= NEXT_TELEMETRY_DISABLED=1 \
+corepack pnpm exec next start --hostname 127.0.0.1 --port 3417
+```
+
+Use only loopback data and stop the processes you start. This is synthetic QA,
+not a substitute for a developer-provided CMS configuration.
+
 ### Common Commands
 
 - Start the local development server
   ```sh
-  pnpm dev
+  corepack pnpm dev
   ```
 - Run the linter
   ```sh
-  pnpm lint
+  corepack pnpm lint
   ```
 - Run the unit test suite
   ```sh
-  pnpm test:runInBand
+  corepack pnpm test:runInBand
   ```
 - Create a production build
   ```sh
-  pnpm build
+  corepack pnpm build
   ```
 
 ### CI/CD
 
-- GitHub Actions runs the `CI/CD Pipeline` workflow on every push to `main`.
+- The candidate verification workflow runs only for pushes to its authorized
+  candidate branch. It has read-only contents permission, uses no deployment
+  step, and is not a release signal.
+- GitHub Actions runs the deploy-capable `CI/CD Pipeline` workflow on pushes to
+  `main`; its manual dispatch path is also deploy-capable.
 - The workflow uses Node.js 24, the repo-pinned `pnpm` version from `package.json`, and deploys to Vercel after build and test pass.
 - Production deploys are performed through the GitHub Actions workflow rather than automatic Git-based Vercel deploys.
 
