@@ -97,15 +97,14 @@ Fork &/or clone this repo get a local copy. To get up and running, follow these 
 
 ### Prerequisites
 
-This project currently uses the qualified Node.js 24 baseline declared in
-`.nvmrc` (`24.23.0`) with the repository-pinned `pnpm` package manager via
-Corepack. Node.js 26 LTS qualification remains a separate follow-up; do not
-infer completion of that work from this baseline.
+This candidate uses Node.js `26.14.0` from `.nvmrc` with the repository-pinned
+`pnpm` package manager via Corepack. Node.js 26 qualification remains subject
+to the documented review, CI, and post-integration gates.
 
-- Node.js `24.23.0`
+- Node.js `26.14.0`
   ```sh
-  nvm install 24.23.0
-  nvm use 24.23.0
+  nvm install 26.14.0
+  nvm use 26.14.0
   ```
 
 ### Installation
@@ -123,7 +122,7 @@ infer completion of that work from this baseline.
    ```
    `package.json` is the source of truth for the package-manager version and
    integrity pin
-   (`pnpm@11.29.0+sha512.d913f9b37cd5fe6780052e809774edabb7bdcf69a6e6d9b8fd3b38bc052fa8a7d891b6c201a38fb504a07ffce2e5e8c262ef54fb8f57db62f22d353a30bc8a96`).
+   (`pnpm@12.26.0+sha512.5b4e5e08e703dcbc8bfe091e747d1cf70b3449d96da39137b050cb4904f3eaa4ce3cf9e45fb09a3290a64f03d8e8b370f95b90ef9a937fd00fb39f83348345a9`).
    Do not run `corepack use`, because it rewrites that declaration.
 3. Install packages with the pinned manager
    ```sh
@@ -213,7 +212,7 @@ not a substitute for a developer-provided CMS configuration.
   not a release signal.
 - GitHub Actions runs the deploy-capable `CI/CD Pipeline` workflow on pushes to
   `main`; its manual dispatch path is also deploy-capable.
-- The workflow uses Node.js 24, the repo-pinned `pnpm` version from `package.json`, and deploys to Vercel after build and test pass.
+- The workflow uses the Node.js version from `.nvmrc`, the repo-pinned `pnpm` version from `package.json`, and deploys to Vercel after build and test pass.
 - Production deploys are performed through the GitHub Actions workflow rather than automatic Git-based Vercel deploys.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>

@@ -7,7 +7,7 @@ Please note we have a code of conduct, please follow it in all your interactions
 
 ## Local Environment
 
-- Use Node.js `24.23.0` from `.nvmrc`.
+- Use Node.js `26.14.0` from `.nvmrc`.
 - Use the `pnpm` version and integrity declaration in `package.json` via
   Corepack; do not rewrite it with `corepack use`.
 - Before opening a pull request, run:
@@ -20,8 +20,8 @@ Please note we have a code of conduct, please follow it in all your interactions
   corepack pnpm build
   ```
 
-Node 24 is the current qualified security baseline. Node 26 LTS qualification
-and associated delivery-tool updates remain open work.
+Node 26 qualification and the associated delivery-tool update remain subject
+to independent review, CI, and post-integration acceptance gates.
 
 For local browser verification, follow the repository's
 [fixture-backed QA guidance](../README.md#worktree-modes-and-fixture-backed-qa)
