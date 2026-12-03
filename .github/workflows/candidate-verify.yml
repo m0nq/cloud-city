@@ -44,7 +44,7 @@ jobs:
                   mkdir -p "${tool_dir}"
                   corepack_tarball="$(npm pack --silent --ignore-scripts --pack-destination "${tool_dir}" --registry=https://registry.npmjs.org "corepack@${COREPACK_VERSION}")"
                   corepack_tarball="${tool_dir}/${corepack_tarball}"
-                  actual_corepack_integrity="$(openssl dgst -sha512 -binary "${corepack_tarball}" | openssl base64 -A)"
+                  actual_corepack_integrity="sha512-$(openssl dgst -sha512 -binary "${corepack_tarball}" | openssl base64 -A)"
                   test "${actual_corepack_integrity}" = "${COREPACK_INTEGRITY}"
                   npm install --global --ignore-scripts "${corepack_tarball}"
                   corepack enable
