@@ -23,11 +23,12 @@ Please note we have a code of conduct, please follow it in all your interactions
 Node 24 is the current qualified security baseline. Node 26 LTS qualification
 and associated delivery-tool updates remain open work.
 
-For local browser verification, use the existing loopback fixture and
-[execution envelope](CLO-171-loop2-execution-envelope.v0.6.md) with blank
-provider and analytics variables. Do not use a real CMS or credentials for
-synthetic QA. The candidate verification workflow is push-only, read-only, and
-non-deploying; the production workflow on `main` remains deployment-capable.
+For local browser verification, follow the repository's
+[fixture-backed QA guidance](../README.md#worktree-modes-and-fixture-backed-qa)
+with blank provider and analytics variables. Do not use a real CMS or
+credentials for synthetic QA. The candidate verification workflow is push-only,
+read-only, and non-deploying; the production workflow on `main` remains
+deployment-capable.
 
 ## Formatting and pre-push checks
 

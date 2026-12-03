@@ -142,17 +142,21 @@ infer completion of that work from this baseline.
    - `MAILERLITE_FROM_NAME`: optional display name for draft campaigns and provider fallbacks
    - local scripts also support `.env`, but `.env.local` is the preferred single source for local setup
 
-Next.js loads supported `.env*` files automatically. Keep real provider values
-in ignored local files only; never copy them into a synthetic worktree or use
-them for fixture-backed QA.
+Next.js loads supported `.env*` files automatically for the app. Selected
+standalone scripts explicitly load dotenv files; do not assume that WordPress
+scripts load dotenv themselves. Keep real provider values in ignored local
+files only; never copy them into a synthetic worktree or use them for
+fixture-backed QA.
 
 ### Worktree modes and fixture-backed QA
 
 If the workstation provides the project worktree helpers, use their synthetic
-mode for agent or verification work: `worktreeinit --mode synthetic` performs
-identity/context checks without copying local env or instruction files, reading
-Keychain, seeding IDE metadata, or installing dependencies. The default
-developer mode may perform those local bootstrap actions, so inspect the
+mode for agent or verification work: `worktreeinit --mode synthetic` resolves
+and verifies the repository root without copying local env or instruction
+files, reading Keychain, seeding IDE metadata, or installing dependencies. It
+does not by itself verify your intended worktree, branch, base/HEAD, or clean
+state; verify those separately before running commands. The default developer
+mode may perform the local bootstrap actions described above, so inspect the
 workstation helper documentation before using it.
 
 For reproducible agent commands, use the workstation's `project-runtime.sh`
