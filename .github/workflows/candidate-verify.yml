@@ -27,6 +27,7 @@ jobs:
                   corepack enable
                   corepack pnpm --version
             - run: corepack pnpm install --frozen-lockfile
+            - run: corepack pnpm peers check
             - run: corepack pnpm lint
             - run: corepack pnpm typecheck
             - run: corepack pnpm test:runInBand
@@ -35,8 +36,20 @@ jobs:
                   node scripts/clo-140-wordpress-fixture.mjs &
                   fixture_pid=$!
                   trap 'kill "$fixture_pid"' EXIT
-                  for attempt in {1..30}; do
-                      if curl --fail --silent http://127.0.0.1:4318/health > /dev/null; then break; fi
-                      sleep 1
-                  done
+                  wait_for_fixture() {
+                      local fixture_url="$1"
+                      local attempt
+
+                      for attempt in {1..30}; do
+                          if curl --fail --silent --show-error "$fixture_url/health" > /dev/null; then
+                              return 0
+                          fi
+                          sleep 1
+                      done
+
+                      echo "Fixture did not become ready at $fixture_url" >&2
+                      return 1
+                  }
+
+                  wait_for_fixture http://127.0.0.1:4318
                   WORDPRESS_API_URL=http://127.0.0.1:4318/graphql CC_API_KEY='' GA4_MEASUREMENT_ID='' corepack pnpm build
