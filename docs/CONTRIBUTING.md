@@ -37,7 +37,11 @@ and Markdown. Its settings follow the shared WebStorm project style where the
 tools have an equivalent option; Markdown prose wrapping is preserved to avoid
 rewriting paragraphs unexpectedly.
 
-Install the repository's tracked pre-push hook once per checkout:
+Install the repository's tracked pre-push hook once per repository:
+
+This updates the repository's shared Git configuration with
+`core.hooksPath=.githooks`, so the setting is visible to linked worktrees in
+this layout. It does not grant push, merge, release, or deployment authority.
 
 ```sh
 corepack pnpm hooks:install
@@ -58,8 +62,13 @@ corepack pnpm exec prettier . --check
 2. Update the README.md with details of interface changes, environment variables, exposed ports, or useful operational notes.
 3. Make sure GitHub Actions passes before merging, since production deployment is driven by the workflow.
 4. Increase the version numbers in any example files and the README.md only when the change actually requires it. The versioning scheme we use is [SemVer](http://semver.org/).
-5. You may merge the Pull Request in once you have the sign-off of two other developers, or if you
-   do not have permission to do that, you may request the second reviewer to merge it for you.
+5. Integrate only after the applicable pre-integration approval, review, and CI
+   gates are satisfied.
+6. After integration, complete the required post-integration verification before
+   reporting the change complete.
+7. Final assignment acceptance is separate from PR merge; complete the assignment
+   only after the approved outcome and all required acceptance evidence are
+   explicitly accepted.
 
 ## Code of Conduct
 
