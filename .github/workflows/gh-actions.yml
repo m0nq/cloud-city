@@ -29,6 +29,7 @@ defaults:
 jobs:
     classify_changes:
         name: Classify Deploy Scope 🔎
+        if: github.ref == 'refs/heads/main'
         runs-on: ubuntu-latest
         outputs:
             deploy_required: ${{ steps.classify.outputs.deploy_required }}
@@ -99,6 +100,7 @@ jobs:
     # Build job
     build:
         name: Build Site 🛠️
+        if: github.ref == 'refs/heads/main'
         runs-on: ubuntu-latest
         steps:
             -   name: Checkout 🛎️
@@ -112,6 +114,7 @@ jobs:
 
             -   name: Enable pnpm via Corepack
                 run: |
+                    npm install --global corepack@0.36.0
                     corepack enable
                     pnpm config set store-dir ~/.pnpm-store
                     pnpm --version
@@ -144,6 +147,7 @@ jobs:
 
     test:
         name: Unit Tests 🧪
+        if: github.ref == 'refs/heads/main'
         runs-on: ubuntu-latest
         steps:
             -   uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -156,6 +160,7 @@ jobs:
 
             -   name: Enable pnpm via Corepack
                 run: |
+                    npm install --global corepack@0.36.0
                     corepack enable
                     pnpm config set store-dir ~/.pnpm-store
                     pnpm --version
@@ -179,7 +184,7 @@ jobs:
     # Deployment job
     deploy:
         name: Deploy 🚀
-        if: needs.classify_changes.outputs.deploy_required == 'true'
+        if: github.ref == 'refs/heads/main' && needs.classify_changes.outputs.deploy_required == 'true'
         needs: [ classify_changes, build, test ]
         runs-on: ubuntu-latest
         env:
@@ -196,6 +201,7 @@ jobs:
 
             -   name: Enable pnpm via Corepack
                 run: |
+                    npm install --global corepack@0.36.0
                     corepack enable
                     pnpm config set store-dir ~/.pnpm-store
                     pnpm --version

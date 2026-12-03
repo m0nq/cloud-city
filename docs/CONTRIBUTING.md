@@ -7,15 +7,28 @@ Please note we have a code of conduct, please follow it in all your interactions
 
 ## Local Environment
 
-- Use Node.js 24 LTS.
-- Use the `pnpm` version declared in `package.json` via Corepack.
+- Use Node.js `24.23.0` from `.nvmrc`.
+- Use the `pnpm` version and integrity declaration in `package.json` via
+  Corepack; do not rewrite it with `corepack use`.
 - Before opening a pull request, run:
   ```sh
-  pnpm lint
-  pnpm typecheck
-  pnpm test:runInBand
-  pnpm build
+  corepack pnpm install --frozen-lockfile
+  corepack pnpm peers check
+  corepack pnpm lint
+  corepack pnpm typecheck
+  corepack pnpm test:runInBand
+  corepack pnpm build
   ```
+
+Node 24 is the current qualified security baseline. Node 26 LTS qualification
+and associated delivery-tool updates remain open work.
+
+For local browser verification, follow the repository's
+[fixture-backed QA guidance](../README.md#worktree-modes-and-fixture-backed-qa)
+with blank provider and analytics variables. Do not use a real CMS or
+credentials for synthetic QA. The candidate verification workflow is push-only,
+read-only, and non-deploying; the production workflow on `main` remains
+deployment-capable.
 
 ## Formatting and pre-push checks
 
