@@ -46,7 +46,7 @@ export const SignupRelationship = ({ children }: SignupRelationshipProps) => {
             <p className={styles.intro}>Discover what&apos;s next.</p>
             <div className={styles.actions}>
                 <a className={styles.partiful} href={PARTIFUL_PROFILE_URL}>
-                    <span className={styles.label}>Follow on Partiful</span>
+                    <span className={styles.label}>Follow us on Partiful</span>
                     <span className={styles.optics} aria-hidden="true">
                         <svg className={styles.arrow} viewBox="0 0 24 24" aria-hidden="true">
                             <path

@@ -62,7 +62,7 @@ The relationship surface retains:
 
 1. `Join Us!`
 2. `Discover what's next for Cloud City.`
-3. primary `Follow on Partiful` to `https://partiful.com/u/DP5LUHhnO6h071bspIY6`
+3. primary `Follow us on Partiful` to `https://partiful.com/u/DP5LUHhnO6h071bspIY6`
 4. secondary native disclosure `Prefer email updates?`
 
 Original 01 remains exact in the primary action:

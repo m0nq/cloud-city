@@ -58,7 +58,7 @@ describe("SignupSection", () => {
         render(<SignupSection />);
 
         expect(screen.getByRole("heading", { name: "Join Us!" })).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: "Follow on Partiful" })).toHaveAttribute(
+        expect(screen.getByRole("link", { name: "Follow us on Partiful" })).toHaveAttribute(
             "href",
             "https://partiful.com/u/DP5LUHhnO6h071bspIY6",
         );
