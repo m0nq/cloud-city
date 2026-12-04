@@ -8,6 +8,13 @@ on:
 permissions:
     contents: read
 
+env:
+    COREPACK_VERSION: 0.36.0
+    COREPACK_INTEGRITY: 'sha512-SiiJsBhZqdBiPHTEl6OT3sASrRrKIcYTQMsVGXx6EE/gM8WFMwYjeIX8Tt8RiU4Iv2J6LbT8KpGfCOsBpRWB/w=='
+    EXPECTED_PNPM_VERSION: 12.26.0
+    EXPECTED_PACKAGE_MANAGER: 'pnpm@12.26.0+sha512.5b4e5e08e703dcbc8bfe091e747d1cf70b3449d96da39137b050cb4904f3eaa4ce3cf9e45fb09a3290a64f03d8e8b370f95b90ef9a937fd00fb39f83348345a9'
+    PNPM_MINIMUM_RELEASE_AGE: '1440'
+
 concurrency:
     group: candidate-verify-${{ github.ref }}
     cancel-in-progress: true
@@ -28,12 +35,40 @@ jobs:
               with:
                   node-version-file: .nvmrc
                   package-manager-cache: false
-            - name: Enable pinned package manager
+            - name: Enable and verify pinned package manager
               run: |
-                  npm install --global corepack@0.36.0
+                  set -euo pipefail
+                  expected_node="$(node -e 'process.stdout.write(require("fs").readFileSync(".nvmrc", "utf8").replace(/[\r\n]+/g, ""))')"
+                  test "$(node --version)" = "v${expected_node}"
+                  tool_dir="${RUNNER_TEMP}/clo204-tools"
+                  mkdir -p "${tool_dir}"
+                  corepack_tarball="$(npm pack --silent --ignore-scripts --pack-destination "${tool_dir}" --registry=https://registry.npmjs.org "corepack@${COREPACK_VERSION}")"
+                  corepack_tarball="${tool_dir}/${corepack_tarball}"
+                  actual_corepack_integrity="sha512-$(openssl dgst -sha512 -binary "${corepack_tarball}" | openssl base64 -A)"
+                  test "${actual_corepack_integrity}" = "${COREPACK_INTEGRITY}"
+                  npm install --global --ignore-scripts "${corepack_tarball}"
                   corepack enable
-                  corepack pnpm --version
-            - run: corepack pnpm install --frozen-lockfile
+                  test "$(corepack --version)" = "${COREPACK_VERSION}"
+                  package_manager_expression='require("./package.json").packageManager'
+                  actual_package_manager="$(node -p "$package_manager_expression")"
+                  test "$actual_package_manager" = "${EXPECTED_PACKAGE_MANAGER}"
+                  test "$(corepack pnpm --version)" = "${EXPECTED_PNPM_VERSION}"
+                  test -n "$(corepack pnpm exec node -p 'process.execPath')"
+            - name: Install with release-age policy
+              run: |
+                  set -euo pipefail
+                  if grep -Eq 'minimumReleaseAgeExclude|minimum-release-age-exclude' pnpm-workspace.yaml; then
+                    echo 'minimumReleaseAgeExclude is not permitted in candidate verification' >&2
+                    exit 1
+                  fi
+                  for config_key in minimumReleaseAgeExclude minimum-release-age-exclude; do
+                    config_value="$(corepack pnpm config get "${config_key}" --registry=https://registry.npmjs.org 2>/dev/null || true)"
+                    case "${config_value}" in
+                      ''|undefined|null) ;;
+                      *) echo "${config_key} is not permitted in candidate verification" >&2; exit 1 ;;
+                    esac
+                  done
+                  corepack pnpm install --frozen-lockfile --minimum-release-age "${PNPM_MINIMUM_RELEASE_AGE}"
             - run: corepack pnpm peers check
             - run: corepack pnpm lint
             - run: corepack pnpm typecheck

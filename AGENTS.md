@@ -35,19 +35,27 @@ This guide gives Codex and other coding agents durable project-specific context 
   git branch --show-current
   git status --short --branch
   ```
-- This is a sole-maintainer repository. Clean `main` is the default working branch for explicitly authorized ordinary Cloud City software work, including work beyond small or low-risk changes.
-- Branches or separate worktrees are optional isolation tools when they materially improve safety, reversibility, experimentation, uncertainty management, or clarity; using one does not by itself require PR ceremony. If work is performed outside `main`, a PR is optional unless remote collaboration, review/CI evidence, or a specifically approved workflow makes one useful.
+- Protect `main` as the integration and release branch. For explicitly authorized implementation or independent review, prefer an existing durable, issue-named sibling worktree and the supported helper contract.
+- A clean `main` checkout remains an explicit, proportionate exception for small, low-risk documentation-only governance upkeep when `HEAD` matches the human-confirmed expected milestone. Worktree isolation does not by itself require a PR; use one when remote collaboration, independent review/CI evidence, or the approved workflow makes it useful.
 - Do not create branches or worktrees, commits, merges, pushes, tags, releases, deployments, or perform production actions or destructive Git operations without the applicable explicit human approval. Using `main`, a branch, or a worktree does not supply that approval.
 - Do not infer that `main` is safe to mutate merely because it is the default. Confirm scope and applicable human approval first.
 - Review the targeted diff before recommending any commit.
 - After a local commit, run an appropriate post-commit verification gate before recommending a push.
-- Pause for human approval before any push.
+- Pause for human approval before a push unless a current, assignment-scoped human
+  approval explicitly authorizes one or more non-force publications to the named
+  feature branch and associated PR, including in-scope corrective iterations.
+  Before each authorized publication, re-check repository and branch identity,
+  ancestry, scope, required tests, exact-SHA independent review, intact hooks,
+  workflow trigger/credential/data boundaries, and deployment-boundary evidence.
+  This exception never grants merge, release, production, deployment, rollback,
+  or final-acceptance authority.
 
 ## Setup
 
-- Use Node.js 24 LTS. Prefer the version declared in `.nvmrc` when available.
+- Use the repository-declared runtime from `.nvmrc` when available; treat its qualified baseline as the supported local starting point and do not infer compatibility from an ambient runtime.
 - Use the repo-pinned pnpm version through Corepack.
 - Prefer `.env.local` for local app configuration.
+- Keep developer bootstrap and synthetic QA distinct. Use the existing README and shell-helper guidance for supported modes; synthetic initialization is a context/verification aid, not proof of developer readiness, credential isolation, or complete runtime availability.
 - Do not read, print, or expose secrets from `.env*` files unless the user explicitly asks and the task requires it.
 - Do not introduce new environment variables, external services, SDKs, tracking, or production integrations without explicit user approval.
 
@@ -70,6 +78,8 @@ This guide gives Codex and other coding agents durable project-specific context 
 - Agent builder: `corepack pnpm agent-builder`
 - Compare agent SDK outputs: `corepack pnpm compare:outputs`
 - Cypress interactive runner: `corepack pnpm e2e:cypress`
+- Playwright E2E: `corepack pnpm test:e2e`
+- Playwright UI runner: `corepack pnpm test:e2e:ui`
 
 ## Implementation Conventions
 
@@ -108,10 +118,11 @@ This guide gives Codex and other coding agents durable project-specific context 
 ## Review Expectations
 
 - Follow [code_review.md](./code_review.md) for reviews, pre-merge checks, and self-review before committing or pushing changes.
-- Small, low-risk docs-only governance edits may proceed directly on clean `main` when `HEAD` matches the human-confirmed expected milestone and the edit scope is explicitly approved. Review the targeted diff before committing, run an appropriate post-commit verification gate after committing, and pause for human approval before any push.
+- Small, low-risk docs-only governance edits may proceed directly on clean `main` when `HEAD` matches the human-confirmed expected milestone and the edit scope is explicitly approved. Review the targeted diff before committing, run an appropriate post-commit verification gate after committing, and apply the publication-approval rule above before pushing.
+- A merged PR is an integration milestone, not assignment acceptance. Distinguish pre-integration approval, post-integration verification, and final assignment acceptance: complete an assignment only after the approved outcome and its required post-integration checks are explicitly accepted.
 - Findings should prioritize correctness, regressions, security/privacy, data integrity, missing tests, maintainability, and framework conventions.
 - For PR/code review, use two independent axes: severity (when applicable) = impact (`critical`, `high`, `medium`, `low`); disposition/action = what happens next (`Blocker`, `Should Fix`, `Non-blocking`, `Follow-up Ticket`, `Verified`).
-- Do not post external PR comments, approve/request changes, merge, push, or perform destructive git actions without explicit human approval.
+- Do not post external PR comments, approve/request changes, merge, push, or perform destructive git actions without explicit human approval or a current assignment-scoped publication approval under the rule above.
 
 ## Deployment And Operations
 
