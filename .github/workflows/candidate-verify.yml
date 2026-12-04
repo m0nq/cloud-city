@@ -38,7 +38,7 @@ jobs:
             - name: Enable and verify pinned package manager
               run: |
                   set -euo pipefail
-                  expected_node="$(tr -d '\r\n' < .nvmrc)"
+                  expected_node="$(node -e 'process.stdout.write(require("fs").readFileSync(".nvmrc", "utf8").replace(/[\r\n]+/g, ""))')"
                   test "$(node --version)" = "v${expected_node}"
                   tool_dir="${RUNNER_TEMP}/clo204-tools"
                   mkdir -p "${tool_dir}"
@@ -49,7 +49,9 @@ jobs:
                   npm install --global --ignore-scripts "${corepack_tarball}"
                   corepack enable
                   test "$(corepack --version)" = "${COREPACK_VERSION}"
-                  test "$(node -p \"require('./package.json').packageManager\")" = "${EXPECTED_PACKAGE_MANAGER}"
+                  package_manager_expression='require("./package.json").packageManager'
+                  actual_package_manager="$(node -p "$package_manager_expression")"
+                  test "$actual_package_manager" = "${EXPECTED_PACKAGE_MANAGER}"
                   test "$(corepack pnpm --version)" = "${EXPECTED_PNPM_VERSION}"
                   test -n "$(corepack pnpm exec node -p 'process.execPath')"
             - name: Install with release-age policy
