@@ -54,4 +54,4 @@ Then include:
 
 - Local read-only inspection is allowed.
 - Local code edits require the user to be asking for implementation, not only review or planning.
-- Posting PR comments, approving/requesting changes, merging, pushing, destructive git operations, production data changes, payment actions, secret access, and outbound communications require explicit human approval.
+- Posting PR comments, approving/requesting changes, merging, destructive git operations, production data changes, payment actions, secret access, and outbound communications require explicit human approval. Pushing requires explicit human approval or a current assignment-scoped publication approval that names the destination branch/PR and covers the non-force publication; the pre-publication identity, ancestry, scope, verification, independent-review, hook, workflow-boundary, and deployment-boundary checks still apply.
