@@ -9,6 +9,8 @@ permissions:
     contents: read
 
 env:
+    VERCEL_CLI_VERSION: 68.2.0
+    VERCEL_CLI_INTEGRITY: 'sha512-+/Xr8Gy66Y+EWePfEIhIikf2fkgeChbOgug4GoBO/kWHDYcMzg6hETUeXUrqAKoiMTLD8PK9nykuykQy0gqDDw=='
     COREPACK_VERSION: 0.36.0
     COREPACK_INTEGRITY: 'sha512-SiiJsBhZqdBiPHTEl6OT3sASrRrKIcYTQMsVGXx6EE/gM8WFMwYjeIX8Tt8RiU4Iv2J6LbT8KpGfCOsBpRWB/w=='
     EXPECTED_PNPM_VERSION: 12.26.0
@@ -69,6 +71,8 @@ jobs:
                     esac
                   done
                   corepack pnpm install --frozen-lockfile --minimum-release-age "${PNPM_MINIMUM_RELEASE_AGE}"
+            - name: Verify locked Vercel CLI toolchain
+              run: bash scripts/setup-vercel-cli.sh
             - run: corepack pnpm peers check
             - run: corepack pnpm lint
             - run: corepack pnpm typecheck
