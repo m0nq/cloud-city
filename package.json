@@ -9,7 +9,7 @@
         "node": "26.x"
     },
     "scripts": {
-        "dev": "next dev --webpack",
+        "dev": "WATCHPACK_POLLING=1000 next dev --webpack",
         "build": "next build",
         "analyze": "ANALYZE=true next build",
         "start": "next start",
