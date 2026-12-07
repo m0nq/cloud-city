@@ -122,7 +122,7 @@ This guide gives Codex and other coding agents durable project-specific context 
 - A merged PR is an integration milestone, not assignment acceptance. Distinguish pre-integration approval, post-integration verification, and final assignment acceptance: complete an assignment only after the approved outcome and its required post-integration checks are explicitly accepted.
 - Findings should prioritize correctness, regressions, security/privacy, data integrity, missing tests, maintainability, and framework conventions.
 - For PR/code review, use two independent axes: severity (when applicable) = impact (`critical`, `high`, `medium`, `low`); disposition/action = what happens next (`Blocker`, `Should Fix`, `Non-blocking`, `Follow-up Ticket`, `Verified`).
-- Do not post external PR comments, approve/request changes, merge, push, or perform destructive git actions without explicit human approval or a current assignment-scoped publication approval under the rule above.
+- Do not post external PR comments, approve/request changes, merge, or perform destructive Git actions without explicit human approval. Pushes require explicit approval or the narrowly scoped publication approval described above; that exception does not authorize these other actions.
 
 ## Deployment And Operations
 
