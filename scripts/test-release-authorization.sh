@@ -7,7 +7,12 @@ authorization_script="${script_dir}/verify-release-authorization.sh"
 repository_root="$(cd "${script_dir}/.." && pwd)"
 candidate_workflow="${repository_root}/.github/workflows/candidate-verify.yml"
 release_workflow="${repository_root}/.github/workflows/gh-actions.yml"
-sha='0123456789abcdef0123456789abcdef01234567'
+cd "${repository_root}"
+sha="$(git rev-parse --verify HEAD^{commit})"
+mismatch_sha='0123456789abcdef0123456789abcdef01234567'
+if [[ "${sha}" == "${mismatch_sha}" ]]; then
+    mismatch_sha='abcdef0123456789abcdef0123456789abcdef01'
+fi
 
 expect_success() {
     if ! env \
@@ -46,7 +51,10 @@ expect_failure case=mismatched-sha \
     GITHUB_SHA="${sha}" RELEASE_SHA=abcdef0123456789abcdef0123456789abcdef01 CURRENT_MAIN_SHA="${sha}" GITHUB_RUN_ATTEMPT=1
 expect_failure case=stale-main \
     GITHUB_EVENT_NAME=workflow_dispatch GITHUB_REF=refs/heads/main \
-    GITHUB_SHA="${sha}" RELEASE_SHA="${sha}" CURRENT_MAIN_SHA=abcdef0123456789abcdef0123456789abcdef01 GITHUB_RUN_ATTEMPT=1
+    GITHUB_SHA="${sha}" RELEASE_SHA="${sha}" CURRENT_MAIN_SHA="${mismatch_sha}" GITHUB_RUN_ATTEMPT=1
+expect_failure case=checked-out-head-mismatch \
+    GITHUB_EVENT_NAME=workflow_dispatch GITHUB_REF=refs/heads/main \
+    GITHUB_SHA="${mismatch_sha}" RELEASE_SHA="${mismatch_sha}" CURRENT_MAIN_SHA="${mismatch_sha}" GITHUB_RUN_ATTEMPT=1
 expect_failure case=rerun \
     GITHUB_EVENT_NAME=workflow_dispatch GITHUB_REF=refs/heads/main \
     GITHUB_SHA="${sha}" RELEASE_SHA="${sha}" CURRENT_MAIN_SHA="${sha}" GITHUB_RUN_ATTEMPT=2

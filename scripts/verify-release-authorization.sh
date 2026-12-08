@@ -19,6 +19,8 @@ fail() {
 [[ "${RELEASE_SHA}" =~ ^[0-9a-f]{40}$ ]] || fail 'release SHA must be a full lowercase commit SHA'
 [[ "${RELEASE_SHA}" == "${GITHUB_SHA}" ]] || fail 'authorized SHA does not match the workflow SHA'
 [[ "${RELEASE_SHA}" == "${CURRENT_MAIN_SHA}" ]] || fail 'main advanced after authorization or the run is stale'
+checked_out_sha="$(git rev-parse --verify HEAD^{commit} 2>/dev/null)" || fail 'checked-out HEAD is unavailable'
+[[ "${RELEASE_SHA}" == "${checked_out_sha}" ]] || fail 'checked-out HEAD does not match the authorized SHA'
 [[ "${GITHUB_RUN_ATTEMPT}" == '1' ]] || fail 'reruns require a fresh workflow dispatch and authorization'
 
 printf 'release_authorization=accepted\n'
