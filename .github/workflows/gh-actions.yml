@@ -167,6 +167,19 @@ jobs:
                 run: |
                     "${VERCEL_BIN}" build --prod --token="${CC_VERCEL_TOKEN}"
 
+            -   name: Recheck exact revision immediately before deployment
+                env:
+                    GITHUB_EVENT_NAME: ${{ github.event_name }}
+                    GITHUB_REF: ${{ github.ref }}
+                    GITHUB_SHA: ${{ github.sha }}
+                    GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+                    RELEASE_SHA: ${{ inputs.release_sha }}
+                run: |
+                    set -euo pipefail
+                    current_main_sha="$(git ls-remote --heads origin main | awk 'NR == 1 { print $1 }')"
+                    test -n "${current_main_sha}"
+                    CURRENT_MAIN_SHA="${current_main_sha}" bash scripts/verify-release-authorization.sh
+
             -   name: Deploy Project Artifacts to Vercel
                 id: deploy
                 env:
