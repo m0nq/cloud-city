@@ -126,8 +126,8 @@ This guide gives Codex and other coding agents durable project-specific context 
 
 ## Deployment And Operations
 
-- GitHub Actions runs the CI/CD pipeline on pushes to `main`.
-- Production deploys are performed through GitHub Actions and Vercel; do not trigger production deploys or mutate production data without explicit approval.
+- GitHub Actions runs synthetic candidate verification on feature-branch and `main` pushes. Production release is a manually dispatched, exact-SHA workflow gated by the `Production` environment; never approve a production release through an agent or connector.
+- Production deploys are performed through the gated GitHub Actions and Vercel release path; do not trigger production deploys or mutate production data without explicit approval.
 - For Vercel, GitHub, MailerLite, WordPress, or analytics work, prefer read-only inspection first and clearly separate local code changes from external-system actions.
 - Vercel deployment-artifact HTTP smoke is endpoint/status-level verification against the exact deployment URL produced or exposed by the workflow; it remains distinct from canonical public browser smoke, and an HTTP `200` alone is not browser smoke.
 - Positive canonical public browser smoke starts at `https://cloudcityfestival.com/`, follows the expected canonical redirect, currently `https://www.cloudcityfestival.com/`, and verifies proportionate page rendering, client-side hydration/runtime viability where applicable, representative critical content/navigation, a small non-mutating interaction or navigation path, fatal page/runtime errors, and material browser-console errors when the tooling exposes them.
