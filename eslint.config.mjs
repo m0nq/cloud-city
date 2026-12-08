@@ -2,7 +2,7 @@ import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
 
 const eslintConfig = [
     {
-        ignores: ["coverage/**", ".next/**", "node_modules/**"],
+        ignores: ["coverage/**", ".next/**", ".tmp/**", "node_modules/**"],
     },
     ...nextCoreWebVitals,
     {

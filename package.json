@@ -4,12 +4,12 @@
     "version": "0.1.0",
     "author": "Monk Wellington <monk.wellington@gmail.com>",
     "license": "MIT",
-    "packageManager": "pnpm@11.29.0+sha512.d913f9b37cd5fe6780052e809774edabb7bdcf69a6e6d9b8fd3b38bc052fa8a7d891b6c201a38fb504a07ffce2e5e8c262ef54fb8f57db62f22d353a30bc8a96",
+    "packageManager": "pnpm@12.26.0+sha512.5b4e5e08e703dcbc8bfe091e747d1cf70b3449d96da39137b050cb4904f3eaa4ce3cf9e45fb09a3290a64f03d8e8b370f95b90ef9a937fd00fb39f83348345a9",
     "engines": {
-        "node": "24.x"
+        "node": "26.x"
     },
     "scripts": {
-        "dev": "next dev --webpack",
+        "dev": "WATCHPACK_POLLING=1000 next dev --webpack",
         "build": "next build",
         "analyze": "ANALYZE=true next build",
         "start": "next start",
@@ -70,7 +70,7 @@
         "@testing-library/react": "^16.3.2",
         "@testing-library/user-event": "^14.6.1",
         "@types/jest": "^30.0.0",
-        "@types/node": "^24.10.4",
+        "@types/node": "26.1.2",
         "@types/react": "^19.2.17",
         "@types/react-dom": "^19.2.3",
         "csv-parse": "^6.2.1",
