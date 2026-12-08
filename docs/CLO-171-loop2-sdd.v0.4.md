@@ -64,7 +64,7 @@ Retain exactly:
 
 1. `Join Us!`
 2. `Discover what's next for Cloud City.`
-3. primary `Follow on Partiful` to `https://partiful.com/u/DP5LUHhnO6h071bspIY6`
+3. primary `Follow us on Partiful` to `https://partiful.com/u/DP5LUHhnO6h071bspIY6`
 4. secondary native disclosure `Prefer email updates?`
 
 Original 01 remains exact in the primary action: solid Deep Lavender `#8888DD`; accepted four-color 112-degree gradient; `.57` peak opacity; 520 ms spectral passage; directional arrow `translate(3px, -3px)` with its accepted 260 ms cubic-bezier transition; white 8×8 four-point glint; exact `animation: glint .19s .37s ease-out both;`; visible focus; touch activation; reduced-motion suppression; forced-colors fallback; and decorative SVGs hidden from assistive technology.

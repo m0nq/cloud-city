@@ -222,7 +222,7 @@ test('preserves relationship geometry and reflow across supported widths', async
         const relationship = relationshipSection(page);
         await expect(relationship).toBeVisible();
         const ornament = relationship.locator('div[aria-hidden="true"]').first();
-        const primaryCTA = relationship.getByRole('link', { name: 'Follow on Partiful' });
+        const primaryCTA = relationship.getByRole('link', { name: 'Follow us on Partiful' });
         const relationshipBox = await relationship.boundingBox();
         const ornamentBox = await ornament.boundingBox();
         const ctaBox = await primaryCTA.boundingBox();
@@ -245,7 +245,7 @@ test('supports keyboard disclosure, focus visibility, persistence, and form vali
     await page.goto('/');
 
     const relationship = relationshipSection(page);
-    const primaryCTA = relationship.getByRole('link', { name: 'Follow on Partiful' });
+    const primaryCTA = relationship.getByRole('link', { name: 'Follow us on Partiful' });
     const disclosure = relationship.getByText('Prefer email updates?', { exact: true });
     const details = relationship.locator('details');
     const ornament = relationship.locator('div[aria-hidden="true"]').first();
@@ -302,7 +302,7 @@ test('supports keyboard disclosure, focus visibility, persistence, and form vali
 test('recovers Original 01 motion through rapid pointer re-entry and media safeguards', async ({ page }) => {
     await page.goto('/');
     const relationship = relationshipSection(page);
-    const primaryCTA = relationship.getByRole('link', { name: 'Follow on Partiful' });
+    const primaryCTA = relationship.getByRole('link', { name: 'Follow us on Partiful' });
     const arrow = primaryCTA.locator('svg').first();
     const glint = primaryCTA.locator('span[aria-hidden="true"] > span').first();
     await primaryCTA.scrollIntoViewIfNeeded();

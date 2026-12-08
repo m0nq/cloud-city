@@ -51,7 +51,7 @@ The relationship surface uses the accepted copy and order:
 
 1. `Join Us!`
 2. `Discover what's next for Cloud City.`
-3. primary `Follow on Partiful` link to
+3. primary `Follow us on Partiful` link to
    `https://partiful.com/u/DP5LUHhnO6h071bspIY6`;
 4. secondary native disclosure `Prefer email updates?`.
 
@@ -102,7 +102,7 @@ decoration from assistive technology:
 
 ```html
 <a class="partiful" href="https://partiful.com/u/DP5LUHhnO6h071bspIY6">
-  <span class="label">Follow on Partiful</span>
+  <span class="label">Follow us on Partiful</span>
   <span class="optics" aria-hidden="true">
     <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M6 18L18 6M7 6h11v11" />

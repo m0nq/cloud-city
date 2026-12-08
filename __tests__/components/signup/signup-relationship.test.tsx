@@ -11,7 +11,7 @@ describe("SignupRelationship", () => {
             </SignupRelationship>,
         );
 
-        expect(screen.getByRole("link", { name: "Follow on Partiful" })).toHaveAttribute(
+        expect(screen.getByRole("link", { name: "Follow us on Partiful" })).toHaveAttribute(
             "href",
             "https://partiful.com/u/DP5LUHhnO6h071bspIY6",
         );
