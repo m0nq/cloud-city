@@ -1,6 +1,8 @@
 # CLO-214 — Continuous deployment SDD v0.2
 
-Status: implementation candidate; production activation remains held.
+Status: historical provenance; its two-workflow implementation path is
+superseded by [CLO-215 — Simplify CI/CD](./clo-215-simplify-ci.v0.1.md).
+Production activation remains held.
 
 Issue: [CLO-214](https://linear.app/cloud-city-fest/issue/CLO-214/web-restore-verified-continuous-deployment-to-vercel)
 

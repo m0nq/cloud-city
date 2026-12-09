@@ -217,29 +217,25 @@ not a substitute for a developer-provided CMS configuration.
 
 ### CI/CD
 
-- The candidate verification workflow runs on branch and `main` pushes, checks
-  out the exact pushed SHA, has read-only contents permission, uses no
-  deployment credentials, and includes the existing production-mode Playwright
-  and axe accessibility suite. It fails closed when the suite has zero,
-  skipped, or failed tests and is the required `verify` check for PR integration.
-- After the one-time transition is activated, the deploy-capable `CI/CD
-  Pipeline` follows one successful trusted candidate `workflow_run` for `main`.
-  It rechecks the upstream workflow identity, event, branch, conclusion, run
-  attempt, exact SHA, current `main`, and checkout before Vercel operations and
-  immediately before deployment. Production runs use a non-cancelling queued
-  concurrency group, and a completed-release marker prevents duplicate eligible
-  triggers or guarded recovery from repeating a qualified release.
-- Privileged jobs use separate `trusted-workflow-source` and
-  `release-candidate-source` checkout directories. Authorization and tool setup
-  run from the trusted source; release commands run from the candidate source.
+- One `CI/CD Pipeline` workflow runs the exact pushed revision with a required,
+  credential-free `verify` job. It includes the existing production-mode
+  Playwright and axe suite and fails closed when tests are missing, skipped, or
+  failed.
+- On `main`, native job dependencies serialize `verify` → `deploy` →
+  `public_smoke`. Deployment is main-only, rechecks the current remote `main`
+  SHA before provider work and again before deployment, and production
+  verification is required for the workflow to succeed. Feature runs may cancel
+  older same-branch verification; main runs are serialized without cancelling
+  an active release.
 - The workflow uses the Node.js version from `.nvmrc`, the repo-pinned `pnpm`
-  and Vercel CLI tooling, deploys a prebuilt artifact, runs exact-deployment
-  HTTP smoke, and then runs credential-free public Cloud City and CirquiTree
-  browser smoke. The smaller public smoke is distinct from the synthetic local
-  Playwright gate.
-- `workflow_dispatch` remains only for guarded exact-SHA recovery. Production
-  deploys use GitHub Actions rather than automatic Git-based Vercel deploys;
-  `vercel.json` intentionally keeps native Git deployment disabled.
+  and Vercel CLI tooling, builds locally with `vercel build --prod`, deploys the
+  exact prebuilt artifact, runs exact-deployment HTTP smoke, and then runs
+  credential-free public Cloud City and CirquiTree browser smoke. Vercel Git
+  deployment remains disabled in `vercel.json` so there is one deployment path.
+- Verification failure blocks deployment. If a provider operation has uncertain
+  outcome, reconcile provider state before retrying; after a successful deploy,
+  rerun only failed production verification when possible so recovery does not
+  redeploy the same revision.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
