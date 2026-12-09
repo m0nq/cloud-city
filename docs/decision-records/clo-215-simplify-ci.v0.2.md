@@ -1,7 +1,13 @@
 # CLO-215 — Simplify CI/CD v0.2
 
-Status: implementation candidate; production activation and final acceptance
-remain human decisions.
+Status: accepted; the production baseline was delivered and qualified by run
+[#263](https://github.com/m0nq/cloud-city/actions/runs/48403901360) at the
+integrated revision `ba127ef13959b59ed98bbed62dd3f2d826f25af5`.
+
+The transition procedure below is historical provenance and is superseded by
+the accepted automatic release contract. Routine release authorization is the
+protected human merge to `main`; the temporary Production reviewer and a
+separate post-merge deployment approval are not required.
 
 Provenance: Founder-approved SDD v0.2 and implementation envelope in
 [CLO-215](https://linear.app/cloud-city-fest/issue/CLO-215/web-simplify-cicd-for-reliable-solo-developer-delivery),
@@ -72,7 +78,14 @@ Current controls independently observed for transition planning:
 - Vercel's linked project is still `cloud-city` under the team's Hobby plan;
   the latest provider deployment is READY for the exact current main SHA.
 
-## Transition procedure
+## Historical transition procedure — superseded
+
+The following steps preserve the pre-acceptance transition sequence only. They
+are not active requirements and do not authorize a reviewer-gated release,
+manual dispatch, duplicate deployment, new security cycle, or agent execution
+of human-owned settings changes. The accepted current sequence is protected
+human merge → automatic exact-revision verification → automatic deployment →
+mandatory production verification.
 
 1. Founder/CC Web accepts PR #73's exact candidate and the hosted `verify`
    result; this is review readiness, not production acceptance.
@@ -97,8 +110,10 @@ Current controls independently observed for transition planning:
    or transfer CLO-214/207 obligations; the candidate does not perform those
    actions.
 
-No merge, deployment, provider-setting change, credential change, rollback,
-reviewer removal or production activation is included in this record.
+This historical record did not itself authorize merge, deployment,
+provider-setting or credential changes, rollback, reviewer removal, or
+production activation. The accepted outcome and final evidence are recorded
+in CLO-215; exceptional operations remain separately human-governed.
 
 ## Project-instruction provenance
 

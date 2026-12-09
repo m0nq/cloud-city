@@ -2,11 +2,19 @@
 
 Status: historical provenance; its two-workflow implementation path is
 superseded by [CLO-215 — Simplify CI/CD](./clo-215-simplify-ci.v0.2.md).
-Production activation remains held.
+The former production-activation hold is closed by the accepted automatic
+release evidence in run [#263](https://github.com/m0nq/cloud-city/actions/runs/48403901360).
+This record is not an active release gate.
 
 Issue: [CLO-214](https://linear.app/cloud-city-fest/issue/CLO-214/web-restore-verified-continuous-deployment-to-vercel)
 
 Related authority: [CLO-140](https://linear.app/cloud-city-fest/issue/CLO-140/cicd-add-playwright-e2e-gates-around-vercel-deployment), [CLO-206](https://linear.app/cloud-city-fest/issue/CLO-206/engineering-evaluate-aix-through-practical-cloud-city-delivery), [CLO-207](https://linear.app/cloud-city-fest/issue/CLO-207/web-qualify-and-release-the-modernized-production-baseline), and the [CLO-214 refinement comment](https://linear.app/cloud-city-fest/issue/CLO-214#comment-5abf60f4-7972-4057-ba8b-137318e62fdd).
+
+> **Historical provenance only:** The decision and activation details below
+> preserve the superseded implementation path. The accepted current contract
+> is protected human merge → automatic exact-revision verification → automatic
+> deployment → mandatory production verification. Exceptional recovery and
+> provider or operational changes remain separately human-governed.
 
 This record preserves the Founder-approved release intent and the December 8,
 2026 merge-gate refinement: a human-approved PR merge to `main` must
