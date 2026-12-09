@@ -54,6 +54,10 @@
                 }
             }
 
+            .nonInteractive {
+                @apply flex flex-col items-center justify-center;
+            }
+
             .dateTimeWrapper {
                 @apply w-full h-fit flex flex-1 justify-start items-center gap-3 text-pale-pink border-b border-b-white pb-1;
                 @apply md:text-xl;
