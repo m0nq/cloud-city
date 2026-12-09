@@ -205,15 +205,24 @@ not a substitute for a developer-provided CMS configuration.
 
 ### CI/CD
 
-- The candidate verification workflow runs for non-`main` branch pushes (tags,
-  pull requests, manual dispatches, and deleted-branch events do not execute
-  its verification job). It checks out the pushed SHA, has read-only contents
-  permission, cancels superseded runs per ref, uses no deployment step, and is
-  not a release signal.
-- GitHub Actions runs the deploy-capable `CI/CD Pipeline` workflow on pushes to
-  `main`; its manual dispatch path is also deploy-capable.
-- The workflow uses the Node.js version from `.nvmrc`, the repo-pinned `pnpm` version from `package.json`, and deploys to Vercel after build and test pass.
-- Production deploys are performed through the GitHub Actions workflow rather than automatic Git-based Vercel deploys.
+- The candidate verification workflow runs on branch and `main` pushes, checks
+  out the exact pushed SHA, has read-only contents permission, uses no
+  deployment credentials, and includes the existing production-mode Playwright
+  and axe accessibility suite. It fails closed when the suite has zero,
+  skipped, or failed tests and is the required `verify` check for PR integration.
+- After the one-time transition is activated, the deploy-capable `CI/CD
+  Pipeline` follows one successful trusted candidate `workflow_run` for `main`.
+  It rechecks the upstream workflow identity, event, branch, conclusion, run
+  attempt, exact SHA, current `main`, and checkout before Vercel operations and
+  immediately before deployment.
+- The workflow uses the Node.js version from `.nvmrc`, the repo-pinned `pnpm`
+  and Vercel CLI tooling, deploys a prebuilt artifact, runs exact-deployment
+  HTTP smoke, and then runs credential-free public Cloud City and CirquiTree
+  browser smoke. The smaller public smoke is distinct from the synthetic local
+  Playwright gate.
+- `workflow_dispatch` remains only for guarded exact-SHA recovery. Production
+  deploys use GitHub Actions rather than automatic Git-based Vercel deploys;
+  `vercel.json` intentionally keeps native Git deployment disabled.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

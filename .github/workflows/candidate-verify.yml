@@ -24,8 +24,8 @@ env:
     PNPM_MINIMUM_RELEASE_AGE: '1440'
 
 concurrency:
-    group: candidate-verify-${{ github.ref }}
-    cancel-in-progress: true
+    group: candidate-verify-${{ github.event_name == 'workflow_call' && 'recovery' || github.ref }}
+    cancel-in-progress: ${{ github.event_name != 'workflow_call' }}
 
 jobs:
     verify:
@@ -112,3 +112,14 @@ jobs:
 
                   wait_for_fixture http://127.0.0.1:4318
                   WORDPRESS_API_URL=http://127.0.0.1:4318/graphql CC_API_KEY='' GA4_MEASUREMENT_ID='' corepack pnpm build
+            - name: Install pinned Playwright browser
+              run: corepack pnpm exec playwright install --with-deps chromium
+            - name: Run mandatory synthetic Playwright and accessibility gate
+              env:
+                  CLO140_E2E_MODE: production
+                  CLO140_USE_EXISTING_BUILD: '1'
+                  PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/clo140-playwright.json
+              run: |
+                  set -euo pipefail
+                  corepack pnpm exec playwright test e2e/clo-171-relationship.spec.ts --config=playwright.config.ts --reporter=line,json
+                  node scripts/assert-playwright-report.mjs "${PLAYWRIGHT_JSON_OUTPUT_NAME}" 7

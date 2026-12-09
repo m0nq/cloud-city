@@ -36,7 +36,7 @@ This guide gives Codex and other coding agents durable project-specific context 
   git status --short --branch
   ```
 - Protect `main` as the integration and release branch. For explicitly authorized implementation or independent review, prefer an existing durable, issue-named sibling worktree and the supported helper contract.
-- A clean `main` checkout remains an explicit, proportionate exception for small, low-risk documentation-only governance upkeep when `HEAD` matches the human-confirmed expected milestone. Worktree isolation does not by itself require a PR; use one when remote collaboration, independent review/CI evidence, or the approved workflow makes it useful.
+- `main` is PR-only for repository changes, including documentation-only governance upkeep. Use an issue-named worktree and PR so the strict up-to-date `verify` check remains the common integration gate; do not use a direct-main exception.
 - Do not create branches or worktrees, commits, merges, pushes, tags, releases, deployments, or perform production actions or destructive Git operations without the applicable explicit human approval. Using `main`, a branch, or a worktree does not supply that approval.
 - Do not infer that `main` is safe to mutate merely because it is the default. Confirm scope and applicable human approval first.
 - Review the targeted diff before recommending any commit.
@@ -118,7 +118,7 @@ This guide gives Codex and other coding agents durable project-specific context 
 ## Review Expectations
 
 - Follow [code_review.md](./code_review.md) for reviews, pre-merge checks, and self-review before committing or pushing changes.
-- Small, low-risk docs-only governance edits may proceed directly on clean `main` when `HEAD` matches the human-confirmed expected milestone and the edit scope is explicitly approved. Review the targeted diff before committing, run an appropriate post-commit verification gate after committing, and apply the publication-approval rule above before pushing.
+- Documentation-only governance edits follow the same PR-only `main` policy. Review the targeted diff, run the appropriate verification gate, and apply the publication-approval rule before pushing.
 - A merged PR is an integration milestone, not assignment acceptance. Distinguish pre-integration approval, post-integration verification, and final assignment acceptance: complete an assignment only after the approved outcome and its required post-integration checks are explicitly accepted.
 - Findings should prioritize correctness, regressions, security/privacy, data integrity, missing tests, maintainability, and framework conventions.
 - For PR/code review, use two independent axes: severity (when applicable) = impact (`critical`, `high`, `medium`, `low`); disposition/action = what happens next (`Blocker`, `Should Fix`, `Non-blocking`, `Follow-up Ticket`, `Verified`).
@@ -126,7 +126,8 @@ This guide gives Codex and other coding agents durable project-specific context 
 
 ## Deployment And Operations
 
-- GitHub Actions runs synthetic candidate verification on feature-branch and `main` pushes. Production release is a manually dispatched, exact-SHA workflow gated by the `Production` environment; never approve a production release through an agent or connector.
+- GitHub Actions runs credential-free candidate verification on feature-branch and `main` pushes. The candidate gate includes the existing production-mode Playwright and axe suite and is the required pre-merge and pre-deployment verification. After activation, the deploy-capable workflow follows only a successful trusted candidate `workflow_run` for `main`; its manual dispatch path is guarded recovery only.
+- The current `Production` reviewer is a transition safeguard for the first qualified release. The accepted steady state removes that routine second approval while retaining the main-only environment restriction and environment-scoped credentials. Never approve a production release, remove the reviewer, or activate the transition through an agent or connector.
 - Production deploys are performed through the gated GitHub Actions and Vercel release path; do not trigger production deploys or mutate production data without explicit approval.
 - For Vercel, GitHub, MailerLite, WordPress, or analytics work, prefer read-only inspection first and clearly separate local code changes from external-system actions.
 - Vercel deployment-artifact HTTP smoke is endpoint/status-level verification against the exact deployment URL produced or exposed by the workflow; it remains distinct from canonical public browser smoke, and an HTTP `200` alone is not browser smoke.
