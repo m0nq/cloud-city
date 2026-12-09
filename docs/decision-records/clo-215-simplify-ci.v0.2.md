@@ -1,0 +1,111 @@
+# CLO-215 — Simplify CI/CD v0.2
+
+Status: implementation candidate; production activation and final acceptance
+remain human decisions.
+
+Provenance: Founder-approved SDD v0.2 and implementation envelope in
+[CLO-215](https://linear.app/cloud-city-fest/issue/CLO-215/web-simplify-cicd-for-reliable-solo-developer-delivery),
+with candidate base `a9f68870ae34e0fc1270e400d818c17e9e174b4e` and head
+`712dca127fcebbe5e9eca20492629e62d06242fc` in PR #73.
+
+## Decision
+
+Use one push-triggered GitHub Actions workflow with the native dependency
+chain `verify` → `deploy` → `public_smoke`.
+
+- `verify` checks out the exact pushed SHA, remains credential-free, and keeps
+  the pinned runtime/toolchain, release-age, lint, type, Jest, loopback build,
+  synthetic Playwright and axe gates.
+- `deploy` is main-only, requires `verify`, checks the exact checkout and
+  current remote `main` SHA before provider work and immediately before
+  deployment, then builds and deploys the exact prebuilt Vercel artifact.
+- `public_smoke` requires `deploy`, checks out `needs.deploy.outputs.release_sha`,
+  and fails closed unless that SHA is still current `main` before running the
+  credential-free Cloud City positive and CirquiTree negative browser smoke.
+  This preserves smoke-only recovery without redeploying, while preventing an
+  older rerun from qualifying public production after a newer release.
+- Main releases use GitHub's native `queue: max` concurrency. This retains
+  every pending eligible run up to GitHub's bounded queue instead of allowing
+  an out-of-order push or historical rerun to replace the latest candidate.
+  Stale runs still fail at the current-main guards. Feature runs use a unique
+  pushed-SHA group and remain independent.
+
+## Evidence-backed alternatives
+
+Vercel-managed remote build/Git promotion remains rejected. The read-only
+provider context confirms the linked `cloud-city` project on the team's Hobby
+plan, production/preview deployment-URL SSO protection, and a current
+production deployment matching `main` at `a9f6887`. The provider context does
+not establish an equivalent required-check-aware, test-before-provider-build
+guarantee. The repository's `vercel.json` retains
+`git.deploymentEnabled: false`, leaving one qualified external-pipeline path;
+no provider experiment or setting mutation was authorized.
+
+The old two-workflow `workflow_run` path is historical provenance only. Its
+observed run `48335327573` deployed successfully and passed exact HTTP smoke,
+but its public browser smoke job was skipped while the overall run was green.
+The prior causal root cause remains a hypothesis, not a proven mechanism; the
+current decision is based on the direct observed false-green state and the
+native dependency correction.
+
+## Simplification and safeguards
+
+Removed one workflow, six authorization/checkout/marker scripts, two
+cross-workflow checkout roots, manual exact-SHA dispatch and completion-marker
+machinery. Retained exact revision/current-main checks, pinned tooling,
+release-age policy, main-only environment credentials, runtime manifest
+assertion, exact-deployment HTTP smoke, public browser smoke, synthetic-only
+City Center boundaries and Vercel Git deployment disablement.
+
+Current controls independently observed for transition planning:
+
+- GitHub ruleset `1270657` is active on the default branch with strict required
+  `verify` (Actions integration `15368`), PR-only integration, zero required
+  approvals, deletion/non-fast-forward protections and no bypass actors.
+- GitHub `Production` has a custom branch policy and a required reviewer
+  (`m0nq`); `Preview` has no reviewer. This remains a human transition
+  safeguard and was not changed.
+- Vercel's linked project is still `cloud-city` under the team's Hobby plan;
+  the latest provider deployment is READY for the exact current main SHA.
+
+## Transition procedure
+
+1. Founder/CC Web accepts PR #73's exact candidate and the hosted `verify`
+   result; this is review readiness, not production acceptance.
+2. CLO-207 owners resolve or explicitly disposition its remaining Vercel
+   bypass-secret, security/version, managed-runtime, first-release and final
+   product-acceptance obligations. CLO-214 remains the historical CD intent
+   and implementation provenance; do not duplicate its incident recovery.
+3. A human explicitly authorizes one transition release. Keep the current
+   Production reviewer in place for that release; no agent removes or approves
+   it.
+4. Merge the accepted PR through the protected main path and monitor the one
+   workflow to terminal state: `verify`, deploy, exact HTTP/runtime evidence,
+   and actual public smoke. Expected first-release evidence is the exact
+   merged SHA, Vercel deployment ID/SHA, runtime manifest, HTTP evidence,
+   browser report with four checks, and terminal job conclusions.
+5. Reconcile that evidence in CLO-207 and obtain Founder acceptance. Only a
+   separately authorized human may then remove the routine reviewer and close
+   or transfer CLO-214/207 obligations; the candidate does not perform those
+   actions.
+
+No merge, deployment, provider-setting change, credential change, rollback,
+reviewer removal or production activation is included in this record.
+
+## Project-instruction provenance
+
+The replacement linked below was reworked against the current CC / City Center
+Delivery Control Center V7.2 text retrieved from the CC / Web ChatGPT project,
+plus the canonical Drive operating blueprint, Linear operating rules, Founding
+Charter, CC / Design project instructions and current repository `AGENTS.md`.
+It preserves the source hierarchy, mission/authority, three-loop method, Dot
+coordination boundary, evaluation/recovery rules, UX/data governance, Drive
+responsibilities and prompt convention without copying all repository-local
+mechanics.
+
+[CC / Web project-instructions replacement v0.2](./clo-215-project-instructions-replacement.v0.2.md)
+is 6,103 Unicode characters and 6,107 UTF-8 bytes, under the approved
+8,000-character limit.
+
+This v0.2 record supersedes the unqualified v0.1 implementation record; the
+CLO-214 record remains historical provenance.

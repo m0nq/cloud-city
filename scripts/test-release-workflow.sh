@@ -43,7 +43,11 @@ smoke_job="$(job_block public_smoke)"
 grep -Fq 'push:' "${workflow}" || fail 'push trigger is missing'
 grep -Fq "tags-ignore: ['**']" "${workflow}" || fail 'tag pushes are not excluded'
 grep -Fq "group: \${{ github.ref == 'refs/heads/main' && 'production-release'" "${workflow}" || fail 'main release concurrency group is missing'
-grep -Fq "cancel-in-progress: \${{ github.ref != 'refs/heads/main' }}" "${workflow}" || fail 'feature cancellation policy is missing'
+grep -Fq "format('candidate-verify-{0}', github.sha)" "${workflow}" || fail 'feature concurrency is not scoped to the pushed SHA'
+grep -Fq 'queue: max' "${workflow}" || fail 'main release queue is not native and bounded'
+if grep -Fq 'cancel-in-progress:' "${workflow}"; then
+    fail 'queue: max must not be combined with cancel-in-progress'
+fi
 grep -Fq 'needs: verify' <<<"${deploy_job}" || fail 'deploy does not depend on verify'
 grep -Fq 'needs: deploy' <<<"${smoke_job}" || fail 'public smoke does not depend on deploy'
 grep -Fq "if: github.ref == 'refs/heads/main'" <<<"${deploy_job}" || fail 'deploy is not main-only'
@@ -64,12 +68,17 @@ if grep -Eq 'secrets\.|environment:' <<<"${smoke_job}"; then
 fi
 grep -Fq 'corepack pnpm exec playwright test --config=playwright.production.config.ts' <<<"${smoke_job}" || fail 'public browser smoke command is missing'
 grep -Fq 'assert-playwright-report.mjs' <<<"${smoke_job}" || fail 'public smoke report assertion is missing'
+grep -Fq 'Verify public release identity is still eligible' <<<"${smoke_job}" || fail 'public smoke release identity guard is missing'
+grep -Fq 'git ls-remote --heads origin main' <<<"${smoke_job}" || fail 'public smoke current-main eligibility check is missing'
+grep -Fq 'needs.deploy.outputs.release_sha' <<<"${smoke_job}" || fail 'public smoke is not bound to the deployed release SHA'
 
-if grep -Eq 'workflow_run|workflow_dispatch|queue: max|clo214-release-complete-|verify-release-authorization|verify-release-completion-marker|trusted-workflow-source|release-candidate-source' "${workflow}"; then
+if grep -Eq 'workflow_run|workflow_dispatch|clo214-release-complete-|verify-release-authorization|verify-release-completion-marker|trusted-workflow-source|release-candidate-source' "${workflow}"; then
     fail 'obsolete cross-workflow, manual-dispatch, marker, or dual-checkout machinery remains'
 fi
 
 printf 'native_release_chain=passed\n'
 printf 'main_only_deploy=passed\n'
 printf 'stale_release_guard=passed\n'
+printf 'main_release_queue=passed\n'
+printf 'recovery_identity_guard=passed\n'
 printf 'credential_scoped_production_smoke=passed\n'

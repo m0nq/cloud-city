@@ -224,9 +224,9 @@ not a substitute for a developer-provided CMS configuration.
 - On `main`, native job dependencies serialize `verify` → `deploy` →
   `public_smoke`. Deployment is main-only, rechecks the current remote `main`
   SHA before provider work and again before deployment, and production
-  verification is required for the workflow to succeed. Feature runs may cancel
-  older same-branch verification; main runs are serialized without cancelling
-  an active release.
+  verification is required for the workflow to succeed. Main runs use GitHub's
+  bounded native queue, so out-of-order pushes and historical reruns cannot
+  replace the latest eligible run; feature runs are independent by pushed SHA.
 - The workflow uses the Node.js version from `.nvmrc`, the repo-pinned `pnpm`
   and Vercel CLI tooling, builds locally with `vercel build --prod`, deploys the
   exact prebuilt artifact, runs exact-deployment HTTP smoke, and then runs
@@ -235,7 +235,9 @@ not a substitute for a developer-provided CMS configuration.
 - Verification failure blocks deployment. If a provider operation has uncertain
   outcome, reconcile provider state before retrying; after a successful deploy,
   rerun only failed production verification when possible so recovery does not
-  redeploy the same revision.
+  redeploy the same revision. Public smoke first proves its checked-out release
+  SHA still equals current `main`; an older smoke rerun fails closed after a
+  newer release.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
