@@ -442,7 +442,7 @@ jobs:
               run: |
                 set -euo pipefail
                 corepack pnpm exec playwright test --config=playwright.production.config.ts --reporter=line,json
-                node scripts/assert-playwright-report.mjs "${PLAYWRIGHT_JSON_OUTPUT_NAME}" 2
+                node scripts/assert-playwright-report.mjs "${PLAYWRIGHT_JSON_OUTPUT_NAME}" 4
 
             - name: Upload public smoke evidence
               if: always()
