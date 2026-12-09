@@ -97,14 +97,14 @@ Fork &/or clone this repo get a local copy. To get up and running, follow these 
 
 ### Prerequisites
 
-This candidate uses Node.js `26.14.0` from `.nvmrc` with the repository-pinned
+This candidate uses Node.js `26.15.0` from `.nvmrc` with the repository-pinned
 `pnpm` package manager via Corepack. Node.js 26 qualification remains subject
 to the documented review, CI, and post-integration gates.
 
-- Node.js `26.14.0`
+- Node.js `26.15.0`
   ```sh
-  nvm install 26.14.0
-  nvm use 26.14.0
+  nvm install 26.15.0
+  nvm use 26.15.0
   ```
 
 ### Installation
@@ -149,20 +149,32 @@ fixture-backed QA.
 
 ### Worktree modes and fixture-backed QA
 
-If the workstation provides the project worktree helpers, use their synthetic
-mode for agent or verification work: `worktreeinit --mode synthetic` resolves
+The workstation worktree helpers are the required path for repository
+engineering workflow. Use `branchoff [--strict-bootstrap]
+[--mode developer|synthetic] <ticket> <description words...>` to create an
+authorized implementation branch and sibling worktree; use `reviewoff
+[--strict-bootstrap] [--mode developer|synthetic] <pr-number>` to create or
+refresh the same-repository independent-review worktree; and use `worktreeinit
+[--quiet] [--mode developer|synthetic] [path]` for supported initialization or
+recovery. Inspect the installed helper contract before invoking these commands;
+do not substitute raw Git worktree creation, connector-created branches,
+improvised package installation, or manual environment copying.
+
+Use `worktreeinit --mode synthetic` for agent or verification work. It resolves
 and verifies the repository root without copying local env or instruction
-files, reading Keychain, seeding IDE metadata, or installing dependencies. It
-does not by itself verify your intended worktree, branch, base/HEAD, or clean
-state; verify those separately before running commands. The default developer
-mode may perform the local bootstrap actions described above, so inspect the
-workstation helper documentation before using it.
+files, reading Keychain, seeding IDE metadata, preparing provider metadata, or
+installing dependencies. It does not by itself verify your intended branch,
+base/HEAD, or clean state; verify those separately before running commands.
+Use developer mode for ordinary local setup so the helpers control approved
+environment transfer, runtime setup, and pinned dependency installation.
 
 For reproducible agent commands, use the workstation's `project-runtime.sh`
 launcher with its synthetic, offline, package-manager-required mode. It
 resolves the declared Node and Corepack/pnpm versions without relying on
 ambient executables; its machine-specific filesystem path is intentionally not
-part of this repository's onboarding contract.
+part of this repository's onboarding contract. If a helper or launcher is
+unavailable or fails, diagnose the specific prerequisite and stop rather than
+silently bypassing the supported workflow.
 
 For a credential-free browser check, use the existing
 [loopback execution envelope](docs/CLO-171-loop2-execution-envelope.v0.6.md)
@@ -205,15 +217,29 @@ not a substitute for a developer-provided CMS configuration.
 
 ### CI/CD
 
-- The candidate verification workflow runs for non-`main` branch pushes (tags,
-  pull requests, manual dispatches, and deleted-branch events do not execute
-  its verification job). It checks out the pushed SHA, has read-only contents
-  permission, cancels superseded runs per ref, uses no deployment step, and is
-  not a release signal.
-- GitHub Actions runs the deploy-capable `CI/CD Pipeline` workflow on pushes to
-  `main`; its manual dispatch path is also deploy-capable.
-- The workflow uses the Node.js version from `.nvmrc`, the repo-pinned `pnpm` version from `package.json`, and deploys to Vercel after build and test pass.
-- Production deploys are performed through the GitHub Actions workflow rather than automatic Git-based Vercel deploys.
+- The candidate verification workflow runs on branch and `main` pushes, checks
+  out the exact pushed SHA, has read-only contents permission, uses no
+  deployment credentials, and includes the existing production-mode Playwright
+  and axe accessibility suite. It fails closed when the suite has zero,
+  skipped, or failed tests and is the required `verify` check for PR integration.
+- After the one-time transition is activated, the deploy-capable `CI/CD
+  Pipeline` follows one successful trusted candidate `workflow_run` for `main`.
+  It rechecks the upstream workflow identity, event, branch, conclusion, run
+  attempt, exact SHA, current `main`, and checkout before Vercel operations and
+  immediately before deployment. Production runs use a non-cancelling queued
+  concurrency group, and a completed-release marker prevents duplicate eligible
+  triggers or guarded recovery from repeating a qualified release.
+- Privileged jobs use separate `trusted-workflow-source` and
+  `release-candidate-source` checkout directories. Authorization and tool setup
+  run from the trusted source; release commands run from the candidate source.
+- The workflow uses the Node.js version from `.nvmrc`, the repo-pinned `pnpm`
+  and Vercel CLI tooling, deploys a prebuilt artifact, runs exact-deployment
+  HTTP smoke, and then runs credential-free public Cloud City and CirquiTree
+  browser smoke. The smaller public smoke is distinct from the synthetic local
+  Playwright gate.
+- `workflow_dispatch` remains only for guarded exact-SHA recovery. Production
+  deploys use GitHub Actions rather than automatic Git-based Vercel deploys;
+  `vercel.json` intentionally keeps native Git deployment disabled.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

@@ -7,7 +7,7 @@ Please note we have a code of conduct, please follow it in all your interactions
 
 ## Local Environment
 
-- Use Node.js `26.14.0` from `.nvmrc`.
+- Use Node.js `26.15.0` from `.nvmrc`.
 - Use the `pnpm` version and integrity declaration in `package.json` via
   Corepack; do not rewrite it with `corepack use`.
 - Before opening a pull request, run:

@@ -3,6 +3,8 @@ import { defineConfig, devices } from '@playwright/test';
 const baseURL = process.env.CLO140_BASE_URL || 'http://127.0.0.1:3417';
 const fixtureURL = process.env.CLO140_FIXTURE_URL || 'http://127.0.0.1:4318';
 const e2eMode = process.env.CLO140_E2E_MODE || 'production';
+const useExistingBuild = process.env.CLO140_USE_EXISTING_BUILD === '1';
+const corepackCommand = process.env.CLO140_COREPACK_COMMAND || 'corepack';
 
 if (!['production', 'development'].includes(e2eMode)) {
     throw new Error(`Unsupported CLO140_E2E_MODE: ${e2eMode}`);
@@ -10,8 +12,8 @@ if (!['production', 'development'].includes(e2eMode)) {
 
 const appCommand =
     e2eMode === 'development'
-        ? 'corepack pnpm dev -- --hostname 127.0.0.1 --port 3417'
-        : 'corepack pnpm build && corepack pnpm exec next start -H 127.0.0.1 -p 3417';
+        ? `${corepackCommand} pnpm dev -- --hostname 127.0.0.1 --port 3417`
+        : `${useExistingBuild ? '' : `${corepackCommand} pnpm build && `}${corepackCommand} pnpm exec next start -H 127.0.0.1 -p 3417`;
 
 const runtimeEnv = {
     PATH: process.env.PATH || '',
@@ -23,6 +25,8 @@ const runtimeEnv = {
 
 export default defineConfig({
     testDir: './e2e',
+    testMatch: 'clo-171-relationship.spec.ts',
+    testIgnore: 'clo-214-production-smoke.spec.ts',
     timeout: 30_000,
     expect: {
         timeout: 5_000
