@@ -225,8 +225,10 @@ not a substitute for a developer-provided CMS configuration.
   `public_smoke`. Deployment is main-only, rechecks the current remote `main`
   SHA before provider work and again before deployment, and production
   verification is required for the workflow to succeed. Main runs use GitHub's
-  bounded native queue, so out-of-order pushes and historical reruns cannot
-  replace the latest eligible run; feature runs are independent by pushed SHA.
+  bounded native queue, with up to 100 pending runs; runs beyond that provider
+  bound may be canceled, so latest-main liveness is bounded. Within the bound,
+  out-of-order pushes and historical reruns cannot replace the latest eligible
+  run; feature runs are independent by pushed SHA.
 - The workflow uses the Node.js version from `.nvmrc`, the repo-pinned `pnpm`
   and Vercel CLI tooling, builds locally with `vercel build --prod`, deploys the
   exact prebuilt artifact, runs exact-deployment HTTP smoke, and then runs

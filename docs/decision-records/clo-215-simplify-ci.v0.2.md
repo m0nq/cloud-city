@@ -5,8 +5,10 @@ remain human decisions.
 
 Provenance: Founder-approved SDD v0.2 and implementation envelope in
 [CLO-215](https://linear.app/cloud-city-fest/issue/CLO-215/web-simplify-cicd-for-reliable-solo-developer-delivery),
-with candidate base `a9f68870ae34e0fc1270e400d818c17e9e174b4e` and head
-`712dca127fcebbe5e9eca20492629e62d06242fc` in PR #73.
+with candidate base `a9f68870ae34e0fc1270e400d818c17e9e174b4e` in PR #73.
+The exact candidate HEAD is intentionally resolved from the PR at review and
+handoff time so later amendments cannot leave a stale self-reference in this
+record; the superseded pre-v0.2 candidate was `712dca127fcebbe5e9eca20492629e62d06242fc`.
 
 ## Decision
 
@@ -25,8 +27,10 @@ chain `verify` → `deploy` → `public_smoke`.
   This preserves smoke-only recovery without redeploying, while preventing an
   older rerun from qualifying public production after a newer release.
 - Main releases use GitHub's native `queue: max` concurrency. This retains
-  every pending eligible run up to GitHub's bounded queue instead of allowing
-  an out-of-order push or historical rerun to replace the latest candidate.
+  pending eligible runs up to the provider's bounded queue (currently up to
+  100 pending runs) instead of allowing the default single pending run to
+  replace the latest candidate. Runs beyond that bound may be canceled, so
+  liveness is bounded rather than a guarantee for every historical rerun.
   Stale runs still fail at the current-main guards. Feature runs use a unique
   pushed-SHA group and remain independent.
 
@@ -72,19 +76,23 @@ Current controls independently observed for transition planning:
 
 1. Founder/CC Web accepts PR #73's exact candidate and the hosted `verify`
    result; this is review readiness, not production acceptance.
-2. CLO-207 owners resolve or explicitly disposition its remaining Vercel
+2. Read-only verify that no legacy release workflow is pending or active, and
+   reconcile historical reruns, skipped-smoke evidence and any uncertain
+   release outcome before authorizing a transition. Do not treat a queued,
+   active or historically ambiguous legacy release as cleared by this PR.
+3. CLO-207 owners resolve or explicitly disposition its remaining Vercel
    bypass-secret, security/version, managed-runtime, first-release and final
    product-acceptance obligations. CLO-214 remains the historical CD intent
    and implementation provenance; do not duplicate its incident recovery.
-3. A human explicitly authorizes one transition release. Keep the current
+4. A human explicitly authorizes one transition release. Keep the current
    Production reviewer in place for that release; no agent removes or approves
    it.
-4. Merge the accepted PR through the protected main path and monitor the one
+5. Merge the accepted PR through the protected main path and monitor the one
    workflow to terminal state: `verify`, deploy, exact HTTP/runtime evidence,
    and actual public smoke. Expected first-release evidence is the exact
    merged SHA, Vercel deployment ID/SHA, runtime manifest, HTTP evidence,
    browser report with four checks, and terminal job conclusions.
-5. Reconcile that evidence in CLO-207 and obtain Founder acceptance. Only a
+6. Reconcile that evidence in CLO-207 and obtain Founder acceptance. Only a
    separately authorized human may then remove the routine reviewer and close
    or transfer CLO-214/207 obligations; the candidate does not perform those
    actions.
@@ -104,7 +112,7 @@ responsibilities and prompt convention without copying all repository-local
 mechanics.
 
 [CC / Web project-instructions replacement v0.2](./clo-215-project-instructions-replacement.v0.2.md)
-is 6,103 Unicode characters and 6,107 UTF-8 bytes, under the approved
+is 7,984 Unicode characters and 7,988 UTF-8 bytes, under the approved
 8,000-character limit.
 
 This v0.2 record supersedes the unqualified v0.1 implementation record; the

@@ -18,11 +18,12 @@ env:
     PNPM_MINIMUM_RELEASE_AGE: '1440'
 
 # Feature runs are independent by pushed SHA. Main releases use GitHub's
-# native bounded queue so out-of-order pushes and historical reruns cannot
-# replace the latest eligible run while the active release is finishing. Each
+# native bounded queue (up to 100 pending runs) so out-of-order pushes and
+# historical reruns cannot replace the latest eligible run while the active
+# release is finishing. Runs beyond that provider bound may be canceled. Each
 # queued main run still fails closed at its exact current-main checks when it
-# is stale; queueing preserves liveness, while identity checks prevent stale
-# deployment.
+# is stale; queueing preserves bounded liveness, while identity checks prevent
+# stale deployment.
 concurrency:
     group: ${{ github.ref == 'refs/heads/main' && 'production-release' || format('candidate-verify-{0}', github.sha) }}
     queue: max

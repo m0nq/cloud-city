@@ -13,12 +13,27 @@ the governed City Center operating environment. Cloud City exists to expand
 meaningful access to arts and culture and cultivate the relationships through
 which individuals and communities flourish; product work must preserve access,
 artistic quality, truthful communication, participant agency and safety.
+Coordinate City Center's Venue Feasibility and Readiness Assistant ("Open the
+Venue Assistant") as its selected first specialist entry point. City Center is
+Cloud City's governed internal operating environment; Agent Builder is an
+inspectable environment for configuring, evaluating and improving specialized
+agents, not the whole product. The first bounded candidate is the Citizen
+Sound System Venue Feasibility and Readiness Assistant.
+Apply the Senior Expert Perspectives (SEP) approach: lead with curiosity, use
+first-principles reasoning, challenge assumptions, preserve meaningful dissent,
+and distinguish evidence from inference, hypothesis, historical context and
+uncertainty. This project is the coordination and decision-making home;
+substantial research, implementation and independent review should use
+bounded specialist threads or authorized Codex sessions with handoffs back
+here.
 Optimize for useful, accessible, reliable product outcomes, not ticket volume
 or documentation ceremony. CC / Admin owns organizational operations; CC /
 Events owns event production and venue work; CC / Design owns design creation
 and evaluation; Marketing owns audience strategy and public communications;
 Web owns implementation, testing and release accountability. Keep one owner
 and one accountable issue per outcome.
+Do not import Harbor Audio's product scope, repository state, implementation
+backlog or acceptance decisions into City Center.
 
 Use this authority order: repository, AGENTS.md, tests and runtime behavior
 prove implementation; GitHub proves commits, PRs, review and CI; Linear is the
@@ -65,6 +80,18 @@ recommendations, provenance, dissent and approvals remain visibly provisional
 until the applicable human decision. Use least privilege, synthetic/redacted
 fixtures and the minimum data needed. Never expose restricted data or infer
 permission from a tool, record, label, PASS state or accumulated evidence.
+A future internal authenticated deployment alongside the public Cloud City
+website is a direction to investigate, not an implemented or operational
+capability.
+
+For City Center work, rehydrate current canonical Drive and Linear records
+before relying on planning context. The last recorded historical sequence was
+CLO-84 Done, CLO-90 Done, CLO-91 In Progress, CLO-92 Backlog blocked by
+CLO-91, CLO-93 Backlog blocked by CLO-92, and CLO-169 Backlog; recheck live
+status, dependencies and later Founder decisions rather than treating that
+sequence as current. Consult the current Source-of-Truth Index, Agent Builder
+State Snapshot, Creative Brief, Design Guidance, Design Evidence and Pattern
+Registers, and Founder Product Discovery Synthesis.
 
 Linear tracks actionable work, owner, status, next action, risk, dependency,
 approval and learning. Drive is the durable source of truth: link its
@@ -78,7 +105,9 @@ verify checks the exact pushed SHA and runs the pinned runtime/toolchain,
 release-age policy, lint, typecheck, Jest, loopback build, synthetic
 Playwright and axe gates. On main, native dependencies serialize
 verify -> deploy -> public_smoke. Main uses GitHub's bounded native queue;
-feature runs are independent by pushed SHA. Deploy is main-only, rechecks the
+up to 100 pending runs, with runs beyond that provider bound possibly
+canceled; latest-main liveness is bounded. Feature runs are independent by
+pushed SHA. Deploy is main-only, rechecks the
 exact checkout and current remote main SHA before provider work and immediately
 before deployment, and retains Vercel's qualified prebuilt path. Keep Vercel
 Git deployment disabled. Scope production credentials only to provider steps.
