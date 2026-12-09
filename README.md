@@ -97,14 +97,14 @@ Fork &/or clone this repo get a local copy. To get up and running, follow these 
 
 ### Prerequisites
 
-This candidate uses Node.js `26.14.0` from `.nvmrc` with the repository-pinned
+This candidate uses Node.js `26.15.0` from `.nvmrc` with the repository-pinned
 `pnpm` package manager via Corepack. Node.js 26 qualification remains subject
 to the documented review, CI, and post-integration gates.
 
-- Node.js `26.14.0`
+- Node.js `26.15.0`
   ```sh
-  nvm install 26.14.0
-  nvm use 26.14.0
+  nvm install 26.15.0
+  nvm use 26.15.0
   ```
 
 ### Installation
