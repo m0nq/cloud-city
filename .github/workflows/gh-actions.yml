@@ -251,11 +251,10 @@ jobs:
 
             - name: Build Project Artifacts
               env:
-                  CC_VERCEL_TOKEN: ${{ secrets.CC_VERCEL_TOKEN }}
                   VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
                   VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
               run: |
-                "${VERCEL_BIN}" build --prod --token="${CC_VERCEL_TOKEN}"
+                "${VERCEL_BIN}" build --prod
 
             - name: Assert prebuilt Vercel Function runtimes
               env:

@@ -181,6 +181,7 @@ grep -Fq 'Upload synthetic browser evidence' "${candidate_workflow}"
 grep -Fq 'clo140-playwright.json' "${candidate_workflow}"
 grep -Fq 'assert-jest-report.mjs' "${candidate_workflow}"
 grep -Fq "CLO140_USE_EXISTING_BUILD: '1'" "${candidate_workflow}"
+grep -Fq 'test-vercel-build-with-local-config.sh' "${candidate_workflow}"
 grep -Fq 'Seed trusted layout sentinel' "${candidate_workflow}"
 grep -Fq 'git -C release-candidate-source rev-parse HEAD' "${candidate_workflow}"
 grep -Fq 'ref: ${{ inputs.expected_sha || github.sha }}' "${candidate_workflow}"
@@ -224,6 +225,13 @@ grep -Fq 'public_smoke:' "${release_workflow}"
 grep -Fq 'clo214-release-complete-' "${release_workflow}"
 grep -Fq 'already_completed' "${release_workflow}"
 grep -Fq 'clo-214-production-smoke.spec.ts' "${repository_root}/playwright.production.config.ts"
+grep -Fq 'consumeIntentionalAbort' "${repository_root}/e2e/clo-214-production-smoke.spec.ts"
+grep -Fq 'filterUnexpectedConsoleErrors' "${repository_root}/e2e/clo-214-production-smoke.spec.ts"
+if sed -n '/name: Build Project Artifacts/,/name: Assert prebuilt Vercel Function runtimes/p' "${release_workflow}" | grep -Fq -- '--token='; then
+    printf 'Vercel build must not receive a management token\n' >&2
+    exit 1
+fi
+grep -Fq 'deploy --prebuilt --prod --token=' "${release_workflow}"
 grep -Fq "testMatch: 'clo-171-relationship.spec.ts'" "${playwright_config}"
 grep -Fq "testIgnore: 'clo-214-production-smoke.spec.ts'" "${playwright_config}"
 grep -Fq 'CLO140_USE_EXISTING_BUILD' "${playwright_config}"

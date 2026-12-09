@@ -1,9 +1,18 @@
 import { expect, Page, test } from '@playwright/test';
+import {
+    consumeIntentionalAbort,
+    filterUnexpectedConsoleErrors,
+    type ConsoleError,
+    type RequestFailure,
+    type RequestIdentity
+} from './clo-214-production-smoke-diagnostics';
 
 type BrowserDiagnostics = {
-    consoleErrors: string[];
+    consoleErrors: ConsoleError[];
     pageErrors: string[];
-    blockedRequests: string[];
+    intentionalAborts: RequestIdentity[];
+    intentionalAbortFailures: RequestFailure[];
+    unexpectedRequestFailures: RequestFailure[];
 };
 
 const publicBaseURL = process.env.CLO214_PUBLIC_BASE_URL || 'https://cloudcityfestival.com/';
@@ -14,20 +23,41 @@ const installDiagnostics = async (page: Page) => {
     const diagnostics: BrowserDiagnostics = {
         consoleErrors: [],
         pageErrors: [],
-        blockedRequests: []
+        intentionalAborts: [],
+        intentionalAbortFailures: [],
+        unexpectedRequestFailures: []
     };
     diagnosticsByPage.set(page, diagnostics);
 
     page.on('console', message => {
         if (message.type() === 'error') {
-            diagnostics.consoleErrors.push(message.text());
+            diagnostics.consoleErrors.push({
+                message: message.text(),
+                url: message.location().url
+            });
         }
     });
     page.on('pageerror', error => diagnostics.pageErrors.push(error.message));
 
+    page.on('requestfailed', request => {
+        const failure: RequestFailure = {
+            method: request.method(),
+            url: request.url(),
+            errorText: request.failure()?.errorText || 'unknown'
+        };
+
+        if (consumeIntentionalAbort(diagnostics.intentionalAborts, failure)) {
+            diagnostics.intentionalAbortFailures.push(failure);
+            return;
+        }
+
+        diagnostics.unexpectedRequestFailures.push(failure);
+    });
+
     await page.route('**/*', async route => {
-        if (!['GET', 'HEAD'].includes(route.request().method())) {
-            diagnostics.blockedRequests.push(`${route.request().method()} ${route.request().url()}`);
+        const request = route.request();
+        if (!['GET', 'HEAD'].includes(request.method())) {
+            diagnostics.intentionalAborts.push({ method: request.method(), url: request.url() });
             await route.abort();
             return;
         }
@@ -43,17 +73,12 @@ test.beforeEach(async ({ page }) => {
 test.afterEach(async ({ page }, testInfo) => {
     const diagnostics = diagnosticsByPage.get(page);
     expect(diagnostics, `${testInfo.title} diagnostics were not installed`).toBeDefined();
-    const expectedBlockedErrors = diagnostics?.blockedRequests.length || 0;
-    let remainingBlockedErrors = expectedBlockedErrors;
-    const unexpectedConsoleErrors = (diagnostics?.consoleErrors || []).filter(message => {
-        if (message === 'Failed to load resource: net::ERR_FAILED' && remainingBlockedErrors > 0) {
-            remainingBlockedErrors -= 1;
-            return false;
-        }
-
-        return true;
-    });
-    expect(unexpectedConsoleErrors, 'Unexpected browser console errors').toEqual([]);
+    expect(diagnostics?.intentionalAborts, 'An intentional request abort was not observed as failed').toEqual([]);
+    expect(diagnostics?.unexpectedRequestFailures, 'Unexpected browser request failures').toEqual([]);
+    expect(
+        filterUnexpectedConsoleErrors(diagnostics?.consoleErrors || [], diagnostics?.intentionalAbortFailures || []),
+        'Unexpected browser console errors'
+    ).toEqual([]);
     expect(diagnostics?.pageErrors, 'Unexpected browser page errors').toEqual([]);
 });
 

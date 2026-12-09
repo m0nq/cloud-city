@@ -117,6 +117,8 @@ jobs:
                   corepack pnpm install --frozen-lockfile --minimum-release-age "${PNPM_MINIMUM_RELEASE_AGE}"
             - name: Verify locked Vercel CLI toolchain
               run: bash scripts/setup-vercel-cli.sh
+            - name: Verify Vercel build uses pulled local configuration
+              run: bash scripts/test-vercel-build-with-local-config.sh
             - run: corepack pnpm peers check
             - run: corepack pnpm lint
             - run: corepack pnpm typecheck

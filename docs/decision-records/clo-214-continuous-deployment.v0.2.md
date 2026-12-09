@@ -79,9 +79,14 @@ The deploy job retains exact-deployment HTTP checks for `/`, `/blog`, and
 - browser console/page errors fail the smoke;
 - no form submission or state-changing request is performed.
 
-Exact-deployment HTTP smoke uses the scoped Vercel CLI credentials in the
-Production job. The public browser smoke has no provider credentials and runs
-only after the exact deployment checks succeed.
+The Production job uses the scoped Vercel management token only for the
+provider operations that require it: `vercel pull` and prebuilt deployment.
+After `vercel pull` has prepared local settings and environment files,
+`vercel build --prod` is local and receives no management token. Exact-
+deployment HTTP smoke starts credential-free and may use only the explicit,
+project-scoped bypass secret when deployment protection requires it. The public
+browser smoke has no provider credentials and runs only after the exact
+deployment checks succeed.
 
 ## Prepared ruleset delta — not activated
 
@@ -97,6 +102,12 @@ The minimal main ruleset change to prepare for the transition is:
 No GitHub ruleset or environment setting is changed by this implementation.
 The previous documentation-only direct-main exception is removed from the
 repository guidance so documentation and effective policy do not conflict.
+Before integration, the authorized repository owner must reconcile the
+effective `main` ruleset to this prepared delta without adding approving
+reviewers, bypass actors, or force-push permissions. That settings change is a
+separate activation action and is not performed by this PR. Managed-runtime
+evidence and first-production qualification remain release gates; they are not
+prerequisites for code review or merge of an otherwise qualified PR.
 
 ## Dependency and activation hold
 
