@@ -193,6 +193,7 @@ grep -Fq 'cancel-in-progress: false' "${release_workflow}"
 grep -Fq 'queue: max' "${release_workflow}"
 grep -Fq 'actions: read' "${release_workflow}"
 grep -Fq 'ref: ${{ github.workflow_sha }}' "${release_workflow}"
+test "$(grep -Fc 'clean: false' "${release_workflow}")" -eq 2
 grep -Fq 'trusted-workflow-source/scripts/verify-release-authorization.sh' "${release_workflow}"
 grep -Fq 'trusted-workflow-source/scripts/setup-vercel-cli.sh' "${release_workflow}"
 grep -Fq 'trusted-workflow-source/scripts/verify-release-completion-marker.sh' "${release_workflow}"

@@ -84,6 +84,9 @@ jobs:
               with:
                   ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || inputs.release_sha }}
                   fetch-depth: 0
+                  # Preserve the separate trusted-workflow-source checkout.
+                  # GitHub-hosted runners start with an empty workspace.
+                  clean: false
                   persist-credentials: false
 
             - name: Reject duplicate completed release
@@ -145,6 +148,9 @@ jobs:
               with:
                   ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || inputs.release_sha }}
                   fetch-depth: 0
+                  # Preserve the separate trusted-workflow-source checkout.
+                  # GitHub-hosted runners start with an empty workspace.
+                  clean: false
                   persist-credentials: false
 
             - name: Record immutable release identity
