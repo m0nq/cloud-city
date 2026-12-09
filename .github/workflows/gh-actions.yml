@@ -46,11 +46,12 @@ jobs:
         outputs:
             already_completed: ${{ steps.completed_marker.outputs.already_completed }}
         steps:
-            - name: Checkout candidate revision
+            - name: Checkout trusted workflow source
               uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
               with:
-                  ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || inputs.release_sha }}
-                  fetch-depth: 0
+                  ref: ${{ github.workflow_sha }}
+                  path: trusted-workflow-source
+                  fetch-depth: 1
                   persist-credentials: false
 
             - name: Reject stale or unauthorized release
@@ -75,22 +76,30 @@ jobs:
                 set -euo pipefail
                 current_main_sha="$(git ls-remote --heads origin main | awk 'NR == 1 { print $1 }')"
                 test -n "${current_main_sha}"
-                CURRENT_MAIN_SHA="${current_main_sha}" bash scripts/verify-release-authorization.sh
+                CURRENT_MAIN_SHA="${current_main_sha}" bash "${GITHUB_WORKSPACE}/trusted-workflow-source/scripts/verify-release-authorization.sh"
+              working-directory: ${{ github.workspace }}/trusted-workflow-source
+
+            - name: Checkout authorized release revision
+              uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+              with:
+                  ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || inputs.release_sha }}
+                  fetch-depth: 0
+                  persist-credentials: false
 
             - name: Reject duplicate completed release
               id: completed_marker
               env:
                   GH_TOKEN: ${{ github.token }}
                   RELEASE_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || inputs.release_sha }}
+                  EXPECTED_RELEASE_WORKFLOW_ID: '103840239'
               run: |
                 set -euo pipefail
-                marker_name="clo214-release-complete-${RELEASE_SHA}"
-                completed_markers="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/artifacts?per_page=100" --jq '.artifacts[] | select(.expired == false) | .name')"
-                if printf '%s\n' "${completed_markers}" | grep -Fqx "${marker_name}"; then
-                    echo "already_completed=true" >> "${GITHUB_OUTPUT}"
+                marker_result="$(bash "${GITHUB_WORKSPACE}/trusted-workflow-source/scripts/verify-release-completion-marker.sh")"
+                if [[ "${marker_result}" == 'already_completed=true' ]]; then
+                    echo "${marker_result}" >> "${GITHUB_OUTPUT}"
                     echo "An already qualified release marker exists for ${RELEASE_SHA}; skipping duplicate provider operations."
                 else
-                    echo "already_completed=false" >> "${GITHUB_OUTPUT}"
+                    echo "${marker_result}" >> "${GITHUB_OUTPUT}"
                 fi
 
     verify_manual_recovery:
@@ -121,11 +130,18 @@ jobs:
             deployment_url: ${{ steps.deploy.outputs.deployment_url }}
             release_sha: ${{ steps.release_identity.outputs.release_sha }}
         env:
-            VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-            VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
             RELEASE_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || inputs.release_sha }}
         steps:
-            - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+            - name: Checkout trusted workflow source
+              uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+              with:
+                  ref: ${{ github.workflow_sha }}
+                  path: trusted-workflow-source
+                  fetch-depth: 1
+                  persist-credentials: false
+
+            - name: Checkout authorized release revision
+              uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
               with:
                   ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || inputs.release_sha }}
                   fetch-depth: 0
@@ -167,7 +183,7 @@ jobs:
                     echo 'minimumReleaseAgeExclude is not permitted for the Vercel CLI tool environment' >&2
                     exit 1
                 fi
-                bash scripts/setup-vercel-cli.sh
+                bash "${GITHUB_WORKSPACE}/trusted-workflow-source/scripts/setup-vercel-cli.sh"
                 corepack pnpm config set store-dir ~/.pnpm-store
 
             - name: Cache pnpm store
@@ -217,17 +233,21 @@ jobs:
                 set -euo pipefail
                 current_main_sha="$(git ls-remote --heads origin main | awk 'NR == 1 { print $1 }')"
                 test -n "${current_main_sha}"
-                CURRENT_MAIN_SHA="${current_main_sha}" bash scripts/verify-release-authorization.sh
+                CURRENT_MAIN_SHA="${current_main_sha}" bash "${GITHUB_WORKSPACE}/trusted-workflow-source/scripts/verify-release-authorization.sh"
 
             - name: Pull Vercel Environment Information
               env:
                   CC_VERCEL_TOKEN: ${{ secrets.CC_VERCEL_TOKEN }}
+                  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+                  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
               run: |
                 "${VERCEL_BIN}" pull --yes --non-interactive --environment=production --token="${CC_VERCEL_TOKEN}"
 
             - name: Build Project Artifacts
               env:
                   CC_VERCEL_TOKEN: ${{ secrets.CC_VERCEL_TOKEN }}
+                  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+                  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
               run: |
                 "${VERCEL_BIN}" build --prod --token="${CC_VERCEL_TOKEN}"
 
@@ -253,12 +273,14 @@ jobs:
                 set -euo pipefail
                 current_main_sha="$(git ls-remote --heads origin main | awk 'NR == 1 { print $1 }')"
                 test -n "${current_main_sha}"
-                CURRENT_MAIN_SHA="${current_main_sha}" bash scripts/verify-release-authorization.sh
+                CURRENT_MAIN_SHA="${current_main_sha}" bash "${GITHUB_WORKSPACE}/trusted-workflow-source/scripts/verify-release-authorization.sh"
 
             - name: Deploy Project Artifacts to Vercel
               id: deploy
               env:
                   CC_VERCEL_TOKEN: ${{ secrets.CC_VERCEL_TOKEN }}
+                  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+                  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
               run: |
                 set -euo pipefail
                 deploy_json="$(mktemp)"

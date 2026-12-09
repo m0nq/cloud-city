@@ -19,6 +19,12 @@ deploy-capable workflow receives only a trusted successful `workflow_run` from
 that candidate workflow on `main`. Manual dispatch remains a narrowly guarded
 recovery path in the same workflow.
 
+Privileged release jobs first check out the workflow's own trusted source at
+`github.workflow_sha` and run authorization and Vercel-tool setup from that
+source. Only after the trusted authorization succeeds do they check out and
+re-verify the exact candidate SHA. Provider identifiers are scoped to the
+individual Vercel steps that need them.
+
 The Vercel Git link remains present for repository association, but native Git
 deployment remains disabled by `vercel.json`. This prevents a duplicate provider
 deployment path.
@@ -29,8 +35,9 @@ The candidate workflow checks out the exact pushed SHA and runs the existing
 Node, pinned Corepack/pnpm, dependency, peer, lint, type, Jest, synthetic build,
 production-mode Playwright, and axe accessibility gates. The Playwright run
 reuses the build already produced in that verification run; its test command
-must execute at least seven tests and fail on skipped, unexecuted, or failed
-tests.
+must execute the eight named CLO-140 tests and fail on skipped, unexecuted, or
+failed tests. Synthetic browser reports, traces, and test results are retained
+as actionable evidence even when the gate fails.
 
 The release workflow accepts only:
 
@@ -47,8 +54,12 @@ stale or ineligible event cannot replace a pending eligible event. Authorization
 runs before provider operations and fails stale or out-of-order candidates
 closed. A completion marker uploaded only after public browser smoke prevents a
 duplicate eligible trigger or guarded recovery dispatch from repeating a
-qualified release. No candidate build artifact is consumed by the privileged
-workflow; the exact SHA is checked out again.
+qualified release. The marker check validates the artifact's trusted release
+workflow ID, `main` head branch, exact release SHA, originating run, and marker
+contents. The marker is subject to GitHub artifact retention; after expiry a
+guarded exact-SHA recovery may repeat provider work, but never releases a
+different or unqualified revision. No candidate build artifact is consumed by
+the privileged workflow; the exact SHA is checked out again.
 
 ## Post-deployment evidence
 

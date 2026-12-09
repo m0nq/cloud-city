@@ -84,6 +84,8 @@ test('verifies CirquiTree does not present an ordinary WordPress frontend', asyn
     const visibleText = await page.locator('body').innerText();
 
     expect(visibleText.trim().length, 'CirquiTree public page should have visible content').toBeGreaterThan(20);
+    await expect(page.locator('meta[name="generator"][content*="WordPress" i]')).toHaveCount(0);
+    await expect(page.locator('link[rel="https://api.w.org/"]')).toHaveCount(0);
 
     for (const marker of [
         'proudly powered by wordpress',
