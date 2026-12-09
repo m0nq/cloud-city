@@ -42,10 +42,13 @@ The release workflow accepts only:
 - checked-out HEAD equal to the release SHA;
 - downstream attempt 1.
 
-The release concurrency group is non-cancelling. A stale or out-of-order run
-fails closed; the newest successful eligible candidate remains able to proceed.
-No candidate artifact is consumed by the privileged workflow; the exact SHA is
-checked out again.
+The release concurrency group is non-cancelling with `queue: max`, so a later
+stale or ineligible event cannot replace a pending eligible event. Authorization
+runs before provider operations and fails stale or out-of-order candidates
+closed. A completion marker uploaded only after public browser smoke prevents a
+duplicate eligible trigger or guarded recovery dispatch from repeating a
+qualified release. No candidate build artifact is consumed by the privileged
+workflow; the exact SHA is checked out again.
 
 ## Post-deployment evidence
 
@@ -60,6 +63,10 @@ The deploy job retains exact-deployment HTTP checks for `/`, `/blog`, and
   treated as presentation success or failure by themselves;
 - browser console/page errors fail the smoke;
 - no form submission or state-changing request is performed.
+
+Exact-deployment HTTP smoke uses the scoped Vercel CLI credentials in the
+Production job. The public browser smoke has no provider credentials and runs
+only after the exact deployment checks succeed.
 
 ## Prepared ruleset delta — not activated
 

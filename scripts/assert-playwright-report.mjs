@@ -2,10 +2,10 @@
 
 import fs from 'node:fs';
 
-const [reportPath, minimumTests = '1'] = process.argv.slice(2);
+const [reportPath, minimumTests = '1', ...requiredTitleSubstrings] = process.argv.slice(2);
 
 if (!reportPath) {
-    console.error('Usage: assert-playwright-report.mjs <json-report> <minimum-tests>');
+    console.error('Usage: assert-playwright-report.mjs <json-report> <minimum-tests> [required-title-substring...]');
     process.exit(2);
 }
 
@@ -54,6 +54,13 @@ if (notExecuted.length > 0) {
 
 if (failed.length > 0) {
     throw new Error(`Playwright contained failed tests: ${failed.map(test => test.title).join(', ')}`);
+}
+
+const missingRequiredTitles = requiredTitleSubstrings.filter(
+    substring => !tests.some(test => test.title.includes(substring))
+);
+if (missingRequiredTitles.length > 0) {
+    throw new Error(`Playwright missing required coverage: ${missingRequiredTitles.join(', ')}`);
 }
 
 console.log(`playwright_report=passed tests=${tests.length}`);

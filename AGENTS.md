@@ -35,8 +35,12 @@ This guide gives Codex and other coding agents durable project-specific context 
   git branch --show-current
   git status --short --branch
   ```
-- Protect `main` as the integration and release branch. For explicitly authorized implementation or independent review, prefer an existing durable, issue-named sibling worktree and the supported helper contract.
+- Protect `main` as the integration and release branch. For explicitly authorized implementation or independent review, use an existing durable, issue-named sibling worktree and the mandatory workstation helper contract.
 - `main` is PR-only for repository changes, including documentation-only governance upkeep. Use an issue-named worktree and PR so the strict up-to-date `verify` check remains the common integration gate; do not use a direct-main exception.
+- The installed `branchoff`, `reviewoff`, and `worktreeinit` commands are the required workstation workflow. Do not substitute raw Git branch/worktree creation, connector-created branches, improvised package installation, or manual environment copying for convenience.
+- Before invoking a helper, verify its installed contract and run it from the appropriate execution root. Use `branchoff [--strict-bootstrap] [--mode developer|synthetic] <ticket> <description words...>` for an authorized implementation branch and associated worktree; use `reviewoff [--strict-bootstrap] [--mode developer|synthetic] <pr-number>` for the same-repository independent-review context; use `worktreeinit [--quiet] [--mode developer|synthetic] [path]` for supported initialization or recovery.
+- Use developer mode for ordinary local setup so the helper controls approved `.worktree-local` environment transfer, local instruction/bootstrap files, applicable pinned dependency installation, runtime setup, and local project-link preparation. Use synthetic mode for QA or independent verification; it performs identity/context verification only and does not copy local env or instruction files, read Keychain, seed IDE state, prepare provider metadata, or install dependencies.
+- Use the supported `project-runtime.sh` launcher where the declared Node and package-manager runtime must be resolved. If a helper is unavailable, explicitly denied, or fails, diagnose that specific prerequisite and stop; do not silently bypass the helper contract.
 - Do not create branches or worktrees, commits, merges, pushes, tags, releases, deployments, or perform production actions or destructive Git operations without the applicable explicit human approval. Using `main`, a branch, or a worktree does not supply that approval.
 - Do not infer that `main` is safe to mutate merely because it is the default. Confirm scope and applicable human approval first.
 - Review the targeted diff before recommending any commit.
@@ -52,10 +56,10 @@ This guide gives Codex and other coding agents durable project-specific context 
 
 ## Setup
 
-- Use the repository-declared runtime from `.nvmrc` when available; treat its qualified baseline as the supported local starting point and do not infer compatibility from an ambient runtime.
+- Use the repository-declared runtime from `.nvmrc` when available; treat its qualified baseline as the supported local starting point and do not infer compatibility from an ambient runtime. Use the supported `project-runtime.sh --project PATH [--mode developer|synthetic] [--offline] [--require-package-manager] [--package-manager-only] --exec -- COMMAND` launcher where required; do not replace it with an ambient Node or package-manager binary.
 - Use the repo-pinned pnpm version through Corepack.
 - Prefer `.env.local` for local app configuration.
-- Keep developer bootstrap and synthetic QA distinct. Use the existing README and shell-helper guidance for supported modes; synthetic initialization is a context/verification aid, not proof of developer readiness, credential isolation, or complete runtime availability.
+- Keep developer bootstrap and synthetic QA distinct. `worktreeinit --mode synthetic` is a context/verification aid, not proof of developer readiness, credential isolation, or complete runtime availability; it intentionally does not install dependencies. Developer initialization and any approved environment configuration remain helper-controlled.
 - Do not read, print, or expose secrets from `.env*` files unless the user explicitly asks and the task requires it.
 - Do not introduce new environment variables, external services, SDKs, tracking, or production integrations without explicit user approval.
 
@@ -126,7 +130,7 @@ This guide gives Codex and other coding agents durable project-specific context 
 
 ## Deployment And Operations
 
-- GitHub Actions runs credential-free candidate verification on feature-branch and `main` pushes. The candidate gate includes the existing production-mode Playwright and axe suite and is the required pre-merge and pre-deployment verification. After activation, the deploy-capable workflow follows only a successful trusted candidate `workflow_run` for `main`; its manual dispatch path is guarded recovery only.
+- GitHub Actions runs credential-free candidate verification on feature-branch and `main` pushes. The candidate gate includes the existing production-mode Playwright and axe suite and is the required pre-merge and pre-deployment verification. After activation, the deploy-capable workflow follows only a successful trusted candidate `workflow_run` for `main`; its manual dispatch path is guarded recovery only. Production concurrency is non-cancelling with an explicit queue, and completed-release markers prevent duplicate eligible or recovery deployments.
 - The current `Production` reviewer is a transition safeguard for the first qualified release. The accepted steady state removes that routine second approval while retaining the main-only environment restriction and environment-scoped credentials. Never approve a production release, remove the reviewer, or activate the transition through an agent or connector.
 - Production deploys are performed through the gated GitHub Actions and Vercel release path; do not trigger production deploys or mutate production data without explicit approval.
 - For Vercel, GitHub, MailerLite, WordPress, or analytics work, prefer read-only inspection first and clearly separate local code changes from external-system actions.

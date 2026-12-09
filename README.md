@@ -149,20 +149,32 @@ fixture-backed QA.
 
 ### Worktree modes and fixture-backed QA
 
-If the workstation provides the project worktree helpers, use their synthetic
-mode for agent or verification work: `worktreeinit --mode synthetic` resolves
+The workstation worktree helpers are the required path for repository
+engineering workflow. Use `branchoff [--strict-bootstrap]
+[--mode developer|synthetic] <ticket> <description words...>` to create an
+authorized implementation branch and sibling worktree; use `reviewoff
+[--strict-bootstrap] [--mode developer|synthetic] <pr-number>` to create or
+refresh the same-repository independent-review worktree; and use `worktreeinit
+[--quiet] [--mode developer|synthetic] [path]` for supported initialization or
+recovery. Inspect the installed helper contract before invoking these commands;
+do not substitute raw Git worktree creation, connector-created branches,
+improvised package installation, or manual environment copying.
+
+Use `worktreeinit --mode synthetic` for agent or verification work. It resolves
 and verifies the repository root without copying local env or instruction
-files, reading Keychain, seeding IDE metadata, or installing dependencies. It
-does not by itself verify your intended worktree, branch, base/HEAD, or clean
-state; verify those separately before running commands. The default developer
-mode may perform the local bootstrap actions described above, so inspect the
-workstation helper documentation before using it.
+files, reading Keychain, seeding IDE metadata, preparing provider metadata, or
+installing dependencies. It does not by itself verify your intended branch,
+base/HEAD, or clean state; verify those separately before running commands.
+Use developer mode for ordinary local setup so the helpers control approved
+environment transfer, runtime setup, and pinned dependency installation.
 
 For reproducible agent commands, use the workstation's `project-runtime.sh`
 launcher with its synthetic, offline, package-manager-required mode. It
 resolves the declared Node and Corepack/pnpm versions without relying on
 ambient executables; its machine-specific filesystem path is intentionally not
-part of this repository's onboarding contract.
+part of this repository's onboarding contract. If a helper or launcher is
+unavailable or fails, diagnose the specific prerequisite and stop rather than
+silently bypassing the supported workflow.
 
 For a credential-free browser check, use the existing
 [loopback execution envelope](docs/CLO-171-loop2-execution-envelope.v0.6.md)
@@ -214,7 +226,9 @@ not a substitute for a developer-provided CMS configuration.
   Pipeline` follows one successful trusted candidate `workflow_run` for `main`.
   It rechecks the upstream workflow identity, event, branch, conclusion, run
   attempt, exact SHA, current `main`, and checkout before Vercel operations and
-  immediately before deployment.
+  immediately before deployment. Production runs use a non-cancelling queued
+  concurrency group, and a completed-release marker prevents duplicate eligible
+  triggers or guarded recovery from repeating a qualified release.
 - The workflow uses the Node.js version from `.nvmrc`, the repo-pinned `pnpm`
   and Vercel CLI tooling, deploys a prebuilt artifact, runs exact-deployment
   HTTP smoke, and then runs credential-free public Cloud City and CirquiTree

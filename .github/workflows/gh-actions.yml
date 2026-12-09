@@ -25,12 +25,15 @@ on:
 
 permissions:
     contents: read
+    actions: read
 
-# Keep active deployments uninterrupted. GitHub may replace a pending run,
-# so every release run rechecks the exact current main SHA before provider work.
+# Keep active deployments uninterrupted. queue:max preserves pending runs
+# instead of replacing them; every release still rechecks the exact current
+# main SHA before provider work.
 concurrency:
     group: production-release
     cancel-in-progress: false
+    queue: max
 
 defaults:
     run:
@@ -40,6 +43,8 @@ jobs:
     authorize:
         name: Authorize exact release revision
         runs-on: ubuntu-latest
+        outputs:
+            already_completed: ${{ steps.completed_marker.outputs.already_completed }}
         steps:
             - name: Checkout candidate revision
               uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -72,6 +77,22 @@ jobs:
                 test -n "${current_main_sha}"
                 CURRENT_MAIN_SHA="${current_main_sha}" bash scripts/verify-release-authorization.sh
 
+            - name: Reject duplicate completed release
+              id: completed_marker
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  RELEASE_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || inputs.release_sha }}
+              run: |
+                set -euo pipefail
+                marker_name="clo214-release-complete-${RELEASE_SHA}"
+                completed_markers="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/artifacts?per_page=100" --jq '.artifacts[] | select(.expired == false) | .name')"
+                if printf '%s\n' "${completed_markers}" | grep -Fqx "${marker_name}"; then
+                    echo "already_completed=true" >> "${GITHUB_OUTPUT}"
+                    echo "An already qualified release marker exists for ${RELEASE_SHA}; skipping duplicate provider operations."
+                else
+                    echo "already_completed=false" >> "${GITHUB_OUTPUT}"
+                fi
+
     verify_manual_recovery:
         name: Verify manual recovery candidate
         if: github.event_name == 'workflow_dispatch'
@@ -87,6 +108,7 @@ jobs:
             ${{
                     always() &&
                     needs.authorize.result == 'success' &&
+                    needs.authorize.outputs.already_completed != 'true' &&
                     (github.event_name == 'workflow_run' || needs.verify_manual_recovery.result == 'success')
             }}
         needs: [authorize, verify_manual_recovery]
@@ -340,3 +362,17 @@ jobs:
                       playwright-report
                       test-results
                   if-no-files-found: ignore
+
+            - name: Write completed release marker
+              if: success()
+              run: |
+                set -euo pipefail
+                printf 'release_sha=%s\nworkflow_run_id=%s\n' "${{ needs.deploy.outputs.release_sha }}" "${{ github.run_id }}" > "${RUNNER_TEMP}/clo214-release-complete.txt"
+
+            - name: Upload completed release marker
+              if: success()
+              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+              with:
+                  name: clo214-release-complete-${{ needs.deploy.outputs.release_sha }}
+                  path: ${{ runner.temp }}/clo214-release-complete.txt
+                  if-no-files-found: error
