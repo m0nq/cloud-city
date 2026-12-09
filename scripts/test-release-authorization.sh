@@ -184,6 +184,7 @@ grep -Fq "CLO140_USE_EXISTING_BUILD: '1'" "${candidate_workflow}"
 grep -Fq 'Seed trusted layout sentinel' "${candidate_workflow}"
 grep -Fq 'git -C release-candidate-source rev-parse HEAD' "${candidate_workflow}"
 grep -Fq 'ref: ${{ inputs.expected_sha || github.sha }}' "${candidate_workflow}"
+grep -Fq 'rm -rf -- trusted-workflow-source release-candidate-source' "${candidate_workflow}"
 if grep -Fq 'secrets.' "${candidate_workflow}"; then
     printf 'candidate verification must not reference secrets\n' >&2
     exit 1
