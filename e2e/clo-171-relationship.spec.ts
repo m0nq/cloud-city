@@ -170,7 +170,7 @@ const inheritedAxeFindings = new Map([
 
 test.beforeEach(async ({ page }) => {
     await installBrowserDiagnostics(page);
-    await setFixtureState('empty');
+    await setFixtureState('populated');
 });
 
 test.afterEach(async ({ page }, testInfo) => {
@@ -475,6 +475,43 @@ test('keeps synthetic event states distinct and visitor-readable', async ({ page
         },
         3423
     );
+});
+
+test('navigates canonical event links to matching detail content in occurrence order', async ({ page }) => {
+    await setFixtureState('populated');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+
+    const events = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Events', exact: true }) });
+    const eventHeadings = events.getByRole('heading', { level: 4 });
+    await expect(eventHeadings).toHaveText(['Synthetic Earlier Event', 'Synthetic Cloud City Gathering']);
+
+    const earlierEvent = events.getByRole('link', { name: /Synthetic Earlier Event/ });
+    await expect(earlierEvent).toHaveAttribute('href', '/events/synthetic-earlier-event');
+    await earlierEvent.focus();
+    await expect(earlierEvent).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/events\/synthetic-earlier-event$/);
+    await expect(page.getByRole('heading', { name: 'Synthetic Earlier Event', level: 1 })).toBeVisible();
+    await expect(page.getByText('Earlier-specific detail content.')).toBeVisible();
+
+    const detailAxe = await new AxeBuilder({ page })
+        .include('article')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'])
+        .analyze();
+    expect(detailAxe.violations).toEqual([]);
+
+    await page.goto('/');
+    const gatheringEvent = events.getByRole('link', { name: /Synthetic Cloud City Gathering/ });
+    await expect(gatheringEvent).toHaveAttribute('href', '/events/synthetic-cloud-city-gathering');
+    await gatheringEvent.click();
+    await expect(page).toHaveURL(/\/events\/synthetic-cloud-city-gathering$/);
+    await expect(page.getByRole('heading', { name: 'Synthetic Cloud City Gathering', level: 1 })).toBeVisible();
+    await expect(page.getByText('Gathering-specific detail content.')).toBeVisible();
+    await expect(page.getByText('Earlier-specific detail content.')).toHaveCount(0);
+
+    await page.goto('/events/unknown-synthetic-event');
+    await expect(page.getByText('Event not found')).toBeVisible();
 });
 
 test('reports applicable A/AA axe findings in collapsed and expanded states', async ({ page }, testInfo) => {

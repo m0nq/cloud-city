@@ -4,21 +4,42 @@ const port = Number(process.env.CLO140_FIXTURE_PORT || 4318);
 const allowedStates = new Set(['empty', 'populated', 'delayed', 'failed']);
 let state = 'empty';
 
-const eventPost = {
-    databaseId: 140171,
-    date: '2099-01-01T12:00:00-08:00',
-    excerpt: '<p>A deterministic loopback event.</p>',
-    featuredImage: null,
-    title: 'Synthetic Cloud City Gathering',
-    uri: 'synthetic-cloud-city-gathering',
-    eventsFields: {
-        address: 'Loopback Venue',
-        eventDateTime: '2099-01-01T20:00:00-08:00',
-        ticketLink: 'https://example.invalid/synthetic-ticket'
+const eventPosts = [
+    {
+        databaseId: 140171,
+        date: '2099-01-03T12:00:00-08:00',
+        content: '<p>Gathering-specific detail content.</p>',
+        excerpt: '<p>A deterministic loopback gathering.</p>',
+        featuredImage: null,
+        title: 'Synthetic Cloud City Gathering',
+        uri: 'synthetic-cloud-city-gathering',
+        eventsFields: {
+            address: 'Loopback Gathering Venue',
+            eventDateTime: '2099-01-01T20:00:00-08:00',
+            ticketLink: 'https://example.invalid/synthetic-gathering-ticket'
+        },
+        categories: { nodes: [{ name: 'Events' }] },
+        tags: { nodes: [{ name: 'Cloud City' }] }
     },
-    categories: { nodes: [{ name: 'Events' }] },
-    tags: { nodes: [{ name: 'Cloud City' }] }
-};
+    {
+        databaseId: 140172,
+        date: '2099-01-02T12:00:00-08:00',
+        content: '<p>Earlier-specific detail content.</p>',
+        excerpt: '<p>A deterministic earlier event.</p>',
+        featuredImage: null,
+        title: 'Synthetic Earlier Event',
+        uri: '/events/synthetic-earlier-event/',
+        eventsFields: {
+            address: 'Loopback Earlier Venue',
+            eventDateTime: '2099-01-01T18:00:00-08:00',
+            ticketLink: 'https://example.invalid/synthetic-earlier-ticket'
+        },
+        categories: { nodes: [{ name: 'Events' }] },
+        tags: { nodes: [{ name: 'Cloud City' }] }
+    }
+];
+
+const eventSlug = post => post.uri.split('/').filter(Boolean).at(-1);
 
 const json = (response, statusCode, body) => {
     const payload = JSON.stringify(body);
@@ -41,7 +62,7 @@ const responseForState = currentState => {
                         hasPreviousPage: false,
                         startCursor: null
                     },
-                    edges: [{ post: eventPost }]
+                    edges: eventPosts.map(post => ({ post }))
                 }
             }
         };
@@ -60,6 +81,27 @@ const responseForState = currentState => {
             }
         }
     };
+};
+
+const readRequestBody = async request => {
+    const chunks = [];
+    for await (const chunk of request) {
+        chunks.push(chunk);
+    }
+    return Buffer.concat(chunks).toString('utf8');
+};
+
+const parseRequestBody = async request => {
+    if (request.method !== 'POST') {
+        return {};
+    }
+
+    const body = await readRequestBody(request);
+    try {
+        return JSON.parse(body);
+    } catch {
+        return {};
+    }
 };
 
 const server = http.createServer(async (request, response) => {
@@ -83,6 +125,17 @@ const server = http.createServer(async (request, response) => {
     }
 
     if (requestURL.pathname === '/graphql') {
+        const payload = await parseRequestBody(request);
+        const query = typeof payload.query === 'string' ? payload.query : '';
+        const isDetailQuery = /\bpost\s*\(/u.test(query);
+
+        if (isDetailQuery) {
+            const requestedSlug = typeof payload.variables?.uri === 'string' ? payload.variables.uri : null;
+            const detailPost = eventPosts.find(post => eventSlug(post) === requestedSlug);
+            json(response, 200, { data: { post: detailPost ?? null } });
+            return;
+        }
+
         const requestedState = requestURL.searchParams.get('state');
         const requestState = allowedStates.has(requestedState) ? requestedState : state;
 
