@@ -48,6 +48,31 @@ jobs:
               run: bash scripts/test-release-authorization.sh
             - name: Test release concurrency model
               run: bash scripts/test-release-concurrency.sh
+            - name: Test release completion-marker contract
+              run: bash scripts/test-release-completion-marker.sh
+            - name: Checkout trusted layout fixture
+              uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+              with:
+                  ref: ${{ github.workflow_sha }}
+                  path: trusted-workflow-source
+                  fetch-depth: 1
+                  persist-credentials: false
+            - name: Seed trusted layout sentinel
+              run: printf 'trusted-layout\n' > trusted-workflow-source/.clo214-trusted-layout-sentinel
+            - name: Checkout candidate layout fixture
+              uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+              with:
+                  ref: ${{ inputs.expected_sha || github.sha }}
+                  path: release-candidate-source
+                  fetch-depth: 0
+                  persist-credentials: false
+            - name: Verify actual checkout directory isolation
+              env:
+                  EXPECTED_SHA: ${{ inputs.expected_sha || github.sha }}
+              run: |
+                  set -euo pipefail
+                  test -f trusted-workflow-source/.clo214-trusted-layout-sentinel
+                  test "$(git -C release-candidate-source rev-parse HEAD)" = "${EXPECTED_SHA}"
             - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
               with:
                   node-version-file: .nvmrc

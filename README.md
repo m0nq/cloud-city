@@ -229,6 +229,9 @@ not a substitute for a developer-provided CMS configuration.
   immediately before deployment. Production runs use a non-cancelling queued
   concurrency group, and a completed-release marker prevents duplicate eligible
   triggers or guarded recovery from repeating a qualified release.
+- Privileged jobs use separate `trusted-workflow-source` and
+  `release-candidate-source` checkout directories. Authorization and tool setup
+  run from the trusted source; release commands run from the candidate source.
 - The workflow uses the Node.js version from `.nvmrc`, the repo-pinned `pnpm`
   and Vercel CLI tooling, deploys a prebuilt artifact, runs exact-deployment
   HTTP smoke, and then runs credential-free public Cloud City and CirquiTree

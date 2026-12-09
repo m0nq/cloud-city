@@ -20,10 +20,13 @@ that candidate workflow on `main`. Manual dispatch remains a narrowly guarded
 recovery path in the same workflow.
 
 Privileged release jobs first check out the workflow's own trusted source at
-`github.workflow_sha` and run authorization and Vercel-tool setup from that
-source. Only after the trusted authorization succeeds do they check out and
-re-verify the exact candidate SHA. Provider identifiers are scoped to the
-individual Vercel steps that need them.
+`github.workflow_sha` under `trusted-workflow-source`. Only after trusted
+authorization succeeds do they check out and re-verify the exact candidate
+under the non-overlapping `release-candidate-source` directory. Deployment
+commands run from the candidate directory; provider identifiers are scoped to
+the individual Vercel steps that need them. This is required because the pinned
+checkout action may remove a destination's contents when it is not already a
+valid Git repository, independent of the `clean` input.
 
 The Vercel Git link remains present for repository association, but native Git
 deployment remains disabled by `vercel.json`. This prevents a duplicate provider
@@ -55,8 +58,9 @@ runs before provider operations and fails stale or out-of-order candidates
 closed. A completion marker uploaded only after public browser smoke prevents a
 duplicate eligible trigger or guarded recovery dispatch from repeating a
 qualified release. The marker check validates the artifact's trusted release
-workflow ID, `main` head branch, exact release SHA, originating run, and marker
-contents. The marker is subject to GitHub artifact retention; after expiry a
+workflow ID, completed-success status/conclusion, accepted release event,
+`main` head branch, exact release SHA, originating run, and marker contents.
+The marker is subject to GitHub artifact retention; after expiry a
 guarded exact-SHA recovery may repeat provider work, but never releases a
 different or unqualified revision. No candidate build artifact is consumed by
 the privileged workflow; the exact SHA is checked out again.

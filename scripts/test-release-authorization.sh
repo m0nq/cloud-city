@@ -8,6 +8,8 @@ repository_root="$(cd "${script_dir}/.." && pwd)"
 candidate_workflow="${repository_root}/.github/workflows/candidate-verify.yml"
 release_workflow="${repository_root}/.github/workflows/gh-actions.yml"
 completion_marker_script="${repository_root}/scripts/verify-release-completion-marker.sh"
+checkout_layout_script="${repository_root}/scripts/test-release-checkout-layout.sh"
+completion_marker_test_script="${repository_root}/scripts/test-release-completion-marker.sh"
 playwright_config="${repository_root}/playwright.config.ts"
 cd "${repository_root}"
 
@@ -179,6 +181,9 @@ grep -Fq 'Upload synthetic browser evidence' "${candidate_workflow}"
 grep -Fq 'clo140-playwright.json' "${candidate_workflow}"
 grep -Fq 'assert-jest-report.mjs' "${candidate_workflow}"
 grep -Fq "CLO140_USE_EXISTING_BUILD: '1'" "${candidate_workflow}"
+grep -Fq 'Seed trusted layout sentinel' "${candidate_workflow}"
+grep -Fq 'git -C release-candidate-source rev-parse HEAD' "${candidate_workflow}"
+grep -Fq 'ref: ${{ inputs.expected_sha || github.sha }}' "${candidate_workflow}"
 if grep -Fq 'secrets.' "${candidate_workflow}"; then
     printf 'candidate verification must not reference secrets\n' >&2
     exit 1
@@ -193,15 +198,23 @@ grep -Fq 'cancel-in-progress: false' "${release_workflow}"
 grep -Fq 'queue: max' "${release_workflow}"
 grep -Fq 'actions: read' "${release_workflow}"
 grep -Fq 'ref: ${{ github.workflow_sha }}' "${release_workflow}"
-test "$(grep -Fc 'clean: false' "${release_workflow}")" -eq 2
+test "$(grep -Fc 'path: release-candidate-source' "${release_workflow}")" -eq 2
+if grep -Fq 'clean: false' "${release_workflow}"; then
+    printf 'release checkout must not rely on clean:false to preserve trusted source\n' >&2
+    exit 1
+fi
 grep -Fq 'trusted-workflow-source/scripts/verify-release-authorization.sh' "${release_workflow}"
 grep -Fq 'trusted-workflow-source/scripts/setup-vercel-cli.sh' "${release_workflow}"
 grep -Fq 'trusted-workflow-source/scripts/verify-release-completion-marker.sh' "${release_workflow}"
 grep -Fq "EXPECTED_RELEASE_WORKFLOW_ID: '103840239'" "${release_workflow}"
 test -x "${completion_marker_script}"
+test -x "${checkout_layout_script}"
+test -x "${completion_marker_test_script}"
 grep -Fq '.workflow_run.head_sha' "${completion_marker_script}"
 grep -Fq '.workflow_run.head_branch' "${completion_marker_script}"
 grep -Fq '.workflow_id' "${completion_marker_script}"
+grep -Fq 'release_run_status' "${completion_marker_script}"
+grep -Fq 'release_run_conclusion' "${completion_marker_script}"
 grep -Fq 'workflow_run_id=' "${completion_marker_script}"
 grep -Fq "EXPECTED_UPSTREAM_WORKFLOW_ID: '439181197'" "${release_workflow}"
 grep -Fq 'UPSTREAM_HEAD_SHA' "${release_workflow}"

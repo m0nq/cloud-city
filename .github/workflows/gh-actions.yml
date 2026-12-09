@@ -83,10 +83,8 @@ jobs:
               uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
               with:
                   ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || inputs.release_sha }}
+                  path: release-candidate-source
                   fetch-depth: 0
-                  # Preserve the separate trusted-workflow-source checkout.
-                  # GitHub-hosted runners start with an empty workspace.
-                  clean: false
                   persist-credentials: false
 
             - name: Reject duplicate completed release
@@ -125,6 +123,10 @@ jobs:
             }}
         needs: [authorize, verify_manual_recovery]
         runs-on: ubuntu-latest
+        defaults:
+            run:
+                shell: bash
+                working-directory: release-candidate-source
         environment:
             name: Production
         permissions:
@@ -147,10 +149,8 @@ jobs:
               uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
               with:
                   ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || inputs.release_sha }}
+                  path: release-candidate-source
                   fetch-depth: 0
-                  # Preserve the separate trusted-workflow-source checkout.
-                  # GitHub-hosted runners start with an empty workspace.
-                  clean: false
                   persist-credentials: false
 
             - name: Record immutable release identity
@@ -163,7 +163,7 @@ jobs:
             - name: Setup Node.js
               uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
               with:
-                  node-version-file: .nvmrc
+                  node-version-file: release-candidate-source/.nvmrc
                   package-manager-cache: false
 
             - name: Enable and verify pinned package manager
@@ -196,9 +196,9 @@ jobs:
               uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
               with:
                   path: ~/.pnpm-store
-                  key: ${{ runner.os }}-node-${{ hashFiles('.nvmrc') }}-pnpm-store-${{ hashFiles(env.PNPM_CACHE_DEPENDENCY_PATH) }}
+                  key: ${{ runner.os }}-node-${{ hashFiles('release-candidate-source/.nvmrc') }}-pnpm-store-${{ hashFiles('release-candidate-source/pnpm-lock.yaml') }}
                   restore-keys: |
-                      ${{ runner.os }}-node-${{ hashFiles('.nvmrc') }}-pnpm-store-
+                      ${{ runner.os }}-node-${{ hashFiles('release-candidate-source/.nvmrc') }}-pnpm-store-
                       ${{ runner.os }}-pnpm-store-
 
             - name: Install dependencies with release-age policy
