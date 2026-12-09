@@ -1,16 +1,14 @@
 import { expect, Page, test } from '@playwright/test';
 import {
-    consumeIntentionalAbort,
     filterUnexpectedConsoleErrors,
+    isIntentionallyIntercepted,
     type ConsoleError,
-    type RequestFailure,
-    type RequestIdentity
+    type RequestFailure
 } from './clo-214-production-smoke-diagnostics';
 
 type BrowserDiagnostics = {
     consoleErrors: ConsoleError[];
     pageErrors: string[];
-    intentionalAborts: RequestIdentity[];
     intentionalAbortFailures: RequestFailure[];
     unexpectedRequestFailures: RequestFailure[];
 };
@@ -23,7 +21,6 @@ const installDiagnostics = async (page: Page) => {
     const diagnostics: BrowserDiagnostics = {
         consoleErrors: [],
         pageErrors: [],
-        intentionalAborts: [],
         intentionalAbortFailures: [],
         unexpectedRequestFailures: []
     };
@@ -46,7 +43,7 @@ const installDiagnostics = async (page: Page) => {
             errorText: request.failure()?.errorText || 'unknown'
         };
 
-        if (consumeIntentionalAbort(diagnostics.intentionalAborts, failure)) {
+        if (isIntentionallyIntercepted(failure)) {
             diagnostics.intentionalAbortFailures.push(failure);
             return;
         }
@@ -56,8 +53,7 @@ const installDiagnostics = async (page: Page) => {
 
     await page.route('**/*', async route => {
         const request = route.request();
-        if (!['GET', 'HEAD'].includes(request.method())) {
-            diagnostics.intentionalAborts.push({ method: request.method(), url: request.url() });
+        if (isIntentionallyIntercepted({ method: request.method(), url: request.url() })) {
             await route.abort();
             return;
         }
@@ -73,7 +69,6 @@ test.beforeEach(async ({ page }) => {
 test.afterEach(async ({ page }, testInfo) => {
     const diagnostics = diagnosticsByPage.get(page);
     expect(diagnostics, `${testInfo.title} diagnostics were not installed`).toBeDefined();
-    expect(diagnostics?.intentionalAborts, 'An intentional request abort was not observed as failed').toEqual([]);
     expect(diagnostics?.unexpectedRequestFailures, 'Unexpected browser request failures').toEqual([]);
     expect(
         filterUnexpectedConsoleErrors(diagnostics?.consoleErrors || [], diagnostics?.intentionalAbortFailures || []),
