@@ -82,19 +82,24 @@ test.afterEach(async ({ page }, testInfo) => {
     expect(diagnostics?.pageErrors, 'Unexpected browser page errors').toEqual([]);
 });
 
-test('verifies canonical Cloud City public presentation and navigation', async ({ page }) => {
+test('verifies canonical Cloud City home presentation', async ({ page }) => {
     const homeResponse = await page.goto(publicBaseURL, { waitUntil: 'domcontentloaded' });
     expect(homeResponse?.status()).toBe(200);
     await expect(page).toHaveURL(/^https:\/\/www\.cloudcityfestival\.com\/?$/);
     await expect(page).toHaveTitle(/Cloud City/i);
     await expect(page.getByRole('heading', { name: 'Cloud City', exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Articles', exact: true })).toBeVisible();
+});
 
-    const blogResponse = await page.goto(new URL('/blog', page.url()).toString(), { waitUntil: 'domcontentloaded' });
+test('verifies canonical Cloud City blog route independently', async ({ page }) => {
+    const blogResponse = await page.goto(new URL('/blog', publicBaseURL).toString(), { waitUntil: 'domcontentloaded' });
     expect(blogResponse?.status()).toBe(200);
+    await expect(page).toHaveURL(/https:\/\/www\.cloudcityfestival\.com\/blog\/?$/);
     await expect(page.getByRole('heading', { name: 'Articles', exact: true })).toBeVisible();
+});
 
-    const privacyResponse = await page.goto(new URL('/privacy-policy', page.url()).toString(), {
+test('verifies canonical Cloud City privacy route independently', async ({ page }) => {
+    const privacyResponse = await page.goto(new URL('/privacy-policy', publicBaseURL).toString(), {
         waitUntil: 'domcontentloaded'
     });
     expect(privacyResponse?.status()).toBe(200);
