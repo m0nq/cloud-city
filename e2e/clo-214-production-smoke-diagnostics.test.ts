@@ -1,18 +1,13 @@
-import { consumeIntentionalAbort, filterUnexpectedConsoleErrors } from './clo-214-production-smoke-diagnostics';
+import { filterUnexpectedConsoleErrors, isIntentionallyIntercepted } from './clo-214-production-smoke-diagnostics';
 
 describe('CLO-214 production browser diagnostics', () => {
-    test('matches an aborted request by method and URL', () => {
-        const intentionalAborts = [{ method: 'POST', url: 'https://www.cloudcityfestival.com/api/subscribe' }];
-
-        expect(consumeIntentionalAbort(intentionalAborts, {
-            method: 'GET',
-            url: 'https://www.cloudcityfestival.com/api/subscribe'
-        })).toBe(false);
-        expect(consumeIntentionalAbort(intentionalAborts, {
-            method: 'POST',
-            url: 'https://www.cloudcityfestival.com/api/subscribe'
-        })).toBe(true);
-        expect(intentionalAborts).toEqual([]);
+    test('classifies intercepted traffic without pending-abort bookkeeping', () => {
+        expect(isIntentionallyIntercepted({ method: 'POST', url: 'https://www.cloudcityfestival.com/api/subscribe' })).toBe(
+            true
+        );
+        expect(isIntentionallyIntercepted({ method: 'GET', url: 'https://www.cloudcityfestival.com/_next/static/app.js' })).toBe(
+            false
+        );
     });
 
     test('does not suppress an unrelated generic resource error', () => {

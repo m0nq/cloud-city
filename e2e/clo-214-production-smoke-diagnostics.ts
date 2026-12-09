@@ -12,20 +12,7 @@ export type ConsoleError = {
     url: string;
 };
 
-const requestKey = ({ method, url }: RequestIdentity) => `${method} ${url}`;
-
-export const consumeIntentionalAbort = (
-    intentionalAborts: RequestIdentity[],
-    failedRequest: RequestIdentity
-): boolean => {
-    const index = intentionalAborts.findIndex(candidate => requestKey(candidate) === requestKey(failedRequest));
-    if (index === -1) {
-        return false;
-    }
-
-    intentionalAborts.splice(index, 1);
-    return true;
-};
+export const isIntentionallyIntercepted = ({ method }: RequestIdentity): boolean => !['GET', 'HEAD'].includes(method);
 
 export const filterUnexpectedConsoleErrors = (
     consoleErrors: ConsoleError[],
