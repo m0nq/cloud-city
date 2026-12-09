@@ -26,9 +26,9 @@ to independent review, CI, and post-integration acceptance gates.
 For local browser verification, follow the repository's
 [fixture-backed QA guidance](../README.md#worktree-modes-and-fixture-backed-qa)
 with blank provider and analytics variables. Do not use a real CMS or
-credentials for synthetic QA. The candidate verification workflow is push-only,
-read-only, and non-deploying; the production workflow on `main` remains
-deployment-capable.
+credentials for synthetic QA. The single CI/CD workflow is push-only and
+read-only on feature branches; its `main` run adds the dependent production
+deploy and public-smoke jobs.
 
 ## Formatting and pre-push checks
 
