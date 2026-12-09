@@ -1,9 +1,17 @@
 # Cloud City / Web project-instructions replacement v0.2
 
-Status: proposal prepared with CLO-215; replace overlapping project guidance
-only after human review. Global Codex instructions and repository `AGENTS.md`
-remain authoritative for their scopes. This is a project-level overlay, not a
-duplicate of repository-local commands or architecture.
+Status: superseded; not adopted. This proposal was prepared with CLO-215 but
+must not replace current project guidance. The unified v7.6 project-instructions
+work remains coordinated separately by CLO-206 and CC / Web. Global Codex
+instructions and repository `AGENTS.md` remain authoritative for their scopes.
+This preserved proposal is a project-level provenance artifact, not active
+guidance and not a duplicate of repository-local commands or architecture.
+
+> **Superseded / not adopted:** Do not apply the proposal's transitional
+> reviewer-gated release language. The accepted routine contract is a human
+> protected PR merge followed by automatic verification, deployment, and
+> production smoke; exceptional provider, rollback, credential, and City
+> Center operational actions remain separately human-governed.
 
 ## Replacement text
 
