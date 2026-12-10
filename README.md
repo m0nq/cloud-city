@@ -171,7 +171,8 @@ repeated requests and automated submissions remain activation-time
 abuse-prevention dependencies. A successful request means confirmation was
 requested, not that consent was confirmed.
 
-Brevo's native DOI request requires API-key authentication plus the runtime
+This candidate uses server-side API-key authentication; Brevo also supports
+OAuth bearer authentication. The native DOI request then requires the runtime
 email, destination list ID, DOI template ID, and redirect URL; Cloud City maps
 the optional name attributes when present. See the [official Brevo DOI API
 reference](https://developers.brevo.com/reference/create-doi-contact). The
