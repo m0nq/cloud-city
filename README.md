@@ -101,6 +101,13 @@ This candidate uses Node.js `26.15.0` from `.nvmrc` with the repository-pinned
 `pnpm` package manager via Corepack. Node.js 26 qualification remains subject
 to the documented review, CI, and post-integration gates.
 
+Hosted CI uses the explicit `ubuntu-26.04` release label for verification,
+deployment, and public smoke. This selects the Ubuntu OS release but does not
+pin GitHub's provider-managed image revision; separate jobs can still receive
+different image revisions. GitHub Actions runtimes remain action-specific: the
+project uses Node.js `26.15.0`, while the coordinated artifact-upload action
+uses its supported Node.js 24 runtime.
+
 - Node.js `26.15.0`
   ```sh
   nvm install 26.15.0

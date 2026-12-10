@@ -35,7 +35,7 @@ defaults:
 jobs:
     verify:
         if: github.event.deleted != true
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-26.04
         env:
             NEXT_TELEMETRY_DISABLED: '1'
             CYPRESS_INSTALL_BINARY: '0'
@@ -148,7 +148,7 @@ jobs:
                     'proves the browser interception'
             - name: Upload synthetic browser evidence
               if: always()
-              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
                   name: cloud-city-synthetic-browser-${{ github.run_id }}
                   path: |
@@ -161,7 +161,7 @@ jobs:
         name: Deploy exact main revision
         if: github.ref == 'refs/heads/main'
         needs: verify
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-26.04
         environment:
             name: Production
         permissions:
@@ -370,7 +370,7 @@ jobs:
 
             - name: Upload exact-deployment evidence
               if: always()
-              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
                   name: cloud-city-deployment-${{ github.run_id }}
                   path: |
@@ -382,7 +382,7 @@ jobs:
     public_smoke:
         name: Verify public production browser smoke
         needs: deploy
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-26.04
         permissions:
             contents: read
         env:
@@ -448,7 +448,7 @@ jobs:
 
             - name: Upload public smoke evidence
               if: always()
-              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
                   name: cloud-city-public-smoke-${{ github.run_id }}
                   path: |
