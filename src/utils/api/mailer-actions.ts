@@ -1,7 +1,11 @@
 // src/utils/api/mailer-actions.ts
 'use server';
 
-import { createNewsletterSignupProvider, normalizeNewsletterSignupValues } from '@utils/api/newsletter-signup-provider';
+import {
+    createNewsletterSignupProvider,
+    NewsletterSignupOutcomeUnknownError,
+    normalizeNewsletterSignupValues
+} from '@utils/api/newsletter-signup-provider';
 
 export const subscribeMember = async (values: unknown) => {
     const normalizedValues = normalizeNewsletterSignupValues(values);
@@ -13,7 +17,11 @@ export const subscribeMember = async (values: unknown) => {
         const newsletterSignupProvider = createNewsletterSignupProvider();
         await newsletterSignupProvider.subscribe(normalizedValues);
         return { ok: true };
-    } catch {
+    } catch (error) {
+        if (error instanceof NewsletterSignupOutcomeUnknownError) {
+            return { ok: false, outcome: 'unknown' as const };
+        }
+
         return { ok: false };
     }
 };

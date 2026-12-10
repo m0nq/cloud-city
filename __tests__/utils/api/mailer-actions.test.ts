@@ -29,9 +29,11 @@ const loadMailerActionsModule = async (envOverrides: Record<string, string> = {}
     }));
 
     const mailerActionsModule = await import('@/utils/api/mailer-actions');
+    const providerModule = await import('@/utils/api/newsletter-signup-provider');
 
     return {
         subscribeMember: mailerActionsModule.subscribeMember,
+        createNewsletterSignupProvider: providerModule.createNewsletterSignupProvider,
         mockCreateOrUpdate,
         mockMailerLiteCtor,
     };
@@ -156,25 +158,85 @@ describe('mailer-actions', () => {
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    it('maps a valid Brevo DOI request without using the MailerLite provider', async () => {
-        const fetchMock = jest.fn().mockResolvedValue({ ok: true, status: 201 });
+    it.each([
+        ['empty provider selector', { CC_SIGNUP_PROVIDER: '' }],
+        ['empty Brevo API key', {
+            CC_SIGNUP_PROVIDER: 'brevo',
+            CC_BREVO_API_KEY: '',
+            CC_BREVO_SIGNUP_LIST_ID: '42',
+            CC_BREVO_DOI_TEMPLATE_ID: '7',
+            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed'
+        }],
+        ['invalid Brevo list ID', {
+            CC_SIGNUP_PROVIDER: 'brevo',
+            CC_BREVO_API_KEY: 'synthetic-brevo-key',
+            CC_BREVO_SIGNUP_LIST_ID: '0',
+            CC_BREVO_DOI_TEMPLATE_ID: '7',
+            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed'
+        }],
+        ['invalid Brevo template ID', {
+            CC_SIGNUP_PROVIDER: 'brevo',
+            CC_BREVO_API_KEY: 'synthetic-brevo-key',
+            CC_BREVO_SIGNUP_LIST_ID: '42',
+            CC_BREVO_DOI_TEMPLATE_ID: '7.5',
+            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed'
+        }],
+        ['invalid Brevo redirect URL', {
+            CC_SIGNUP_PROVIDER: 'brevo',
+            CC_BREVO_API_KEY: 'synthetic-brevo-key',
+            CC_BREVO_SIGNUP_LIST_ID: '42',
+            CC_BREVO_DOI_TEMPLATE_ID: '7',
+            CC_BREVO_DOI_REDIRECT_URL: 'javascript:alert(1)'
+        }]
+    ])('fails closed for %s without constructing a provider or transport', async (_label, envOverrides) => {
+        const fetchMock = jest.fn();
+        global.fetch = fetchMock as unknown as typeof fetch;
+        const { subscribeMember, mockMailerLiteCtor } = await loadMailerActionsModule(envOverrides);
+
+        const result = await subscribeMember(validValues);
+
+        expect(result).toEqual({ ok: false });
+        expect(mockMailerLiteCtor).not.toHaveBeenCalled();
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('denies Brevo transport from the public action even with complete configuration', async () => {
+        const fetchMock = jest.fn();
         global.fetch = fetchMock as unknown as typeof fetch;
         const { subscribeMember, mockMailerLiteCtor } = await loadMailerActionsModule({
             CC_SIGNUP_PROVIDER: 'brevo',
-            CC_BREVO_API_KEY: 'synthetic-brevo-key',
+            CC_BREVO_API_KEY: 'dummy-brevo-key',
             CC_BREVO_SIGNUP_LIST_ID: '42',
             CC_BREVO_DOI_TEMPLATE_ID: '7',
             CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed',
         });
 
-        const result = await subscribeMember({
-            firstName: '  Ada  ',
-            lastName: '  Lovelace  ',
-            email: '  ada@example.com  ',
+        const result = await subscribeMember(validValues);
+
+        expect(result).toEqual({ ok: false });
+        expect(mockMailerLiteCtor).not.toHaveBeenCalled();
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('maps a valid Brevo DOI request only through an explicitly injected synthetic transport', async () => {
+        const fetchMock = jest.fn().mockResolvedValue({ ok: true, status: 201 });
+        const env = {
+            CC_SIGNUP_PROVIDER: 'brevo',
+            CC_BREVO_API_KEY: 'synthetic-brevo-key',
+            CC_BREVO_SIGNUP_LIST_ID: '42',
+            CC_BREVO_DOI_TEMPLATE_ID: '7',
+            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed',
+        };
+        const { createNewsletterSignupProvider, mockMailerLiteCtor } = await loadMailerActionsModule(env);
+        const provider = createNewsletterSignupProvider({ env, fetchImpl: fetchMock as unknown as typeof fetch });
+
+        await provider.subscribe({
+            firstName: 'Ada',
+            lastName: 'Lovelace',
+            email: 'ada@example.com',
             other: '',
         });
 
-        expect(result).toEqual({ ok: true });
         expect(mockMailerLiteCtor).not.toHaveBeenCalled();
         expect(fetchMock).toHaveBeenCalledTimes(1);
         const [requestUrl, requestInit] = fetchMock.mock.calls[0] as [string, RequestInit];
@@ -202,21 +264,53 @@ describe('mailer-actions', () => {
         expect(requestInit.signal).toBeTruthy();
     });
 
-    it('returns generic failure for provider rejection without retrying or logging raw errors', async () => {
-        const fetchMock = jest.fn().mockResolvedValue({ ok: false, status: 400 });
-        global.fetch = fetchMock as unknown as typeof fetch;
-        const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation(() => undefined);
-        const { subscribeMember } = await loadMailerActionsModule({
+    it('classifies a rejected Brevo transport as ambiguous without retrying', async () => {
+        const fetchMock = jest.fn().mockRejectedValue(new Error('socket closed'));
+        const env = {
             CC_SIGNUP_PROVIDER: 'brevo',
             CC_BREVO_API_KEY: 'synthetic-brevo-key',
             CC_BREVO_SIGNUP_LIST_ID: '42',
             CC_BREVO_DOI_TEMPLATE_ID: '7',
             CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed',
-        });
+        };
+        const { createNewsletterSignupProvider } = await loadMailerActionsModule(env);
+        const provider = createNewsletterSignupProvider({ env, fetchImpl: fetchMock as unknown as typeof fetch });
 
-        const result = await subscribeMember(validValues);
+        await expect(provider.subscribe(validValues)).rejects.toThrow('Newsletter signup outcome is unknown.');
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
 
-        expect(result).toEqual({ ok: false });
+    it('classifies an aborted Brevo transport as ambiguous without retrying', async () => {
+        const fetchMock = jest.fn().mockRejectedValue(new DOMException('The operation was aborted.', 'AbortError'));
+        const env = {
+            CC_SIGNUP_PROVIDER: 'brevo',
+            CC_BREVO_API_KEY: 'synthetic-brevo-key',
+            CC_BREVO_SIGNUP_LIST_ID: '42',
+            CC_BREVO_DOI_TEMPLATE_ID: '7',
+            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed',
+        };
+        const { createNewsletterSignupProvider } = await loadMailerActionsModule(env);
+        const provider = createNewsletterSignupProvider({ env, fetchImpl: fetchMock as unknown as typeof fetch });
+
+        await expect(provider.subscribe(validValues)).rejects.toThrow('Newsletter signup outcome is unknown.');
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('returns generic failure for provider rejection without retrying or logging raw errors', async () => {
+        const fetchMock = jest.fn().mockResolvedValue({ ok: false, status: 400 });
+        const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation(() => undefined);
+        const env = {
+            CC_SIGNUP_PROVIDER: 'brevo',
+            CC_BREVO_API_KEY: 'synthetic-brevo-key',
+            CC_BREVO_SIGNUP_LIST_ID: '42',
+            CC_BREVO_DOI_TEMPLATE_ID: '7',
+            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed',
+        };
+        const { createNewsletterSignupProvider } = await loadMailerActionsModule(env);
+        const provider = createNewsletterSignupProvider({ env, fetchImpl: fetchMock as unknown as typeof fetch });
+
+        await expect(provider.subscribe(validValues)).rejects.toThrow('Newsletter provider rejected the signup request.');
+
         expect(fetchMock).toHaveBeenCalledTimes(1);
         expect(consoleLogSpy).not.toHaveBeenCalled();
     });

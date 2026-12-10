@@ -125,6 +125,20 @@ describe("CallToActionForm", () => {
         expect((window as any).gtag).not.toHaveBeenCalled();
     });
 
+    it("does not encourage an immediate retry after an ambiguous submission outcome", async () => {
+        const user = userEvent.setup();
+        mockSubscribeMember.mockResolvedValueOnce({ ok: false, outcome: "unknown" });
+
+        render(<CallToActionForm />);
+
+        await user.type(screen.getByLabelText("First Name"), "Ada");
+        await user.type(screen.getByLabelText("Email"), "ada@example.com");
+        await user.click(screen.getByRole("button", { name: "Subscribe" }));
+
+        expect(await screen.findByText("We couldn't confirm whether your request was received. Please wait before trying again.")).toBeInTheDocument();
+        expect(screen.getByRole("alert")).toHaveAttribute("id", "signup-form-error");
+    });
+
     it("prevents concurrent duplicate calls and exposes pending feedback", async () => {
         const user = userEvent.setup();
         let resolveSubmission: (value: { ok: boolean }) => void = () => undefined;
@@ -147,7 +161,9 @@ describe("CallToActionForm", () => {
         expect(submit).toHaveTextContent("Submitting");
 
         fireEvent.submit(form as HTMLFormElement);
-        expect(mockSubscribeMember).toHaveBeenCalledTimes(1);
+        await waitFor(() => {
+            expect(mockSubscribeMember).toHaveBeenCalledTimes(1);
+        });
 
         resolveSubmission({ ok: true });
         expect(await screen.findByText(/Check your email to confirm your subscription/i)).toBeInTheDocument();

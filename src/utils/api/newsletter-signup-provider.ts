@@ -22,12 +22,18 @@ type BrevoSignupConfig = {
 type NewsletterSignupProviderOptions = {
     env?: SignupEnvironment;
     fetchImpl?: typeof fetch;
-    timeoutMs?: number;
 };
 
 export type NewsletterSignupProvider = {
     subscribe: (values: FormValues) => Promise<void>;
 };
+
+export class NewsletterSignupOutcomeUnknownError extends Error {
+    constructor() {
+        super('Newsletter signup outcome is unknown.');
+        this.name = 'NewsletterSignupOutcomeUnknownError';
+    }
+}
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -134,31 +140,34 @@ const buildBrevoDoiPayload = (values: FormValues, config: BrevoSignupConfig) => 
 
 const createBrevoNewsletterSignupProvider = ({
     config,
-    fetchImpl = fetch,
-    timeoutMs = BREVO_REQUEST_TIMEOUT_MS
+    fetchImpl
 }: {
     config: BrevoSignupConfig;
     fetchImpl?: typeof fetch;
-    timeoutMs?: number;
 }): NewsletterSignupProvider => {
-    if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
-        throw new Error('Invalid signup transport timeout.');
+    if (!fetchImpl) {
+        throw new Error('Brevo signup transport is not configured.');
     }
 
     return {
         subscribe: async values => {
-            const response = await fetchImpl(BREVO_DOI_ENDPOINT, {
-                method: 'POST',
-                headers: {
-                    accept: 'application/json',
-                    'content-type': 'application/json',
-                    'api-key': config.apiKey
-                },
-                body: JSON.stringify(buildBrevoDoiPayload(values, config)),
-                redirect: 'error',
-                cache: 'no-store',
-                signal: AbortSignal.timeout(timeoutMs)
-            });
+            let response: Response;
+            try {
+                response = await fetchImpl(BREVO_DOI_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        accept: 'application/json',
+                        'content-type': 'application/json',
+                        'api-key': config.apiKey
+                    },
+                    body: JSON.stringify(buildBrevoDoiPayload(values, config)),
+                    redirect: 'error',
+                    cache: 'no-store',
+                    signal: AbortSignal.timeout(BREVO_REQUEST_TIMEOUT_MS)
+                });
+            } catch {
+                throw new NewsletterSignupOutcomeUnknownError();
+            }
 
             if (!response.ok) {
                 throw new Error('Newsletter provider rejected the signup request.');
@@ -193,8 +202,7 @@ export const createMailerLiteNewsletterSignupProvider = (
 
 export const createNewsletterSignupProvider = ({
     env = process.env,
-    fetchImpl = fetch,
-    timeoutMs = BREVO_REQUEST_TIMEOUT_MS
+    fetchImpl
 }: NewsletterSignupProviderOptions = {}): NewsletterSignupProvider => {
     const provider = env.CC_SIGNUP_PROVIDER === undefined ? 'mailerlite' : env.CC_SIGNUP_PROVIDER.trim().toLowerCase();
 
@@ -205,8 +213,7 @@ export const createNewsletterSignupProvider = ({
     if (provider === 'brevo') {
         return createBrevoNewsletterSignupProvider({
             config: readBrevoSignupConfig(env),
-            fetchImpl,
-            timeoutMs
+            fetchImpl
         });
     }
 

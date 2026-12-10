@@ -160,11 +160,23 @@ The newsletter server action validates field types, bounded lengths, email and
 name shape, and the honeypot before constructing a provider. It returns only a
 generic success/failure result and does not log provider payloads, keys, raw
 errors, or addresses. Brevo uses the native DOI request with a bounded timeout
-and no automatic retry; ambiguous mutating outcomes are not retried. The
-current implementation does not provide rate limiting, bot scoring, or
-provider-side duplicate/suppression proof, so repeated requests and automated
-submissions remain activation-time abuse-prevention dependencies. A successful
-request means confirmation was requested, not that consent was confirmed.
+and no automatic retry; ambiguous mutating outcomes are surfaced generically and
+are not retried. The public server action intentionally does not provide a live
+Brevo transport: complete or dummy configuration alone cannot send a request.
+Only an explicitly injected transport can exercise the adapter, preserving the
+inactive qualification boundary. The current implementation does not provide
+rate limiting, bot scoring, or provider-side duplicate/suppression proof, so
+repeated requests and automated submissions remain activation-time
+abuse-prevention dependencies. A successful request means confirmation was
+requested, not that consent was confirmed.
+
+Activation remains separately governed by [CLO-217](https://linear.app/cloud-city-fest/issue/CLO-217)
+and the migration and consent responsibilities in [CLO-30](https://linear.app/cloud-city-fest/issue/CLO-30).
+Before activation, Marketing must confirm the approved HTTPS redirect, list,
+DOI template and sender, S01–S12 evidence ownership, consent/tracking policy,
+legacy DOI/unsubscribe and welcome continuity, abuse and enumeration controls,
+and rollback reconciliation for consent and audience state. Those dependencies
+are not claims of this mock-only candidate.
 
 ### Worktree modes and fixture-backed QA
 

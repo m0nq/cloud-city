@@ -115,7 +115,11 @@ const CallToActionForm = memo(() => {
             }
 
             const request = (async () => {
-                const { ok } = await subscribeMember(values);
+                const result = await subscribeMember(values);
+                const { ok } = result;
+                const message = 'outcome' in result && result.outcome === 'unknown'
+                    ? 'We couldn\'t confirm whether your request was received. Please wait before trying again.'
+                    : 'That didn\'t work for some reason. Try again.';
 
                 // Track form submission
                 if (isProduction && window.gtag) {
@@ -128,7 +132,7 @@ const CallToActionForm = memo(() => {
                 setState({
                     success: ok,
                     error: !ok,
-                    message: ok ? 'Sign up was a success' : 'That didn\'t work for some reason. Try again.'
+                    message: ok ? 'Sign up was a success' : message
                 });
             })();
 
