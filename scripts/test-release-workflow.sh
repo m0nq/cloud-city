@@ -51,6 +51,9 @@ fi
 grep -Fq 'needs: verify' <<<"${deploy_job}" || fail 'deploy does not depend on verify'
 grep -Fq 'needs: deploy' <<<"${smoke_job}" || fail 'public smoke does not depend on deploy'
 grep -Fq "if: github.ref == 'refs/heads/main'" <<<"${deploy_job}" || fail 'deploy is not main-only'
+grep -Fq 'runs-on: ubuntu-26.04' <<<"${verify_job}" || fail 'verify is not pinned to the explicit Ubuntu 26.04 release label'
+grep -Fq 'runs-on: ubuntu-26.04' <<<"${deploy_job}" || fail 'deploy is not pinned to the explicit Ubuntu 26.04 release label'
+grep -Fq 'runs-on: ubuntu-26.04' <<<"${smoke_job}" || fail 'public smoke is not pinned to the explicit Ubuntu 26.04 release label'
 grep -Fc 'git ls-remote --heads origin main' <<<"${deploy_job}" | grep -Eq '^[2-9][0-9]*$' || fail 'deploy lacks repeated current-main stale-release checks'
 grep -Fq 'VERCEL_AUTOMATION_BYPASS_SECRET' <<<"${deploy_job}" || fail 'explicit deployment-protection fallback is missing'
 
@@ -71,6 +74,12 @@ grep -Fq 'assert-playwright-report.mjs' <<<"${smoke_job}" || fail 'public smoke 
 grep -Fq 'Verify public release identity is still eligible' <<<"${smoke_job}" || fail 'public smoke release identity guard is missing'
 grep -Fq 'git ls-remote --heads origin main' <<<"${smoke_job}" || fail 'public smoke current-main eligibility check is missing'
 grep -Fq 'needs.deploy.outputs.release_sha' <<<"${smoke_job}" || fail 'public smoke is not bound to the deployed release SHA'
+
+test "$(grep -Fc 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2' "${workflow}")" -eq 3 || fail 'all artifact uploads must use the coordinated v7.0.2 immutable pin'
+test "$(grep -Fc 'actions/upload-artifact@' "${workflow}")" -eq 3 || fail 'unexpected number of artifact upload references'
+if grep -Fq 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' "${workflow}"; then
+    fail 'the deprecated Node 20 upload-artifact pin remains'
+fi
 
 if grep -Eq 'workflow_run|workflow_dispatch|clo214-release-complete-|verify-release-authorization|verify-release-completion-marker|trusted-workflow-source|release-candidate-source' "${workflow}"; then
     fail 'obsolete cross-workflow, manual-dispatch, marker, or dual-checkout machinery remains'
