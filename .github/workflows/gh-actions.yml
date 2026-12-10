@@ -34,6 +34,7 @@ defaults:
 
 jobs:
     verify:
+        name: Build & Test 🛠️
         if: github.event.deleted != true
         runs-on: ubuntu-26.04
         env:
@@ -158,7 +159,7 @@ jobs:
                   if-no-files-found: ignore
 
     deploy:
-        name: Deploy exact main revision
+        name: Deploy 🚀
         if: github.ref == 'refs/heads/main'
         needs: verify
         runs-on: ubuntu-26.04
@@ -380,7 +381,7 @@ jobs:
                   if-no-files-found: ignore
 
     public_smoke:
-        name: Verify public production browser smoke
+        name: Verify ✅
         needs: deploy
         runs-on: ubuntu-26.04
         permissions:

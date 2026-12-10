@@ -22,6 +22,7 @@ describe("CallToActionForm", () => {
 
     afterEach(() => {
         delete (window as any).gtag;
+        jest.restoreAllMocks();
     });
 
     it("shows validation errors and blocks submit when required fields are missing", async () => {
@@ -86,6 +87,7 @@ describe("CallToActionForm", () => {
 
     it("shows success confirmation after successful submit", async () => {
         const user = userEvent.setup();
+        const fetchSpy = jest.spyOn(global, "fetch");
         mockSubscribeMember.mockResolvedValueOnce({ ok: true });
 
         render(<CallToActionForm />);
@@ -103,6 +105,7 @@ describe("CallToActionForm", () => {
         });
         expect(await screen.findByText(/Check your email to confirm your subscription/i)).toBeInTheDocument();
         expect(screen.getByRole("status")).toHaveTextContent(/Check your email to confirm your subscription/i);
+        expect(fetchSpy).not.toHaveBeenCalled();
         expect((window as any).gtag).not.toHaveBeenCalled();
     });
 
@@ -120,6 +123,20 @@ describe("CallToActionForm", () => {
         expect(screen.getByRole("alert")).toHaveAttribute("id", "signup-form-error");
         expect(document.querySelector("form")).toHaveAttribute("aria-describedby", "signup-form-error");
         expect((window as any).gtag).not.toHaveBeenCalled();
+    });
+
+    it("does not encourage an immediate retry after an ambiguous submission outcome", async () => {
+        const user = userEvent.setup();
+        mockSubscribeMember.mockResolvedValueOnce({ ok: false, outcome: "unknown" });
+
+        render(<CallToActionForm />);
+
+        await user.type(screen.getByLabelText("First Name"), "Ada");
+        await user.type(screen.getByLabelText("Email"), "ada@example.com");
+        await user.click(screen.getByRole("button", { name: "Subscribe" }));
+
+        expect(await screen.findByText("We couldn't confirm whether your request was received. Please wait before trying again.")).toBeInTheDocument();
+        expect(screen.getByRole("alert")).toHaveAttribute("id", "signup-form-error");
     });
 
     it("prevents concurrent duplicate calls and exposes pending feedback", async () => {
@@ -144,7 +161,9 @@ describe("CallToActionForm", () => {
         expect(submit).toHaveTextContent("Submitting");
 
         fireEvent.submit(form as HTMLFormElement);
-        expect(mockSubscribeMember).toHaveBeenCalledTimes(1);
+        await waitFor(() => {
+            expect(mockSubscribeMember).toHaveBeenCalledTimes(1);
+        });
 
         resolveSubmission({ ok: true });
         expect(await screen.findByText(/Check your email to confirm your subscription/i)).toBeInTheDocument();
