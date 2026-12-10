@@ -176,7 +176,7 @@ Before activation, Marketing must confirm the approved HTTPS redirect, list,
 DOI template and sender, S01–S12 evidence ownership, consent/tracking policy,
 legacy DOI/unsubscribe and welcome continuity, abuse and enumeration controls,
 and rollback reconciliation for consent and audience state. Those dependencies
-are not claims of this mock-only candidate.
+are separate from a code rollback and are not claims of this mock-only candidate.
 
 ### Worktree modes and fixture-backed QA
 

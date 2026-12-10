@@ -109,6 +109,23 @@ describe('mailer-actions', () => {
         expect(mockMailerLiteCtor).not.toHaveBeenCalled();
     });
 
+    it.each([
+        ['a non-record value', null],
+        ['a non-string field', { ...validValues, email: 42 }],
+        ['a missing required field', { ...validValues, firstName: undefined }],
+        ['an over-length first name', { ...validValues, firstName: 'A'.repeat(101) }],
+        ['an over-length email', { ...validValues, email: 'a'.repeat(321) }],
+        ['an invalid server-side name', { ...validValues, firstName: 'Ada1' }],
+        ['an invalid server-side email', { ...validValues, email: 'ada@' }]
+    ])('rejects %s before provider construction', async (_label, values) => {
+        const { subscribeMember, mockMailerLiteCtor } = await loadMailerActionsModule({ CC_API_KEY: 'another-key' });
+
+        const result = await subscribeMember(values);
+
+        expect(result).toEqual({ ok: false });
+        expect(mockMailerLiteCtor).not.toHaveBeenCalled();
+    });
+
     it('fails closed for an unsupported provider without falling back', async () => {
         const fetchMock = jest.fn();
         global.fetch = fetchMock as unknown as typeof fetch;
