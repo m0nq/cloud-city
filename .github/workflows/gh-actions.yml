@@ -34,7 +34,6 @@ defaults:
 
 jobs:
     verify:
-        name: Build & Test 🛠️
         if: github.event.deleted != true
         runs-on: ubuntu-26.04
         env:
