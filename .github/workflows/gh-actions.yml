@@ -1,21 +1,21 @@
 name: CI/CD Pipeline
 
 on:
-    push:
-        branches: ['**']
-        tags-ignore: ['**']
+  push:
+    branches: ['**']
+    tags-ignore: ['**']
 
 permissions:
-    contents: read
+  contents: read
 
 env:
-    VERCEL_CLI_VERSION: 68.2.0
-    VERCEL_CLI_INTEGRITY: 'sha512-+/Xr8Gy66Y+EWePfEIhIikf2fkgeChbOgug4GoBO/kWHDYcMzg6hETUeXUrqAKoiMTLD8PK9nykuykQy0gqDDw=='
-    COREPACK_VERSION: 0.36.0
-    COREPACK_INTEGRITY: 'sha512-SiiJsBhZqdBiPHTEl6OT3sASrRrKIcYTQMsVGXx6EE/gM8WFMwYjeIX8Tt8RiU4Iv2J6LbT8KpGfCOsBpRWB/w=='
-    EXPECTED_PNPM_VERSION: 12.26.0
-    EXPECTED_PACKAGE_MANAGER: 'pnpm@12.26.0+sha512.5b4e5e08e703dcbc8bfe091e747d1cf70b3449d96da39137b050cb4904f3eaa4ce3cf9e45fb09a3290a64f03d8e8b370f95b90ef9a937fd00fb39f83348345a9'
-    PNPM_MINIMUM_RELEASE_AGE: '1440'
+  VERCEL_CLI_VERSION: 68.2.0
+  VERCEL_CLI_INTEGRITY: 'sha512-+/Xr8Gy66Y+EWePfEIhIikf2fkgeChbOgug4GoBO/kWHDYcMzg6hETUeXUrqAKoiMTLD8PK9nykuykQy0gqDDw=='
+  COREPACK_VERSION: 0.36.0
+  COREPACK_INTEGRITY: 'sha512-SiiJsBhZqdBiPHTEl6OT3sASrRrKIcYTQMsVGXx6EE/gM8WFMwYjeIX8Tt8RiU4Iv2J6LbT8KpGfCOsBpRWB/w=='
+  EXPECTED_PNPM_VERSION: 12.26.0
+  EXPECTED_PACKAGE_MANAGER: 'pnpm@12.26.0+sha512.5b4e5e08e703dcbc8bfe091e747d1cf70b3449d96da39137b050cb4904f3eaa4ce3cf9e45fb09a3290a64f03d8e8b370f95b90ef9a937fd00fb39f83348345a9'
+  PNPM_MINIMUM_RELEASE_AGE: '1440'
 
 # Feature runs are independent by pushed SHA. Main releases use GitHub's
 # native bounded queue (up to 100 pending runs) so out-of-order pushes and
@@ -25,434 +25,435 @@ env:
 # is stale; queueing preserves bounded liveness, while identity checks prevent
 # stale deployment.
 concurrency:
-    group: ${{ github.ref == 'refs/heads/main' && 'production-release' || format('candidate-verify-{0}', github.sha) }}
-    queue: max
+  group: ${{ github.ref == 'refs/heads/main' && 'production-release' || format('candidate-verify-{0}', github.sha) }}
+  queue: max
 
 defaults:
-    run:
-        shell: bash
+  run:
+    shell: bash
 
 jobs:
-    verify:
-        if: github.event.deleted != true
-        runs-on: ubuntu-26.04
+  verify:
+    name: Build & Test 🛠️
+    if: github.event.deleted != true
+    runs-on: ubuntu-26.04
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      CYPRESS_INSTALL_BINARY: '0'
+      EXPECTED_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify exact checkout revision
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${EXPECTED_SHA}"
+      - name: Test native release workflow contract
+        run: bash scripts/test-release-workflow.sh
+      - name: Test prebuilt Vercel Function runtime assertion
+        run: bash scripts/test-vercel-function-runtimes.sh
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Enable and verify pinned package manager
+        run: |
+          set -euo pipefail
+          expected_node="$(node -e 'process.stdout.write(require("fs").readFileSync(".nvmrc", "utf8").replace(/[\r\n]+/g, ""))')"
+          test "$(node --version)" = "v${expected_node}"
+          tool_dir="${RUNNER_TEMP}/cloud-city-tools"
+          mkdir -p "${tool_dir}"
+          corepack_tarball="$(npm pack --silent --ignore-scripts --pack-destination "${tool_dir}" --registry=https://registry.npmjs.org "corepack@${COREPACK_VERSION}")"
+          corepack_tarball="${tool_dir}/${corepack_tarball}"
+          actual_corepack_integrity="sha512-$(openssl dgst -sha512 -binary "${corepack_tarball}" | openssl base64 -A)"
+          test "${actual_corepack_integrity}" = "${COREPACK_INTEGRITY}"
+          npm install --global --ignore-scripts "${corepack_tarball}"
+          corepack enable
+          test "$(corepack --version)" = "${COREPACK_VERSION}"
+          package_manager_expression='require("./package.json").packageManager'
+          actual_package_manager="$(node -p "$package_manager_expression")"
+          test "${actual_package_manager}" = "${EXPECTED_PACKAGE_MANAGER}"
+          test "$(corepack pnpm --version)" = "${EXPECTED_PNPM_VERSION}"
+          test -n "$(corepack pnpm exec node -p 'process.execPath')"
+      - name: Install with release-age policy
+        run: |
+          set -euo pipefail
+          if grep -Eq 'minimumReleaseAgeExclude|minimum-release-age-exclude' pnpm-workspace.yaml; then
+            echo 'minimumReleaseAgeExclude is not permitted in candidate verification' >&2
+            exit 1
+          fi
+          for config_key in minimumReleaseAgeExclude minimum-release-age-exclude; do
+            config_value="$(corepack pnpm config get "${config_key}" --registry=https://registry.npmjs.org 2>/dev/null || true)"
+            case "${config_value}" in
+              ''|undefined|null) ;;
+              *) echo "${config_key} is not permitted in candidate verification" >&2; exit 1 ;;
+            esac
+          done
+          corepack pnpm install --frozen-lockfile --minimum-release-age "${PNPM_MINIMUM_RELEASE_AGE}"
+      - name: Verify locked Vercel CLI toolchain
+        run: bash scripts/setup-vercel-cli.sh
+      - name: Verify Vercel build uses pulled local configuration
+        run: bash scripts/test-vercel-build-with-local-config.sh
+      - run: corepack pnpm peers check
+      - run: corepack pnpm lint
+      - run: corepack pnpm typecheck
+      - name: Run mandatory Jest suite
         env:
-            NEXT_TELEMETRY_DISABLED: '1'
-            CYPRESS_INSTALL_BINARY: '0'
-            EXPECTED_SHA: ${{ github.sha }}
-        steps:
-            - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-              with:
-                  ref: ${{ github.sha }}
-                  persist-credentials: false
-            - name: Verify exact checkout revision
-              run: |
-                  set -euo pipefail
-                  test "$(git rev-parse HEAD)" = "${EXPECTED_SHA}"
-            - name: Test native release workflow contract
-              run: bash scripts/test-release-workflow.sh
-            - name: Test prebuilt Vercel Function runtime assertion
-              run: bash scripts/test-vercel-function-runtimes.sh
-            - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
-              with:
-                  node-version-file: .nvmrc
-                  package-manager-cache: false
-            - name: Enable and verify pinned package manager
-              run: |
-                  set -euo pipefail
-                  expected_node="$(node -e 'process.stdout.write(require("fs").readFileSync(".nvmrc", "utf8").replace(/[\r\n]+/g, ""))')"
-                  test "$(node --version)" = "v${expected_node}"
-                  tool_dir="${RUNNER_TEMP}/cloud-city-tools"
-                  mkdir -p "${tool_dir}"
-                  corepack_tarball="$(npm pack --silent --ignore-scripts --pack-destination "${tool_dir}" --registry=https://registry.npmjs.org "corepack@${COREPACK_VERSION}")"
-                  corepack_tarball="${tool_dir}/${corepack_tarball}"
-                  actual_corepack_integrity="sha512-$(openssl dgst -sha512 -binary "${corepack_tarball}" | openssl base64 -A)"
-                  test "${actual_corepack_integrity}" = "${COREPACK_INTEGRITY}"
-                  npm install --global --ignore-scripts "${corepack_tarball}"
-                  corepack enable
-                  test "$(corepack --version)" = "${COREPACK_VERSION}"
-                  package_manager_expression='require("./package.json").packageManager'
-                  actual_package_manager="$(node -p "$package_manager_expression")"
-                  test "${actual_package_manager}" = "${EXPECTED_PACKAGE_MANAGER}"
-                  test "$(corepack pnpm --version)" = "${EXPECTED_PNPM_VERSION}"
-                  test -n "$(corepack pnpm exec node -p 'process.execPath')"
-            - name: Install with release-age policy
-              run: |
-                  set -euo pipefail
-                  if grep -Eq 'minimumReleaseAgeExclude|minimum-release-age-exclude' pnpm-workspace.yaml; then
-                    echo 'minimumReleaseAgeExclude is not permitted in candidate verification' >&2
-                    exit 1
+          JEST_JSON_OUTPUT_FILE: ${{ runner.temp }}/cloud-city-jest.json
+        run: |
+          set -euo pipefail
+          corepack pnpm exec jest --runInBand --json --outputFile="${JEST_JSON_OUTPUT_FILE}"
+          node scripts/assert-jest-report.mjs "${JEST_JSON_OUTPUT_FILE}"
+      - name: Build with loopback fixture
+        run: |
+          node scripts/clo-140-wordpress-fixture.mjs &
+          fixture_pid=$!
+          trap 'kill "$fixture_pid"' EXIT
+          wait_for_fixture() {
+              local fixture_url="$1"
+              local attempt
+          
+              for attempt in {1..30}; do
+                  if curl --fail --silent --show-error "${fixture_url}/health" > /dev/null; then
+                      return 0
                   fi
-                  for config_key in minimumReleaseAgeExclude minimum-release-age-exclude; do
-                    config_value="$(corepack pnpm config get "${config_key}" --registry=https://registry.npmjs.org 2>/dev/null || true)"
-                    case "${config_value}" in
-                      ''|undefined|null) ;;
-                      *) echo "${config_key} is not permitted in candidate verification" >&2; exit 1 ;;
-                    esac
-                  done
-                  corepack pnpm install --frozen-lockfile --minimum-release-age "${PNPM_MINIMUM_RELEASE_AGE}"
-            - name: Verify locked Vercel CLI toolchain
-              run: bash scripts/setup-vercel-cli.sh
-            - name: Verify Vercel build uses pulled local configuration
-              run: bash scripts/test-vercel-build-with-local-config.sh
-            - run: corepack pnpm peers check
-            - run: corepack pnpm lint
-            - run: corepack pnpm typecheck
-            - name: Run mandatory Jest suite
-              env:
-                  JEST_JSON_OUTPUT_FILE: ${{ runner.temp }}/cloud-city-jest.json
-              run: |
-                  set -euo pipefail
-                  corepack pnpm exec jest --runInBand --json --outputFile="${JEST_JSON_OUTPUT_FILE}"
-                  node scripts/assert-jest-report.mjs "${JEST_JSON_OUTPUT_FILE}"
-            - name: Build with loopback fixture
-              run: |
-                  node scripts/clo-140-wordpress-fixture.mjs &
-                  fixture_pid=$!
-                  trap 'kill "$fixture_pid"' EXIT
-                  wait_for_fixture() {
-                      local fixture_url="$1"
-                      local attempt
-
-                      for attempt in {1..30}; do
-                          if curl --fail --silent --show-error "${fixture_url}/health" > /dev/null; then
-                              return 0
-                          fi
-                          sleep 1
-                      done
-
-                      echo "Fixture did not become ready at ${fixture_url}" >&2
-                      return 1
-                  }
-
-                  wait_for_fixture http://127.0.0.1:4318
-                  WORDPRESS_API_URL=http://127.0.0.1:4318/graphql CC_API_KEY='' GA4_MEASUREMENT_ID='' corepack pnpm build
-            - name: Install pinned Playwright browser
-              run: corepack pnpm exec playwright install --with-deps chromium
-            - name: Run mandatory synthetic Playwright and accessibility gate
-              env:
-                  CLO140_E2E_MODE: production
-                  CLO140_USE_EXISTING_BUILD: '1'
-                  PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/cloud-city-playwright.json
-              run: |
-                  set -euo pipefail
-                  corepack pnpm exec playwright test e2e/clo-171-relationship.spec.ts --config=playwright.config.ts --reporter=line,json
-                  node scripts/assert-playwright-report.mjs "${PLAYWRIGHT_JSON_OUTPUT_NAME}" 8 \
-                    'preserves relationship geometry' \
-                    'supports keyboard disclosure' \
-                    'recovers Original 01 motion' \
-                    'keeps basic disclosure' \
-                    'keeps synthetic event states' \
-                    'navigates canonical event links' \
-                    'reports applicable A/AA axe' \
-                    'proves the browser interception'
-            - name: Upload synthetic browser evidence
-              if: always()
-              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-              with:
-                  name: cloud-city-synthetic-browser-${{ github.run_id }}
-                  path: |
-                      ${{ runner.temp }}/cloud-city-playwright.json
-                      playwright-report
-                      test-results
-                  if-no-files-found: ignore
-
-    deploy:
-        name: Deploy exact main revision
-        if: github.ref == 'refs/heads/main'
-        needs: verify
-        runs-on: ubuntu-26.04
-        environment:
-            name: Production
-        permissions:
-            contents: read
-        outputs:
-            deployment_url: ${{ steps.deploy.outputs.deployment_url }}
-            release_sha: ${{ steps.release_identity.outputs.release_sha }}
+                  sleep 1
+              done
+          
+              echo "Fixture did not become ready at ${fixture_url}" >&2
+              return 1
+          }
+          
+          wait_for_fixture http://127.0.0.1:4318
+          WORDPRESS_API_URL=http://127.0.0.1:4318/graphql CC_API_KEY='' GA4_MEASUREMENT_ID='' corepack pnpm build
+      - name: Install pinned Playwright browser
+        run: corepack pnpm exec playwright install --with-deps chromium
+      - name: Run mandatory synthetic Playwright and accessibility gate
         env:
-            RELEASE_SHA: ${{ github.sha }}
-        steps:
-            - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-              with:
-                  ref: ${{ github.sha }}
-                  fetch-depth: 1
-                  persist-credentials: false
+          CLO140_E2E_MODE: production
+          CLO140_USE_EXISTING_BUILD: '1'
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/cloud-city-playwright.json
+        run: |
+          set -euo pipefail
+          corepack pnpm exec playwright test e2e/clo-171-relationship.spec.ts --config=playwright.config.ts --reporter=line,json
+          node scripts/assert-playwright-report.mjs "${PLAYWRIGHT_JSON_OUTPUT_NAME}" 8 \
+            'preserves relationship geometry' \
+            'supports keyboard disclosure' \
+            'recovers Original 01 motion' \
+            'keeps basic disclosure' \
+            'keeps synthetic event states' \
+            'navigates canonical event links' \
+            'reports applicable A/AA axe' \
+            'proves the browser interception'
+      - name: Upload synthetic browser evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cloud-city-synthetic-browser-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/cloud-city-playwright.json
+            playwright-report
+            test-results
+          if-no-files-found: ignore
 
-            - name: Record immutable release identity
-              id: release_identity
-              run: |
-                  set -euo pipefail
-                  test "$(git rev-parse HEAD)" = "${RELEASE_SHA}"
-                  echo "release_sha=${RELEASE_SHA}" >> "${GITHUB_OUTPUT}"
+  deploy:
+    name: Deploy 🚀
+    if: github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-26.04
+    environment:
+      name: Production
+    permissions:
+      contents: read
+    outputs:
+      deployment_url: ${{ steps.deploy.outputs.deployment_url }}
+      release_sha: ${{ steps.release_identity.outputs.release_sha }}
+    env:
+      RELEASE_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
 
-            - name: Verify current main before provider operations
-              run: |
-                  set -euo pipefail
-                  current_main_sha="$(git ls-remote --heads origin main | awk 'NR == 1 { print $1 }')"
-                  test "${current_main_sha}" = "${RELEASE_SHA}"
+      - name: Record immutable release identity
+        id: release_identity
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${RELEASE_SHA}"
+          echo "release_sha=${RELEASE_SHA}" >> "${GITHUB_OUTPUT}"
 
-            - name: Setup Node.js
-              uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
-              with:
-                  node-version-file: .nvmrc
-                  package-manager-cache: false
+      - name: Verify current main before provider operations
+        run: |
+          set -euo pipefail
+          current_main_sha="$(git ls-remote --heads origin main | awk 'NR == 1 { print $1 }')"
+          test "${current_main_sha}" = "${RELEASE_SHA}"
 
-            - name: Enable and verify pinned package manager
-              run: |
-                  set -euo pipefail
-                  expected_node="$(node -e 'process.stdout.write(require("fs").readFileSync(".nvmrc", "utf8").replace(/[\r\n]+/g, ""))')"
-                  test "$(node --version)" = "v${expected_node}"
-                  tool_dir="${RUNNER_TEMP}/cloud-city-tools"
-                  mkdir -p "${tool_dir}"
-                  corepack_tarball="$(npm pack --silent --ignore-scripts --pack-destination "${tool_dir}" --registry=https://registry.npmjs.org "corepack@${COREPACK_VERSION}")"
-                  corepack_tarball="${tool_dir}/${corepack_tarball}"
-                  actual_corepack_integrity="sha512-$(openssl dgst -sha512 -binary "${corepack_tarball}" | openssl base64 -A)"
-                  test "${actual_corepack_integrity}" = "${COREPACK_INTEGRITY}"
-                  npm install --global --ignore-scripts "${corepack_tarball}"
-                  corepack enable
-                  test "$(corepack --version)" = "${COREPACK_VERSION}"
-                  test "$(node -p 'require("./package.json").packageManager')" = "${EXPECTED_PACKAGE_MANAGER}"
-                  test "$(corepack pnpm --version)" = "${EXPECTED_PNPM_VERSION}"
-                  if grep -Eq 'minimumReleaseAgeExclude|minimum-release-age-exclude' pnpm-workspace.yaml; then
-                      echo 'minimumReleaseAgeExclude is not permitted in the Vercel CLI tool environment' >&2
-                      exit 1
-                  fi
-                  bash scripts/setup-vercel-cli.sh
-                  corepack pnpm config set store-dir ~/.pnpm-store
+      - name: Setup Node.js
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
 
-            - name: Cache pnpm store
-              uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
-              with:
-                  path: ~/.pnpm-store
-                  key: ${{ runner.os }}-node-${{ hashFiles('.nvmrc') }}-pnpm-store-${{ hashFiles('pnpm-lock.yaml') }}
-                  restore-keys: |
-                      ${{ runner.os }}-node-${{ hashFiles('.nvmrc') }}-pnpm-store-
-                      ${{ runner.os }}-pnpm-store-
+      - name: Enable and verify pinned package manager
+        run: |
+          set -euo pipefail
+          expected_node="$(node -e 'process.stdout.write(require("fs").readFileSync(".nvmrc", "utf8").replace(/[\r\n]+/g, ""))')"
+          test "$(node --version)" = "v${expected_node}"
+          tool_dir="${RUNNER_TEMP}/cloud-city-tools"
+          mkdir -p "${tool_dir}"
+          corepack_tarball="$(npm pack --silent --ignore-scripts --pack-destination "${tool_dir}" --registry=https://registry.npmjs.org "corepack@${COREPACK_VERSION}")"
+          corepack_tarball="${tool_dir}/${corepack_tarball}"
+          actual_corepack_integrity="sha512-$(openssl dgst -sha512 -binary "${corepack_tarball}" | openssl base64 -A)"
+          test "${actual_corepack_integrity}" = "${COREPACK_INTEGRITY}"
+          npm install --global --ignore-scripts "${corepack_tarball}"
+          corepack enable
+          test "$(corepack --version)" = "${COREPACK_VERSION}"
+          test "$(node -p 'require("./package.json").packageManager')" = "${EXPECTED_PACKAGE_MANAGER}"
+          test "$(corepack pnpm --version)" = "${EXPECTED_PNPM_VERSION}"
+          if grep -Eq 'minimumReleaseAgeExclude|minimum-release-age-exclude' pnpm-workspace.yaml; then
+              echo 'minimumReleaseAgeExclude is not permitted in the Vercel CLI tool environment' >&2
+              exit 1
+          fi
+          bash scripts/setup-vercel-cli.sh
+          corepack pnpm config set store-dir ~/.pnpm-store
 
-            - name: Install dependencies with release-age policy
-              run: |
-                  set -euo pipefail
-                  for config_key in minimumReleaseAgeExclude minimum-release-age-exclude; do
-                      config_value="$(corepack pnpm config get "${config_key}" --registry=https://registry.npmjs.org 2>/dev/null || true)"
-                      case "${config_value}" in
-                          ''|undefined|null) ;;
-                          *) echo "${config_key} is not permitted in production verification" >&2; exit 1 ;;
-                      esac
-                  done
-                  corepack pnpm install --frozen-lockfile --minimum-release-age "${PNPM_MINIMUM_RELEASE_AGE}"
+      - name: Cache pnpm store
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: ~/.pnpm-store
+          key: ${{ runner.os }}-node-${{ hashFiles('.nvmrc') }}-pnpm-store-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-node-${{ hashFiles('.nvmrc') }}-pnpm-store-
+            ${{ runner.os }}-pnpm-store-
 
-            - name: Recheck exact revision immediately before provider operations
-              run: |
-                  set -euo pipefail
-                  test "$(git rev-parse HEAD)" = "${RELEASE_SHA}"
-                  current_main_sha="$(git ls-remote --heads origin main | awk 'NR == 1 { print $1 }')"
-                  test "${current_main_sha}" = "${RELEASE_SHA}"
+      - name: Install dependencies with release-age policy
+        run: |
+          set -euo pipefail
+          for config_key in minimumReleaseAgeExclude minimum-release-age-exclude; do
+              config_value="$(corepack pnpm config get "${config_key}" --registry=https://registry.npmjs.org 2>/dev/null || true)"
+              case "${config_value}" in
+                  ''|undefined|null) ;;
+                  *) echo "${config_key} is not permitted in production verification" >&2; exit 1 ;;
+              esac
+          done
+          corepack pnpm install --frozen-lockfile --minimum-release-age "${PNPM_MINIMUM_RELEASE_AGE}"
 
-            - name: Pull Vercel Environment Information
-              env:
-                  CC_VERCEL_TOKEN: ${{ secrets.CC_VERCEL_TOKEN }}
-                  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-                  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-              run: |
-                  "${VERCEL_BIN}" pull --yes --non-interactive --environment=production --token="${CC_VERCEL_TOKEN}"
+      - name: Recheck exact revision immediately before provider operations
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${RELEASE_SHA}"
+          current_main_sha="$(git ls-remote --heads origin main | awk 'NR == 1 { print $1 }')"
+          test "${current_main_sha}" = "${RELEASE_SHA}"
 
-            - name: Build Project Artifacts
-              env:
-                  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-                  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-              run: |
-                  "${VERCEL_BIN}" build --prod
-
-            - name: Assert prebuilt Vercel Function runtimes
-              env:
-                  EXPECTED_VERCEL_NODE_RUNTIME: nodejs26.x
-              run: |
-                  set -euo pipefail
-                  node scripts/assert-vercel-function-runtimes.mjs \
-                      .vercel/output \
-                      "${EXPECTED_VERCEL_NODE_RUNTIME}" \
-                      "${RELEASE_SHA}" \
-                      "${RUNNER_TEMP}/cloud-city-vercel-runtime-evidence.json"
-
-            - name: Recheck exact revision immediately before deployment
-              run: |
-                  set -euo pipefail
-                  test "$(git rev-parse HEAD)" = "${RELEASE_SHA}"
-                  current_main_sha="$(git ls-remote --heads origin main | awk 'NR == 1 { print $1 }')"
-                  test "${current_main_sha}" = "${RELEASE_SHA}"
-
-            - name: Deploy Project Artifacts to Vercel
-              id: deploy
-              env:
-                  CC_VERCEL_TOKEN: ${{ secrets.CC_VERCEL_TOKEN }}
-                  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-                  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-              run: |
-                  set -euo pipefail
-                  deploy_json="$(mktemp)"
-                  trap 'rm -f "${deploy_json}"' EXIT
-                  "${VERCEL_BIN}" deploy --prebuilt --prod --token="${CC_VERCEL_TOKEN}" --format json > "${deploy_json}"
-                  deployment_url="$(node -e 'const fs=require("fs");const deployment=JSON.parse(fs.readFileSync(process.argv[1], "utf8"));const url=deployment.url; if (!url) process.exit(1); process.stdout.write(url.startsWith("http") ? url : `https://${url}`);' "${deploy_json}")"
-                  echo "deployment_url=${deployment_url}" >> "${GITHUB_OUTPUT}"
-                  echo "release_sha=${RELEASE_SHA}"
-                  echo "Production deployment: ${deployment_url}"
-                  printf '{"release_sha":"%s","deployment_url":"%s"}\n' "${RELEASE_SHA}" "${deployment_url}" > "${RUNNER_TEMP}/cloud-city-release-evidence.json"
-
-            - name: Smoke test exact deployed production routes
-              env:
-                  DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment_url }}
-                  VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
-              run: |
-                  set -euo pipefail
-                  evidence_file="${RUNNER_TEMP}/cloud-city-http-evidence.txt"
-                  : > "${evidence_file}"
-                  paths=(/ /blog /privacy-policy)
-                  case "${DEPLOYMENT_URL}" in
-                      https://*) ;;
-                      *) echo 'Deployment URL was not an HTTPS URL; refusing exact-artifact smoke.' >&2; exit 1 ;;
-                  esac
-                  deployment_base="${DEPLOYMENT_URL%/}"
-
-                  request_status() {
-                      local path="$1"
-                      local authenticated="$2"
-                      local result
-
-                      if [ "${authenticated}" = 'true' ]; then
-                          printf 'x-vercel-protection-bypass: %s\n' "${VERCEL_AUTOMATION_BYPASS_SECRET}" | \
-                              curl --header @- --max-redirs 0 --silent --show-error --output /dev/null \
-                                  --write-out '%{http_code} %{num_redirects}' "${deployment_base}${path}"
-                      else
-                          curl --max-redirs 0 --silent --show-error --output /dev/null \
-                              --write-out '%{http_code} %{num_redirects}' "${deployment_base}${path}"
-                      fi
-                  }
-
-                  public_passed=true
-                  for path in "${paths[@]}"; do
-                      result="$(request_status "${path}" false)" || result='request_error'
-                      status="${result%% *}"
-                      redirects="${result#* }"
-                      echo "credential-free ${path} -> status=${status} redirects=${redirects}"
-                      echo "credential-free ${path} -> status=${status} redirects=${redirects}" >> "${evidence_file}"
-                      if [ "${status}" != '200' ] || [ "${redirects}" != '0' ]; then
-                          public_passed=false
-                      fi
-                  done
-
-                  if [ "${public_passed}" = true ]; then
-                      echo "release_sha=${RELEASE_SHA}" >> "${evidence_file}"
-                      echo 'auth_mode=credential-free' >> "${evidence_file}"
-                      exit 0
-                  fi
-
-                  if [ -z "${VERCEL_AUTOMATION_BYPASS_SECRET:-}" ]; then
-                      echo 'Credential-free exact-deployment smoke did not pass and no explicit VERCEL_AUTOMATION_BYPASS_SECRET was provided; refusing implicit token generation.' >&2
-                      exit 1
-                  fi
-                  case "${VERCEL_AUTOMATION_BYPASS_SECRET}" in
-                      *$'\r'*|*$'\n'*) echo 'The explicit Vercel bypass secret contains a line break; refusing header injection.' >&2; exit 1 ;;
-                  esac
-
-                  for path in "${paths[@]}"; do
-                      result="$(request_status "${path}" true)" || result='request_error'
-                      status="${result%% *}"
-                      redirects="${result#* }"
-                      echo "explicit-bypass ${path} -> status=${status} redirects=${redirects}"
-                      echo "explicit-bypass ${path} -> status=${status} redirects=${redirects}" >> "${evidence_file}"
-                      if [ "${status}" != '200' ] || [ "${redirects}" != '0' ]; then
-                          exit 1
-                      fi
-                  done
-
-                  echo "release_sha=${RELEASE_SHA}" >> "${evidence_file}"
-                  echo 'auth_mode=explicit-header' >> "${evidence_file}"
-
-            - name: Upload exact-deployment evidence
-              if: always()
-              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-              with:
-                  name: cloud-city-deployment-${{ github.run_id }}
-                  path: |
-                      ${{ runner.temp }}/cloud-city-release-evidence.json
-                      ${{ runner.temp }}/cloud-city-http-evidence.txt
-                      ${{ runner.temp }}/cloud-city-vercel-runtime-evidence.json
-                  if-no-files-found: ignore
-
-    public_smoke:
-        name: Verify public production browser smoke
-        needs: deploy
-        runs-on: ubuntu-26.04
-        permissions:
-            contents: read
+      - name: Pull Vercel Environment Information
         env:
-            CYPRESS_INSTALL_BINARY: '0'
-        steps:
-            - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-              with:
-                  ref: ${{ needs.deploy.outputs.release_sha }}
-                  fetch-depth: 1
-                  persist-credentials: false
+          CC_VERCEL_TOKEN: ${{ secrets.CC_VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          "${VERCEL_BIN}" pull --yes --non-interactive --environment=production --token="${CC_VERCEL_TOKEN}"
 
-            - name: Verify public release identity is still eligible
-              env:
-                  EXPECTED_RELEASE_SHA: ${{ needs.deploy.outputs.release_sha }}
-              run: |
-                  set -euo pipefail
-                  test -n "${EXPECTED_RELEASE_SHA}"
-                  test "$(git rev-parse HEAD)" = "${EXPECTED_RELEASE_SHA}"
-                  current_main_sha="$(git ls-remote --heads origin main | awk 'NR == 1 { print $1 }')"
-                  if [ "${current_main_sha}" != "${EXPECTED_RELEASE_SHA}" ]; then
-                      echo "Public smoke is stale: expected main ${EXPECTED_RELEASE_SHA}, current main ${current_main_sha}." >&2
-                      exit 1
-                  fi
+      - name: Build Project Artifacts
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          "${VERCEL_BIN}" build --prod
 
-            - name: Setup Node.js
-              uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
-              with:
-                  node-version-file: .nvmrc
-                  package-manager-cache: false
+      - name: Assert prebuilt Vercel Function runtimes
+        env:
+          EXPECTED_VERCEL_NODE_RUNTIME: nodejs26.x
+        run: |
+          set -euo pipefail
+          node scripts/assert-vercel-function-runtimes.mjs \
+              .vercel/output \
+              "${EXPECTED_VERCEL_NODE_RUNTIME}" \
+              "${RELEASE_SHA}" \
+              "${RUNNER_TEMP}/cloud-city-vercel-runtime-evidence.json"
 
-            - name: Enable and verify pinned package manager
-              run: |
-                  set -euo pipefail
-                  expected_node="$(node -e 'process.stdout.write(require("fs").readFileSync(".nvmrc", "utf8").replace(/[\r\n]+/g, ""))')"
-                  test "$(node --version)" = "v${expected_node}"
-                  tool_dir="${RUNNER_TEMP}/cloud-city-tools"
-                  mkdir -p "${tool_dir}"
-                  corepack_tarball="$(npm pack --silent --ignore-scripts --pack-destination "${tool_dir}" --registry=https://registry.npmjs.org "corepack@${COREPACK_VERSION}")"
-                  corepack_tarball="${tool_dir}/${corepack_tarball}"
-                  actual_corepack_integrity="sha512-$(openssl dgst -sha512 -binary "${corepack_tarball}" | openssl base64 -A)"
-                  test "${actual_corepack_integrity}" = "${COREPACK_INTEGRITY}"
-                  npm install --global --ignore-scripts "${corepack_tarball}"
-                  corepack enable
-                  test "$(corepack --version)" = "${COREPACK_VERSION}"
-                  test "$(node -p 'require("./package.json").packageManager')" = "${EXPECTED_PACKAGE_MANAGER}"
-                  test "$(corepack pnpm --version)" = "${EXPECTED_PNPM_VERSION}"
+      - name: Recheck exact revision immediately before deployment
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${RELEASE_SHA}"
+          current_main_sha="$(git ls-remote --heads origin main | awk 'NR == 1 { print $1 }')"
+          test "${current_main_sha}" = "${RELEASE_SHA}"
 
-            - name: Install browser smoke dependencies
-              run: |
-                  set -euo pipefail
-                  corepack pnpm install --frozen-lockfile --minimum-release-age "${PNPM_MINIMUM_RELEASE_AGE}"
-                  corepack pnpm exec playwright install --with-deps chromium
+      - name: Deploy Project Artifacts to Vercel
+        id: deploy
+        env:
+          CC_VERCEL_TOKEN: ${{ secrets.CC_VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          set -euo pipefail
+          deploy_json="$(mktemp)"
+          trap 'rm -f "${deploy_json}"' EXIT
+          "${VERCEL_BIN}" deploy --prebuilt --prod --token="${CC_VERCEL_TOKEN}" --format json > "${deploy_json}"
+          deployment_url="$(node -e 'const fs=require("fs");const deployment=JSON.parse(fs.readFileSync(process.argv[1], "utf8"));const url=deployment.url; if (!url) process.exit(1); process.stdout.write(url.startsWith("http") ? url : `https://${url}`);' "${deploy_json}")"
+          echo "deployment_url=${deployment_url}" >> "${GITHUB_OUTPUT}"
+          echo "release_sha=${RELEASE_SHA}"
+          echo "Production deployment: ${deployment_url}"
+          printf '{"release_sha":"%s","deployment_url":"%s"}\n' "${RELEASE_SHA}" "${deployment_url}" > "${RUNNER_TEMP}/cloud-city-release-evidence.json"
 
-            - name: Run credential-free public smoke
-              env:
-                  CLO214_PUBLIC_BASE_URL: https://cloudcityfestival.com/
-                  CLO214_NEGATIVE_BASE_URL: https://cirquitree.com/
-                  PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/cloud-city-public-smoke.json
-              run: |
-                  set -euo pipefail
-                  corepack pnpm exec playwright test --config=playwright.production.config.ts --reporter=line,json
-                  node scripts/assert-playwright-report.mjs "${PLAYWRIGHT_JSON_OUTPUT_NAME}" 4
+      - name: Smoke test exact deployed production routes
+        env:
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment_url }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          set -euo pipefail
+          evidence_file="${RUNNER_TEMP}/cloud-city-http-evidence.txt"
+          : > "${evidence_file}"
+          paths=(/ /blog /privacy-policy)
+          case "${DEPLOYMENT_URL}" in
+              https://*) ;;
+              *) echo 'Deployment URL was not an HTTPS URL; refusing exact-artifact smoke.' >&2; exit 1 ;;
+          esac
+          deployment_base="${DEPLOYMENT_URL%/}"
+          
+          request_status() {
+              local path="$1"
+              local authenticated="$2"
+              local result
+          
+              if [ "${authenticated}" = 'true' ]; then
+                  printf 'x-vercel-protection-bypass: %s\n' "${VERCEL_AUTOMATION_BYPASS_SECRET}" | \
+                      curl --header @- --max-redirs 0 --silent --show-error --output /dev/null \
+                          --write-out '%{http_code} %{num_redirects}' "${deployment_base}${path}"
+              else
+                  curl --max-redirs 0 --silent --show-error --output /dev/null \
+                      --write-out '%{http_code} %{num_redirects}' "${deployment_base}${path}"
+              fi
+          }
+          
+          public_passed=true
+          for path in "${paths[@]}"; do
+              result="$(request_status "${path}" false)" || result='request_error'
+              status="${result%% *}"
+              redirects="${result#* }"
+              echo "credential-free ${path} -> status=${status} redirects=${redirects}"
+              echo "credential-free ${path} -> status=${status} redirects=${redirects}" >> "${evidence_file}"
+              if [ "${status}" != '200' ] || [ "${redirects}" != '0' ]; then
+                  public_passed=false
+              fi
+          done
+          
+          if [ "${public_passed}" = true ]; then
+              echo "release_sha=${RELEASE_SHA}" >> "${evidence_file}"
+              echo 'auth_mode=credential-free' >> "${evidence_file}"
+              exit 0
+          fi
+          
+          if [ -z "${VERCEL_AUTOMATION_BYPASS_SECRET:-}" ]; then
+              echo 'Credential-free exact-deployment smoke did not pass and no explicit VERCEL_AUTOMATION_BYPASS_SECRET was provided; refusing implicit token generation.' >&2
+              exit 1
+          fi
+          case "${VERCEL_AUTOMATION_BYPASS_SECRET}" in
+              *$'\r'*|*$'\n'*) echo 'The explicit Vercel bypass secret contains a line break; refusing header injection.' >&2; exit 1 ;;
+          esac
+          
+          for path in "${paths[@]}"; do
+              result="$(request_status "${path}" true)" || result='request_error'
+              status="${result%% *}"
+              redirects="${result#* }"
+              echo "explicit-bypass ${path} -> status=${status} redirects=${redirects}"
+              echo "explicit-bypass ${path} -> status=${status} redirects=${redirects}" >> "${evidence_file}"
+              if [ "${status}" != '200' ] || [ "${redirects}" != '0' ]; then
+                  exit 1
+              fi
+          done
+          
+          echo "release_sha=${RELEASE_SHA}" >> "${evidence_file}"
+          echo 'auth_mode=explicit-header' >> "${evidence_file}"
 
-            - name: Upload public smoke evidence
-              if: always()
-              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-              with:
-                  name: cloud-city-public-smoke-${{ github.run_id }}
-                  path: |
-                      ${{ runner.temp }}/cloud-city-public-smoke.json
-                      playwright-report
-                      test-results
-                  if-no-files-found: ignore
+      - name: Upload exact-deployment evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cloud-city-deployment-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/cloud-city-release-evidence.json
+            ${{ runner.temp }}/cloud-city-http-evidence.txt
+            ${{ runner.temp }}/cloud-city-vercel-runtime-evidence.json
+          if-no-files-found: ignore
+
+  public_smoke:
+    name: Verify ✅
+    needs: deploy
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    env:
+      CYPRESS_INSTALL_BINARY: '0'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ needs.deploy.outputs.release_sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify public release identity is still eligible
+        env:
+          EXPECTED_RELEASE_SHA: ${{ needs.deploy.outputs.release_sha }}
+        run: |
+          set -euo pipefail
+          test -n "${EXPECTED_RELEASE_SHA}"
+          test "$(git rev-parse HEAD)" = "${EXPECTED_RELEASE_SHA}"
+          current_main_sha="$(git ls-remote --heads origin main | awk 'NR == 1 { print $1 }')"
+          if [ "${current_main_sha}" != "${EXPECTED_RELEASE_SHA}" ]; then
+              echo "Public smoke is stale: expected main ${EXPECTED_RELEASE_SHA}, current main ${current_main_sha}." >&2
+              exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Enable and verify pinned package manager
+        run: |
+          set -euo pipefail
+          expected_node="$(node -e 'process.stdout.write(require("fs").readFileSync(".nvmrc", "utf8").replace(/[\r\n]+/g, ""))')"
+          test "$(node --version)" = "v${expected_node}"
+          tool_dir="${RUNNER_TEMP}/cloud-city-tools"
+          mkdir -p "${tool_dir}"
+          corepack_tarball="$(npm pack --silent --ignore-scripts --pack-destination "${tool_dir}" --registry=https://registry.npmjs.org "corepack@${COREPACK_VERSION}")"
+          corepack_tarball="${tool_dir}/${corepack_tarball}"
+          actual_corepack_integrity="sha512-$(openssl dgst -sha512 -binary "${corepack_tarball}" | openssl base64 -A)"
+          test "${actual_corepack_integrity}" = "${COREPACK_INTEGRITY}"
+          npm install --global --ignore-scripts "${corepack_tarball}"
+          corepack enable
+          test "$(corepack --version)" = "${COREPACK_VERSION}"
+          test "$(node -p 'require("./package.json").packageManager')" = "${EXPECTED_PACKAGE_MANAGER}"
+          test "$(corepack pnpm --version)" = "${EXPECTED_PNPM_VERSION}"
+
+      - name: Install browser smoke dependencies
+        run: |
+          set -euo pipefail
+          corepack pnpm install --frozen-lockfile --minimum-release-age "${PNPM_MINIMUM_RELEASE_AGE}"
+          corepack pnpm exec playwright install --with-deps chromium
+
+      - name: Run credential-free public smoke
+        env:
+          CLO214_PUBLIC_BASE_URL: https://cloudcityfestival.com/
+          CLO214_NEGATIVE_BASE_URL: https://cirquitree.com/
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/cloud-city-public-smoke.json
+        run: |
+          set -euo pipefail
+          corepack pnpm exec playwright test --config=playwright.production.config.ts --reporter=line,json
+          node scripts/assert-playwright-report.mjs "${PLAYWRIGHT_JSON_OUTPUT_NAME}" 4
+
+      - name: Upload public smoke evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cloud-city-public-smoke-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/cloud-city-public-smoke.json
+            playwright-report
+            test-results
+          if-no-files-found: ignore
