@@ -1,17 +1,19 @@
 // src/utils/api/mailer-actions.ts
 'use server';
 
-import { FormValues } from '@data-types/types';
-import { createMailerLiteNewsletterSignupProvider } from '@utils/api/newsletter-signup-provider';
+import { createNewsletterSignupProvider, normalizeNewsletterSignupValues } from '@utils/api/newsletter-signup-provider';
 
-const newsletterSignupProvider = createMailerLiteNewsletterSignupProvider();
+export const subscribeMember = async (values: unknown) => {
+    const normalizedValues = normalizeNewsletterSignupValues(values);
+    if (!normalizedValues) {
+        return { ok: false };
+    }
 
-export const subscribeMember = async (values: FormValues) => {
     try {
-        await newsletterSignupProvider.subscribe(values);
+        const newsletterSignupProvider = createNewsletterSignupProvider();
+        await newsletterSignupProvider.subscribe(normalizedValues);
         return { ok: true };
-    } catch (error: any) {
-        console.log('Error ->', error.message);
+    } catch {
         return { ok: false };
     }
 };

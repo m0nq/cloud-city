@@ -22,6 +22,7 @@ describe("CallToActionForm", () => {
 
     afterEach(() => {
         delete (window as any).gtag;
+        jest.restoreAllMocks();
     });
 
     it("shows validation errors and blocks submit when required fields are missing", async () => {
@@ -86,6 +87,7 @@ describe("CallToActionForm", () => {
 
     it("shows success confirmation after successful submit", async () => {
         const user = userEvent.setup();
+        const fetchSpy = jest.spyOn(global, "fetch");
         mockSubscribeMember.mockResolvedValueOnce({ ok: true });
 
         render(<CallToActionForm />);
@@ -103,6 +105,7 @@ describe("CallToActionForm", () => {
         });
         expect(await screen.findByText(/Check your email to confirm your subscription/i)).toBeInTheDocument();
         expect(screen.getByRole("status")).toHaveTextContent(/Check your email to confirm your subscription/i);
+        expect(fetchSpy).not.toHaveBeenCalled();
         expect((window as any).gtag).not.toHaveBeenCalled();
     });
 

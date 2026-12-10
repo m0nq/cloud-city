@@ -142,7 +142,9 @@ uses its supported Node.js 24 runtime.
 5. Set the required environment variables in `.env.local` for ordinary local
    development
    - `WORDPRESS_API_URL`: required for blog and event content via WPGraphQL
-   - `CC_API_KEY`: required for MailerLite newsletter signup
+   - `CC_API_KEY`: required for the default MailerLite newsletter signup
+   - `CC_SIGNUP_PROVIDER`: optional server-only selector; omit it for MailerLite, or set it to `brevo` only after the Brevo DOI activation decision is separately authorized
+   - `CC_BREVO_API_KEY`, `CC_BREVO_SIGNUP_LIST_ID`, `CC_BREVO_DOI_TEMPLATE_ID`, `CC_BREVO_DOI_REDIRECT_URL`: required together for the inactive Brevo DOI qualification path; keep them out of browser-exposed or committed configuration
    - `GA4_MEASUREMENT_ID`: optional locally, used for Google Analytics when configured
    - `MAILERLITE_FROM_EMAIL`: optional for the email-platform scripts, required when drafting campaigns
    - `MAILERLITE_FROM_NAME`: optional display name for draft campaigns and provider fallbacks
@@ -153,6 +155,16 @@ standalone scripts explicitly load dotenv files; do not assume that WordPress
 scripts load dotenv themselves. Keep real provider values in ignored local
 files only; never copy them into a synthetic worktree or use them for
 fixture-backed QA.
+
+The newsletter server action validates field types, bounded lengths, email and
+name shape, and the honeypot before constructing a provider. It returns only a
+generic success/failure result and does not log provider payloads, keys, raw
+errors, or addresses. Brevo uses the native DOI request with a bounded timeout
+and no automatic retry; ambiguous mutating outcomes are not retried. The
+current implementation does not provide rate limiting, bot scoring, or
+provider-side duplicate/suppression proof, so repeated requests and automated
+submissions remain activation-time abuse-prevention dependencies. A successful
+request means confirmation was requested, not that consent was confirmed.
 
 ### Worktree modes and fixture-backed QA
 

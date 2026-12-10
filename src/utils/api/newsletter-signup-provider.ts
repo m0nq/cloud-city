@@ -1,26 +1,186 @@
-// src/utils/api/newsletter-signup-provider.ts
 import MailerLite, { CreateOrUpdateSubscriberParams } from '@mailerlite/mailerlite-nodejs';
 
 import { FormValues } from '@data-types/types';
 
 const MAILERLITE_SIGNUP_GROUP_ID = '125237533318579422';
+const BREVO_DOI_ENDPOINT = 'https://api.brevo.com/v3/contacts/doubleOptInConfirmation';
+const BREVO_REQUEST_TIMEOUT_MS = 5_000;
+const MAX_NAME_LENGTH = 100;
+const MAX_EMAIL_LENGTH = 320;
+const EMAIL_PATTERN = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+const NAME_PATTERN = /^[\p{L}\p{M}][\p{L}\p{M}\s'’-]*$/u;
+
+type SignupEnvironment = Record<string, string | undefined>;
+
+type BrevoSignupConfig = {
+    apiKey: string;
+    listId: number;
+    templateId: number;
+    redirectUrl: string;
+};
+
+type NewsletterSignupProviderOptions = {
+    env?: SignupEnvironment;
+    fetchImpl?: typeof fetch;
+    timeoutMs?: number;
+};
 
 export type NewsletterSignupProvider = {
     subscribe: (values: FormValues) => Promise<void>;
 };
 
-export const createMailerLiteNewsletterSignupProvider = (): NewsletterSignupProvider => {
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const readRequiredEnvironmentValue = (env: SignupEnvironment, name: string): string => {
+    const value = env[name]?.trim();
+    if (!value) {
+        throw new Error(`Missing required signup configuration: ${name}`);
+    }
+
+    return value;
+};
+
+const readPositiveIntegerEnvironmentValue = (env: SignupEnvironment, name: string): number => {
+    const value = readRequiredEnvironmentValue(env, name);
+    if (!/^[1-9]\d*$/.test(value)) {
+        throw new Error(`Invalid signup configuration: ${name}`);
+    }
+
+    const parsed = Number(value);
+    if (!Number.isSafeInteger(parsed) || parsed < 1) {
+        throw new Error(`Invalid signup configuration: ${name}`);
+    }
+
+    return parsed;
+};
+
+const readBrevoSignupConfig = (env: SignupEnvironment): BrevoSignupConfig => {
+    const redirectUrl = readRequiredEnvironmentValue(env, 'CC_BREVO_DOI_REDIRECT_URL');
+    let parsedRedirectUrl: URL;
+    try {
+        parsedRedirectUrl = new URL(redirectUrl);
+    } catch {
+        throw new Error('Invalid signup configuration: CC_BREVO_DOI_REDIRECT_URL');
+    }
+
+    if (!['http:', 'https:'].includes(parsedRedirectUrl.protocol)) {
+        throw new Error('Invalid signup configuration: CC_BREVO_DOI_REDIRECT_URL');
+    }
+
+    return {
+        apiKey: readRequiredEnvironmentValue(env, 'CC_BREVO_API_KEY'),
+        listId: readPositiveIntegerEnvironmentValue(env, 'CC_BREVO_SIGNUP_LIST_ID'),
+        templateId: readPositiveIntegerEnvironmentValue(env, 'CC_BREVO_DOI_TEMPLATE_ID'),
+        redirectUrl: parsedRedirectUrl.toString()
+    };
+};
+
+export const normalizeNewsletterSignupValues = (value: unknown): FormValues | null => {
+    if (!isRecord(value)) {
+        return null;
+    }
+
+    const { firstName, lastName, email, other } = value;
+    if (
+        typeof firstName !== 'string' ||
+        typeof lastName !== 'string' ||
+        typeof email !== 'string' ||
+        typeof other !== 'string'
+    ) {
+        return null;
+    }
+
+    const normalized = {
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        email: email.trim(),
+        other: other.trim()
+    };
+
+    if (
+        normalized.other ||
+        !normalized.firstName ||
+        normalized.firstName.length > MAX_NAME_LENGTH ||
+        normalized.lastName.length > MAX_NAME_LENGTH ||
+        normalized.email.length > MAX_EMAIL_LENGTH ||
+        !NAME_PATTERN.test(normalized.firstName) ||
+        (normalized.lastName.length > 0 && !NAME_PATTERN.test(normalized.lastName)) ||
+        !EMAIL_PATTERN.test(normalized.email)
+    ) {
+        return null;
+    }
+
+    return normalized;
+};
+
+const buildBrevoDoiPayload = (values: FormValues, config: BrevoSignupConfig) => {
+    const attributes: Record<string, string> = {
+        FNAME: values.firstName
+    };
+
+    if (values.lastName) {
+        attributes.LNAME = values.lastName;
+    }
+
+    return {
+        email: values.email,
+        includeListIds: [config.listId],
+        redirectionUrl: config.redirectUrl,
+        templateId: config.templateId,
+        attributes
+    };
+};
+
+const createBrevoNewsletterSignupProvider = ({
+    config,
+    fetchImpl = fetch,
+    timeoutMs = BREVO_REQUEST_TIMEOUT_MS
+}: {
+    config: BrevoSignupConfig;
+    fetchImpl?: typeof fetch;
+    timeoutMs?: number;
+}): NewsletterSignupProvider => {
+    if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+        throw new Error('Invalid signup transport timeout.');
+    }
+
+    return {
+        subscribe: async values => {
+            const response = await fetchImpl(BREVO_DOI_ENDPOINT, {
+                method: 'POST',
+                headers: {
+                    accept: 'application/json',
+                    'content-type': 'application/json',
+                    'api-key': config.apiKey
+                },
+                body: JSON.stringify(buildBrevoDoiPayload(values, config)),
+                redirect: 'error',
+                cache: 'no-store',
+                signal: AbortSignal.timeout(timeoutMs)
+            });
+
+            if (!response.ok) {
+                throw new Error('Newsletter provider rejected the signup request.');
+            }
+        }
+    };
+};
+
+export const createMailerLiteNewsletterSignupProvider = (
+    env: SignupEnvironment = process.env
+): NewsletterSignupProvider => {
     const mailerlite = new MailerLite({
-        api_key: process.env.CC_API_KEY || ''
+        api_key: env.CC_API_KEY || ''
     });
 
     return {
         subscribe: async ({ firstName, lastName, email }) => {
             const params = {
-                email: email.trim(),
+                email,
                 fields: {
-                    name: firstName.trim(),
-                    last_name: lastName.trim()
+                    name: firstName,
+                    last_name: lastName
                 },
                 groups: [MAILERLITE_SIGNUP_GROUP_ID],
                 status: 'unconfirmed'
@@ -29,4 +189,26 @@ export const createMailerLiteNewsletterSignupProvider = (): NewsletterSignupProv
             await mailerlite.subscribers.createOrUpdate(params);
         }
     };
+};
+
+export const createNewsletterSignupProvider = ({
+    env = process.env,
+    fetchImpl = fetch,
+    timeoutMs = BREVO_REQUEST_TIMEOUT_MS
+}: NewsletterSignupProviderOptions = {}): NewsletterSignupProvider => {
+    const provider = env.CC_SIGNUP_PROVIDER === undefined ? 'mailerlite' : env.CC_SIGNUP_PROVIDER.trim().toLowerCase();
+
+    if (provider === 'mailerlite') {
+        return createMailerLiteNewsletterSignupProvider(env);
+    }
+
+    if (provider === 'brevo') {
+        return createBrevoNewsletterSignupProvider({
+            config: readBrevoSignupConfig(env),
+            fetchImpl,
+            timeoutMs
+        });
+    }
+
+    throw new Error('Unsupported newsletter signup provider.');
 };
