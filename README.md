@@ -143,8 +143,9 @@ uses its supported Node.js 24 runtime.
    development
    - `WORDPRESS_API_URL`: required for blog and event content via WPGraphQL
    - `CC_API_KEY`: required for the default MailerLite newsletter signup
-   - `CC_SIGNUP_PROVIDER`: optional server-only selector; omit it for MailerLite, or set it to `brevo` only after the Brevo DOI activation decision is separately authorized
-   - `CC_BREVO_API_KEY`, `CC_BREVO_SIGNUP_LIST_ID`, `CC_BREVO_DOI_TEMPLATE_ID`, `CC_BREVO_DOI_REDIRECT_URL`: required together for the inactive Brevo DOI qualification path; keep them out of browser-exposed or committed configuration
+   - `CC_SIGNUP_PROVIDER`: optional server-only application selector; omit it for MailerLite, or set it to `brevo` only after the Brevo DOI activation decision is separately authorized. It is not a Brevo API input or an activation grant.
+   - `CC_BREVO_API_KEY`: server-only Brevo authentication credential for the inactive qualification path.
+   - `CC_BREVO_SIGNUP_LIST_ID`, `CC_BREVO_DOI_TEMPLATE_ID`, `CC_BREVO_DOI_REDIRECT_URL`: independent, required Brevo DOI request settings; list/template IDs and the approved destination may vary by account or environment. Keep them out of browser-exposed or committed configuration.
    - `GA4_MEASUREMENT_ID`: optional locally, used for Google Analytics when configured
    - `MAILERLITE_FROM_EMAIL`: optional for the email-platform scripts, required when drafting campaigns
    - `MAILERLITE_FROM_NAME`: optional display name for draft campaigns and provider fallbacks
@@ -169,6 +170,17 @@ rate limiting, bot scoring, or provider-side duplicate/suppression proof, so
 repeated requests and automated submissions remain activation-time
 abuse-prevention dependencies. A successful request means confirmation was
 requested, not that consent was confirmed.
+
+Brevo's native DOI request requires API-key authentication plus the runtime
+email, destination list ID, DOI template ID, and redirect URL; Cloud City maps
+the optional name attributes when present. See the [official Brevo DOI API
+reference](https://developers.brevo.com/reference/create-doi-contact). The
+endpoint also offers an optional `contactPixelTrackingConsent` field. This
+candidate intentionally does not infer or configure that value: Marketing's
+consent and tracking policy remains governed by CLO-30. The repository has no
+trusted confirmation-route constant, so the redirect remains an independently
+configured, activation-approved setting rather than being derived from request
+headers or `HOST_DOMAIN`.
 
 Activation remains separately governed by [CLO-217](https://linear.app/cloud-city-fest/issue/CLO-217)
 and the migration and consent responsibilities in [CLO-30](https://linear.app/cloud-city-fest/issue/CLO-30).
