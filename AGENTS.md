@@ -62,6 +62,7 @@ This guide gives Codex and other coding agents durable project-specific context 
 - Keep developer bootstrap and synthetic QA distinct. `worktreeinit --mode synthetic` is a context/verification aid, not proof of developer readiness, credential isolation, or complete runtime availability; it intentionally does not install dependencies. Developer initialization and any approved environment configuration remain helper-controlled.
 - Do not read, print, or expose secrets from `.env*` files unless the user explicitly asks and the task requires it.
 - Do not introduce new environment variables, external services, SDKs, tracking, or production integrations without explicit user approval.
+- Insomnia is available as the interactive API client for read-only Cloud City debugging. Follow [docs/development/insomnia.md](docs/development/insomnia.md), keep `Local Fixture` selected by default, and use `Production Read-only` only for explicit verification.
 
 ## Package Manager Guidance
 
