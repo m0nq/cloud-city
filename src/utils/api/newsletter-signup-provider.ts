@@ -1,14 +1,15 @@
 import MailerLite, { CreateOrUpdateSubscriberParams } from '@mailerlite/mailerlite-nodejs';
 
 import { FormValues } from '@data-types/types';
+import { isValidNewsletterName } from '@utils/newsletter-signup-validation';
 
 const MAILERLITE_SIGNUP_GROUP_ID = '125237533318579422';
-const BREVO_DOI_ENDPOINT = 'https://api.brevo.com/v3/contacts/doubleOptInConfirmation';
+export const BREVO_DOI_ENDPOINT = 'https://api.brevo.com/v3/contacts/doubleOptinConfirmation';
 const BREVO_REQUEST_TIMEOUT_MS = 5_000;
 const MAX_NAME_LENGTH = 100;
 const MAX_EMAIL_LENGTH = 320;
-const EMAIL_PATTERN = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
-const NAME_PATTERN = /^[\p{L}\p{M}][\p{L}\p{M}\s'’-]*$/u;
+const EMAIL_PATTERN =
+    /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
 
 type SignupEnvironment = Record<string, string | undefined>;
 
@@ -70,7 +71,13 @@ const readBrevoSignupConfig = (env: SignupEnvironment): BrevoSignupConfig => {
         throw new Error('Invalid signup configuration: CC_BREVO_DOI_REDIRECT_URL');
     }
 
-    if (!['http:', 'https:'].includes(parsedRedirectUrl.protocol)) {
+    if (
+        parsedRedirectUrl.protocol !== 'https:' ||
+        parsedRedirectUrl.username ||
+        parsedRedirectUrl.password ||
+        parsedRedirectUrl.hash ||
+        redirectUrl.includes('#')
+    ) {
         throw new Error('Invalid signup configuration: CC_BREVO_DOI_REDIRECT_URL');
     }
 
@@ -110,8 +117,8 @@ export const normalizeNewsletterSignupValues = (value: unknown): FormValues | nu
         normalized.firstName.length > MAX_NAME_LENGTH ||
         normalized.lastName.length > MAX_NAME_LENGTH ||
         normalized.email.length > MAX_EMAIL_LENGTH ||
-        !NAME_PATTERN.test(normalized.firstName) ||
-        (normalized.lastName.length > 0 && !NAME_PATTERN.test(normalized.lastName)) ||
+        !isValidNewsletterName(normalized.firstName) ||
+        (normalized.lastName.length > 0 && !isValidNewsletterName(normalized.lastName)) ||
         !EMAIL_PATTERN.test(normalized.email)
     ) {
         return null;
@@ -122,11 +129,11 @@ export const normalizeNewsletterSignupValues = (value: unknown): FormValues | nu
 
 const buildBrevoDoiPayload = (values: FormValues, config: BrevoSignupConfig) => {
     const attributes: Record<string, string> = {
-        FNAME: values.firstName
+        FIRSTNAME: values.firstName
     };
 
     if (values.lastName) {
-        attributes.LNAME = values.lastName;
+        attributes.LASTNAME = values.lastName;
     }
 
     return {
@@ -169,9 +176,20 @@ const createBrevoNewsletterSignupProvider = ({
                 throw new NewsletterSignupOutcomeUnknownError();
             }
 
-            if (!response.ok) {
-                throw new Error('Newsletter provider rejected the signup request.');
+            if (response.status === 201) {
+                return;
             }
+
+            if (
+                (response.status >= 200 && response.status < 300) ||
+                (response.status >= 300 && response.status < 400) ||
+                response.status === 429 ||
+                response.status >= 500
+            ) {
+                throw new NewsletterSignupOutcomeUnknownError();
+            }
+
+            throw new Error('Newsletter provider rejected the signup request.');
         }
     };
 };

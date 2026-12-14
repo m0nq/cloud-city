@@ -10,6 +10,7 @@ import { FormValues } from '@data-types/types';
 import { subscribeMember } from '@utils/api/mailer-actions';
 import { ErrorMessage } from '@components/utils/error-message';
 import { isProduction } from '@utils/analytics-config';
+import { isValidNewsletterName } from '@utils/newsletter-signup-validation';
 
 const initialValues: FormValues = {
     email: '',
@@ -22,32 +23,33 @@ const validate = (values: FormValues): FormValues => {
     const errors = {} as FormValues;
     if (!values.firstName.trim()) {
         errors.firstName = 'Gotta name...?';
-    } else if (!values.firstName.match(/^[a-zA-Z\s-]+$/i)) {
-        errors.firstName = 'Only letters, spaces, or hyphens please';
+    } else if (!isValidNewsletterName(values.firstName.trim())) {
+        errors.firstName = 'Only letters, spaces, apostrophes, or hyphens please';
     }
 
-    if (values.lastName.trim() && !values.lastName.match(/^[a-zA-Z\s-]+$/i)) {
-        errors.lastName = 'Only letters, spaces, or hyphens please';
+    if (values.lastName.trim() && !isValidNewsletterName(values.lastName.trim())) {
+        errors.lastName = 'Only letters, spaces, apostrophes, or hyphens please';
     }
 
     if (!values.email) {
-        errors.email = 'We\'ll need an valid email';
+        errors.email = "We'll need a valid email";
     } else if (
         !values.email.match(
             /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/
         )
     ) {
-        errors.email = 'That email doesn\'t look quite right...';
+        errors.email = "That email doesn't look quite right...";
     }
 
     if (values.other) {
-        errors.other = 'You shouldn\'t be here...';
+        errors.other = "You shouldn't be here...";
     }
 
     return errors;
 };
 
-const MemoizedInput = memo(({
+const MemoizedInput = memo(
+    ({
         id,
         name,
         type = 'text',
@@ -78,7 +80,8 @@ const MemoizedInput = memo(({
             <label className={styles.label} htmlFor={id}>
                 {label}
             </label>
-            <input type={type}
+            <input
+                type={type}
                 id={id}
                 onChange={onChange}
                 name={name}
@@ -88,7 +91,8 @@ const MemoizedInput = memo(({
                 required={required}
                 aria-required={ariaRequired || undefined}
                 aria-invalid={Boolean(error)}
-                aria-describedby={ariaDescribedBy || (error ? `${id}-error` : undefined)} />
+                aria-describedby={ariaDescribedBy || (error ? `${id}-error` : undefined)}
+            />
             {error && <ErrorMessage id={`${id}-error`} message={error} role="alert" />}
         </>
     )
@@ -117,9 +121,10 @@ const CallToActionForm = memo(() => {
             const request = (async () => {
                 const result = await subscribeMember(values);
                 const { ok } = result;
-                const message = 'outcome' in result && result.outcome === 'unknown'
-                    ? 'We couldn\'t confirm whether your request was received. Please wait before trying again.'
-                    : 'That didn\'t work for some reason. Try again.';
+                const message =
+                    'outcome' in result && result.outcome === 'unknown'
+                        ? "We couldn't confirm whether your request was received. Please wait before trying again."
+                        : "That didn't work for some reason. Try again.";
 
                 // Track form submission
                 if (isProduction && window.gtag) {
@@ -150,8 +155,8 @@ const CallToActionForm = memo(() => {
             {state?.success ? (
                 <div className={styles.message} role="status" aria-live="polite">
                     <p>
-                        Check your email to confirm your subscription (double check your
-                        spam and filters if you don&apos;t see it right away). 💖
+                        Check your email to confirm your subscription (double check your spam and filters if you
+                        don&apos;t see it right away). 💖
                     </p>
                 </div>
             ) : (
@@ -171,7 +176,8 @@ const CallToActionForm = memo(() => {
                         error={errors.firstName}
                         required
                         ariaRequired
-                        ariaDescribedBy={errors.firstName ? 'firstName-error' : undefined} />
+                        ariaDescribedBy={errors.firstName ? 'firstName-error' : undefined}
+                    />
                     <MemoizedInput
                         id="lastName"
                         name="lastName"
@@ -180,7 +186,8 @@ const CallToActionForm = memo(() => {
                         onChange={handleChange}
                         className={styles.input}
                         label="Last Name (Optional)"
-                        error={errors.lastName} />
+                        error={errors.lastName}
+                    />
                     <MemoizedInput
                         id="email"
                         name="email"
@@ -192,12 +199,15 @@ const CallToActionForm = memo(() => {
                         error={errors.email}
                         required
                         ariaRequired
-                        ariaDescribedBy={errors.email ? 'email-error' : undefined} />
-                    <input type="text"
+                        ariaDescribedBy={errors.email ? 'email-error' : undefined}
+                    />
+                    <input
+                        type="text"
                         placeholder="Other"
                         className={styles.honeyPot}
                         onChange={handleChange}
-                        name="other" />
+                        name="other"
+                    />
                     {state.error && <ErrorMessage id="signup-form-error" message={state.message} role="alert" />}
                     <Button isPending={isSubmitting} className={styles.submitButton} type="submit" />
                 </form>
