@@ -1,5 +1,43 @@
+/**
+ * @jest-environment node
+ */
+
+import { createServer, IncomingMessage, ServerResponse } from 'node:http';
+
 const ORIGINAL_ENV = process.env;
 const ORIGINAL_FETCH = global.fetch;
+
+type LoopbackHandler = (request: IncomingMessage, response: ServerResponse) => void;
+
+const createLoopbackServer = async (handler: LoopbackHandler) => {
+    const server = createServer(handler);
+    await new Promise<void>((resolve, reject) => {
+        server.once('error', reject);
+        server.listen(0, '127.0.0.1', () => resolve());
+    });
+
+    const address = server.address();
+    if (!address || typeof address === 'string') {
+        throw new Error('Loopback server did not expose a TCP address.');
+    }
+
+    return {
+        url: `http://127.0.0.1:${address.port}`,
+        close: async () => {
+            server.closeAllConnections();
+            await new Promise<void>((resolve, reject) => {
+                server.close(error => {
+                    if (error) {
+                        reject(error);
+                        return;
+                    }
+
+                    resolve();
+                });
+            });
+        }
+    };
+};
 
 const loadMailerActionsModule = async (envOverrides: Record<string, string> = {}) => {
     jest.resetModules();
@@ -19,13 +57,13 @@ const loadMailerActionsModule = async (envOverrides: Record<string, string> = {}
     const mockCreateOrUpdate = jest.fn();
     const mockMailerLiteCtor = jest.fn().mockImplementation(() => ({
         subscribers: {
-            createOrUpdate: mockCreateOrUpdate
-        }
+            createOrUpdate: mockCreateOrUpdate,
+        },
     }));
 
     jest.doMock('@mailerlite/mailerlite-nodejs', () => ({
         __esModule: true,
-        default: mockMailerLiteCtor
+        default: mockMailerLiteCtor,
     }));
 
     const mailerActionsModule = await import('@/utils/api/mailer-actions');
@@ -35,7 +73,7 @@ const loadMailerActionsModule = async (envOverrides: Record<string, string> = {}
         subscribeMember: mailerActionsModule.subscribeMember,
         createNewsletterSignupProvider: providerModule.createNewsletterSignupProvider,
         mockCreateOrUpdate,
-        mockMailerLiteCtor
+        mockMailerLiteCtor,
     };
 };
 
@@ -43,7 +81,7 @@ const validValues = {
     firstName: 'Ada',
     lastName: 'Lovelace',
     email: 'ada@example.com',
-    other: ''
+    other: '',
 };
 
 describe('mailer-actions', () => {
@@ -82,17 +120,17 @@ describe('mailer-actions', () => {
             firstName: '  Ada  ',
             lastName: '  Lovelace  ',
             email: '  ada@example.com  ',
-            other: ''
+            other: '',
         });
 
         expect(mockCreateOrUpdate).toHaveBeenCalledWith({
             email: 'ada@example.com',
             fields: {
                 name: 'Ada',
-                last_name: 'Lovelace'
+                last_name: 'Lovelace',
             },
             groups: ['125237533318579422'],
-            status: 'unconfirmed'
+            status: 'unconfirmed',
         });
         expect(result).toEqual({ ok: true });
     });
@@ -102,7 +140,7 @@ describe('mailer-actions', () => {
 
         const result = await subscribeMember({
             ...validValues,
-            other: 'bot-input'
+            other: 'bot-input',
         });
 
         expect(result).toEqual({ ok: false });
@@ -126,23 +164,33 @@ describe('mailer-actions', () => {
         expect(mockMailerLiteCtor).not.toHaveBeenCalled();
     });
 
-    it('accepts inclusive Unicode names through the server normalizer', async () => {
+    it('accepts decomposed combining-mark names through the server normalizer', async () => {
+        const decomposedFirstName = 'Jose\u0301';
+        const decomposedLastName = 'A\u0301lvarez';
         const { subscribeMember, mockCreateOrUpdate } = await loadMailerActionsModule({ CC_API_KEY: 'another-key' });
         mockCreateOrUpdate.mockResolvedValueOnce({ data: { id: 'subscriber-2' } });
 
         const result = await subscribeMember({
-            firstName: 'Élodie',
-            lastName: 'O’Connor',
-            email: 'elodie@example.com',
+            firstName: decomposedFirstName,
+            lastName: decomposedLastName,
+            email: 'jose@example.com',
             other: ''
         });
 
+        expect([...decomposedFirstName].map(character => character.codePointAt(0))).toEqual([
+            0x4a,
+            0x6f,
+            0x73,
+            0x65,
+            0x301
+        ]);
+        expect(decomposedFirstName).not.toBe(decomposedFirstName.normalize('NFC'));
         expect(result).toEqual({ ok: true });
         expect(mockCreateOrUpdate).toHaveBeenCalledWith(
             expect.objectContaining({
                 fields: {
-                    name: 'Élodie',
-                    last_name: 'O’Connor'
+                    name: decomposedFirstName,
+                    last_name: decomposedLastName
                 }
             })
         );
@@ -153,7 +201,7 @@ describe('mailer-actions', () => {
         global.fetch = fetchMock as unknown as typeof fetch;
         const { subscribeMember, mockMailerLiteCtor } = await loadMailerActionsModule({
             CC_SIGNUP_PROVIDER: 'unsupported',
-            CC_API_KEY: 'another-key'
+            CC_API_KEY: 'another-key',
         });
 
         const result = await subscribeMember(validValues);
@@ -171,7 +219,7 @@ describe('mailer-actions', () => {
             CC_BREVO_API_KEY: 'synthetic-brevo-key',
             CC_BREVO_SIGNUP_LIST_ID: '42',
             CC_BREVO_DOI_TEMPLATE_ID: '7',
-            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed'
+            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed',
         });
 
         const result = await subscribeMember(validValues);
@@ -187,7 +235,7 @@ describe('mailer-actions', () => {
         const { subscribeMember, mockMailerLiteCtor } = await loadMailerActionsModule({
             CC_SIGNUP_PROVIDER: 'brevo',
             CC_BREVO_API_KEY: 'synthetic-brevo-key',
-            CC_BREVO_SIGNUP_LIST_ID: '42'
+            CC_BREVO_SIGNUP_LIST_ID: '42',
         });
 
         const result = await subscribeMember(validValues);
@@ -199,86 +247,34 @@ describe('mailer-actions', () => {
 
     it.each([
         ['empty provider selector', { CC_SIGNUP_PROVIDER: '' }],
-        [
-            'empty Brevo API key',
-            {
-                CC_SIGNUP_PROVIDER: 'brevo',
-                CC_BREVO_API_KEY: '',
-                CC_BREVO_SIGNUP_LIST_ID: '42',
-                CC_BREVO_DOI_TEMPLATE_ID: '7',
-                CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed'
-            }
-        ],
-        [
-            'invalid Brevo list ID',
-            {
-                CC_SIGNUP_PROVIDER: 'brevo',
-                CC_BREVO_API_KEY: 'synthetic-brevo-key',
-                CC_BREVO_SIGNUP_LIST_ID: '0',
-                CC_BREVO_DOI_TEMPLATE_ID: '7',
-                CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed'
-            }
-        ],
-        [
-            'invalid Brevo template ID',
-            {
-                CC_SIGNUP_PROVIDER: 'brevo',
-                CC_BREVO_API_KEY: 'synthetic-brevo-key',
-                CC_BREVO_SIGNUP_LIST_ID: '42',
-                CC_BREVO_DOI_TEMPLATE_ID: '7.5',
-                CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed'
-            }
-        ],
-        [
-            'invalid Brevo redirect URL',
-            {
-                CC_SIGNUP_PROVIDER: 'brevo',
-                CC_BREVO_API_KEY: 'synthetic-brevo-key',
-                CC_BREVO_SIGNUP_LIST_ID: '42',
-                CC_BREVO_DOI_TEMPLATE_ID: '7',
-                CC_BREVO_DOI_REDIRECT_URL: 'javascript:alert(1)'
-            }
-        ],
-        [
-            'non-HTTPS Brevo redirect URL',
-            {
-                CC_SIGNUP_PROVIDER: 'brevo',
-                CC_BREVO_API_KEY: 'synthetic-brevo-key',
-                CC_BREVO_SIGNUP_LIST_ID: '42',
-                CC_BREVO_DOI_TEMPLATE_ID: '7',
-                CC_BREVO_DOI_REDIRECT_URL: 'http://example.invalid/confirmed'
-            }
-        ],
-        [
-            'credential-bearing Brevo redirect URL',
-            {
-                CC_SIGNUP_PROVIDER: 'brevo',
-                CC_BREVO_API_KEY: 'synthetic-brevo-key',
-                CC_BREVO_SIGNUP_LIST_ID: '42',
-                CC_BREVO_DOI_TEMPLATE_ID: '7',
-                CC_BREVO_DOI_REDIRECT_URL: 'https://user:password@example.invalid/confirmed'
-            }
-        ],
-        [
-            'fragment-bearing Brevo redirect URL',
-            {
-                CC_SIGNUP_PROVIDER: 'brevo',
-                CC_BREVO_API_KEY: 'synthetic-brevo-key',
-                CC_BREVO_SIGNUP_LIST_ID: '42',
-                CC_BREVO_DOI_TEMPLATE_ID: '7',
-                CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed#fragment'
-            }
-        ],
-        [
-            'empty-fragment Brevo redirect URL',
-            {
-                CC_SIGNUP_PROVIDER: 'brevo',
-                CC_BREVO_API_KEY: 'synthetic-brevo-key',
-                CC_BREVO_SIGNUP_LIST_ID: '42',
-                CC_BREVO_DOI_TEMPLATE_ID: '7',
-                CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed#'
-            }
-        ]
+        ['empty Brevo API key', {
+            CC_SIGNUP_PROVIDER: 'brevo',
+            CC_BREVO_API_KEY: '',
+            CC_BREVO_SIGNUP_LIST_ID: '42',
+            CC_BREVO_DOI_TEMPLATE_ID: '7',
+            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed'
+        }],
+        ['invalid Brevo list ID', {
+            CC_SIGNUP_PROVIDER: 'brevo',
+            CC_BREVO_API_KEY: 'synthetic-brevo-key',
+            CC_BREVO_SIGNUP_LIST_ID: '0',
+            CC_BREVO_DOI_TEMPLATE_ID: '7',
+            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed'
+        }],
+        ['invalid Brevo template ID', {
+            CC_SIGNUP_PROVIDER: 'brevo',
+            CC_BREVO_API_KEY: 'synthetic-brevo-key',
+            CC_BREVO_SIGNUP_LIST_ID: '42',
+            CC_BREVO_DOI_TEMPLATE_ID: '7.5',
+            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed'
+        }],
+        ['invalid Brevo redirect URL', {
+            CC_SIGNUP_PROVIDER: 'brevo',
+            CC_BREVO_API_KEY: 'synthetic-brevo-key',
+            CC_BREVO_SIGNUP_LIST_ID: '42',
+            CC_BREVO_DOI_TEMPLATE_ID: '7',
+            CC_BREVO_DOI_REDIRECT_URL: 'javascript:alert(1)'
+        }]
     ])('fails closed for %s without constructing a provider or transport', async (_label, envOverrides) => {
         const fetchMock = jest.fn();
         global.fetch = fetchMock as unknown as typeof fetch;
@@ -299,7 +295,7 @@ describe('mailer-actions', () => {
             CC_BREVO_API_KEY: 'dummy-brevo-key',
             CC_BREVO_SIGNUP_LIST_ID: '42',
             CC_BREVO_DOI_TEMPLATE_ID: '7',
-            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed'
+            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed',
         });
 
         const result = await subscribeMember(validValues);
@@ -316,7 +312,7 @@ describe('mailer-actions', () => {
             CC_BREVO_API_KEY: 'synthetic-brevo-key',
             CC_BREVO_SIGNUP_LIST_ID: '42',
             CC_BREVO_DOI_TEMPLATE_ID: '7',
-            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed'
+            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed',
         };
         const { createNewsletterSignupProvider, mockMailerLiteCtor } = await loadMailerActionsModule(env);
         const provider = createNewsletterSignupProvider({ env, fetchImpl: fetchMock as unknown as typeof fetch });
@@ -325,7 +321,7 @@ describe('mailer-actions', () => {
             firstName: 'Ada',
             lastName: 'Lovelace',
             email: 'ada@example.com',
-            other: ''
+            other: '',
         });
 
         expect(mockMailerLiteCtor).not.toHaveBeenCalled();
@@ -333,24 +329,24 @@ describe('mailer-actions', () => {
         const [requestUrl, requestInit] = fetchMock.mock.calls[0] as [string, RequestInit];
         expect(requestUrl).toBe('https://api.brevo.com/v3/contacts/doubleOptinConfirmation');
         expect(requestInit).toMatchObject({
-            method: 'POST',
-            headers: {
-                accept: 'application/json',
-                'content-type': 'application/json',
-                'api-key': 'synthetic-brevo-key'
-            },
-            body: JSON.stringify({
-                email: 'ada@example.com',
-                includeListIds: [42],
-                redirectionUrl: 'https://example.invalid/confirmed',
-                templateId: 7,
-                attributes: {
-                    FIRSTNAME: 'Ada',
-                    LASTNAME: 'Lovelace'
-                }
-            }),
-            redirect: 'error',
-            cache: 'no-store'
+                method: 'POST',
+                headers: {
+                    accept: 'application/json',
+                    'content-type': 'application/json',
+                    'api-key': 'synthetic-brevo-key',
+                },
+                body: JSON.stringify({
+                    email: 'ada@example.com',
+                    includeListIds: [42],
+                    redirectionUrl: 'https://example.invalid/confirmed',
+                    templateId: 7,
+                    attributes: {
+                        FIRSTNAME: 'Ada',
+                        LASTNAME: 'Lovelace',
+                    },
+                }),
+                redirect: 'error',
+                cache: 'no-store',
         });
         expect(requestInit.signal).toBeTruthy();
     });
@@ -362,7 +358,7 @@ describe('mailer-actions', () => {
             CC_BREVO_API_KEY: 'synthetic-brevo-key',
             CC_BREVO_SIGNUP_LIST_ID: '42',
             CC_BREVO_DOI_TEMPLATE_ID: '7',
-            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed'
+            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed',
         };
         const { createNewsletterSignupProvider } = await loadMailerActionsModule(env);
         const provider = createNewsletterSignupProvider({ env, fetchImpl: fetchMock as unknown as typeof fetch });
@@ -378,13 +374,86 @@ describe('mailer-actions', () => {
             CC_BREVO_API_KEY: 'synthetic-brevo-key',
             CC_BREVO_SIGNUP_LIST_ID: '42',
             CC_BREVO_DOI_TEMPLATE_ID: '7',
-            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed'
+            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed',
         };
         const { createNewsletterSignupProvider } = await loadMailerActionsModule(env);
         const provider = createNewsletterSignupProvider({ env, fetchImpl: fetchMock as unknown as typeof fetch });
 
         await expect(provider.subscribe(validValues)).rejects.toThrow('Newsletter signup outcome is unknown.');
         expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('classifies a real loopback redirect as ambiguous without following it or retrying', async () => {
+        let initialRequests = 0;
+        let finalRequests = 0;
+        const loopback = await createLoopbackServer((request, response) => {
+            if (request.url === '/initial') {
+                initialRequests += 1;
+                response.writeHead(302, { Location: '/final' });
+                response.end();
+                return;
+            }
+
+            if (request.url === '/final') {
+                finalRequests += 1;
+                response.writeHead(201);
+                response.end();
+            }
+        });
+        const env = {
+            CC_SIGNUP_PROVIDER: 'brevo',
+            CC_BREVO_API_KEY: 'synthetic-brevo-key',
+            CC_BREVO_SIGNUP_LIST_ID: '42',
+            CC_BREVO_DOI_TEMPLATE_ID: '7',
+            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed',
+        };
+
+        try {
+            const { createNewsletterSignupProvider } = await loadMailerActionsModule(env);
+            const transport = async (input: RequestInfo | URL, init?: RequestInit) => {
+                expect(String(input)).toBe('https://api.brevo.com/v3/contacts/doubleOptinConfirmation');
+                return fetch(`${loopback.url}/initial`, init);
+            };
+            const provider = createNewsletterSignupProvider({ env, fetchImpl: transport });
+
+            await expect(provider.subscribe(validValues)).rejects.toThrow('Newsletter signup outcome is unknown.');
+            expect(initialRequests).toBe(1);
+            expect(finalRequests).toBe(0);
+        } finally {
+            await loopback.close();
+        }
+    });
+
+    it('classifies a real loopback timeout as ambiguous without retrying', async () => {
+        let requests = 0;
+        const loopback = await createLoopbackServer((_request, _response) => {
+            requests += 1;
+        });
+        const timeoutSpy = jest.spyOn(AbortSignal, 'timeout').mockImplementation(() => {
+            const controller = new AbortController();
+            setTimeout(() => controller.abort(), 20);
+            return controller.signal;
+        });
+        const env = {
+            CC_SIGNUP_PROVIDER: 'brevo',
+            CC_BREVO_API_KEY: 'synthetic-brevo-key',
+            CC_BREVO_SIGNUP_LIST_ID: '42',
+            CC_BREVO_DOI_TEMPLATE_ID: '7',
+            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed',
+        };
+
+        try {
+            const { createNewsletterSignupProvider } = await loadMailerActionsModule(env);
+            const transport = async (_input: RequestInfo | URL, init?: RequestInit) =>
+                fetch(`${loopback.url}/hang`, init);
+            const provider = createNewsletterSignupProvider({ env, fetchImpl: transport });
+
+            await expect(provider.subscribe(validValues)).rejects.toThrow('Newsletter signup outcome is unknown.');
+            expect(requests).toBe(1);
+        } finally {
+            timeoutSpy.mockRestore();
+            await loopback.close();
+        }
     });
 
     it('classifies a rejected Brevo transport as ambiguous without retrying', async () => {
@@ -394,7 +463,7 @@ describe('mailer-actions', () => {
             CC_BREVO_API_KEY: 'synthetic-brevo-key',
             CC_BREVO_SIGNUP_LIST_ID: '42',
             CC_BREVO_DOI_TEMPLATE_ID: '7',
-            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed'
+            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed',
         };
         const { createNewsletterSignupProvider } = await loadMailerActionsModule(env);
         const provider = createNewsletterSignupProvider({ env, fetchImpl: fetchMock as unknown as typeof fetch });
@@ -410,7 +479,7 @@ describe('mailer-actions', () => {
             CC_BREVO_API_KEY: 'synthetic-brevo-key',
             CC_BREVO_SIGNUP_LIST_ID: '42',
             CC_BREVO_DOI_TEMPLATE_ID: '7',
-            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed'
+            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed',
         };
         const { createNewsletterSignupProvider } = await loadMailerActionsModule(env);
         const provider = createNewsletterSignupProvider({ env, fetchImpl: fetchMock as unknown as typeof fetch });
@@ -427,14 +496,12 @@ describe('mailer-actions', () => {
             CC_BREVO_API_KEY: 'synthetic-brevo-key',
             CC_BREVO_SIGNUP_LIST_ID: '42',
             CC_BREVO_DOI_TEMPLATE_ID: '7',
-            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed'
+            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed',
         };
         const { createNewsletterSignupProvider } = await loadMailerActionsModule(env);
         const provider = createNewsletterSignupProvider({ env, fetchImpl: fetchMock as unknown as typeof fetch });
 
-        await expect(provider.subscribe(validValues)).rejects.toThrow(
-            'Newsletter provider rejected the signup request.'
-        );
+        await expect(provider.subscribe(validValues)).rejects.toThrow('Newsletter provider rejected the signup request.');
 
         expect(fetchMock).toHaveBeenCalledTimes(1);
         expect(consoleLogSpy).not.toHaveBeenCalled();

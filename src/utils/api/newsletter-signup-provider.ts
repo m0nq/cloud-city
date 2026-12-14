@@ -8,8 +8,7 @@ export const BREVO_DOI_ENDPOINT = 'https://api.brevo.com/v3/contacts/doubleOptin
 const BREVO_REQUEST_TIMEOUT_MS = 5_000;
 const MAX_NAME_LENGTH = 100;
 const MAX_EMAIL_LENGTH = 320;
-const EMAIL_PATTERN =
-    /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+const EMAIL_PATTERN = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
 
 type SignupEnvironment = Record<string, string | undefined>;
 
