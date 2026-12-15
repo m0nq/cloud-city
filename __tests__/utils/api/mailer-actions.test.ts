@@ -84,6 +84,21 @@ const validValues = {
     other: '',
 };
 
+const createBrevoEnvironment = (redirectUrl = 'https://example.invalid/confirmed') => ({
+    CC_SIGNUP_PROVIDER: 'brevo',
+    CC_BREVO_API_KEY: 'synthetic-brevo-key',
+    CC_BREVO_SIGNUP_LIST_ID: '42',
+    CC_BREVO_DOI_TEMPLATE_ID: '7',
+    CC_BREVO_DOI_REDIRECT_URL: redirectUrl,
+});
+
+const inclusiveNameCases = [
+    ['precomposed accents', 'Élodie', 'O’Connor'],
+    ['straight apostrophes', "D'Angelo", "O'Connor"],
+    ['curly apostrophes', 'D’Angelo', 'O’Connor'],
+    ['decomposed combining marks', 'Jose\u0301', 'A\u0301lvarez'],
+] as const;
+
 describe('mailer-actions', () => {
     afterEach(() => {
         jest.clearAllMocks();
@@ -164,33 +179,34 @@ describe('mailer-actions', () => {
         expect(mockMailerLiteCtor).not.toHaveBeenCalled();
     });
 
-    it('accepts decomposed combining-mark names through the server normalizer', async () => {
-        const decomposedFirstName = 'Jose\u0301';
-        const decomposedLastName = 'A\u0301lvarez';
+    it.each(inclusiveNameCases)('accepts %s through the server normalizer', async (_label, firstName, lastName) => {
         const { subscribeMember, mockCreateOrUpdate } = await loadMailerActionsModule({ CC_API_KEY: 'another-key' });
         mockCreateOrUpdate.mockResolvedValueOnce({ data: { id: 'subscriber-2' } });
 
         const result = await subscribeMember({
-            firstName: decomposedFirstName,
-            lastName: decomposedLastName,
+            firstName,
+            lastName,
             email: 'jose@example.com',
             other: ''
         });
 
-        expect([...decomposedFirstName].map(character => character.codePointAt(0))).toEqual([
-            0x4a,
-            0x6f,
-            0x73,
-            0x65,
-            0x301
-        ]);
-        expect(decomposedFirstName).not.toBe(decomposedFirstName.normalize('NFC'));
+        if (firstName === 'Jose\u0301') {
+            expect([...firstName].map(character => character.codePointAt(0))).toEqual([
+                0x4a,
+                0x6f,
+                0x73,
+                0x65,
+                0x301
+            ]);
+            expect(firstName).not.toBe(firstName.normalize('NFC'));
+        }
+
         expect(result).toEqual({ ok: true });
         expect(mockCreateOrUpdate).toHaveBeenCalledWith(
             expect.objectContaining({
                 fields: {
-                    name: decomposedFirstName,
-                    last_name: decomposedLastName
+                    name: firstName,
+                    last_name: lastName
                 }
             })
         );
@@ -284,6 +300,22 @@ describe('mailer-actions', () => {
 
         expect(result).toEqual({ ok: false });
         expect(mockMailerLiteCtor).not.toHaveBeenCalled();
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['an HTTP redirect URL', 'http://example.invalid/confirmed'],
+        ['a credential-bearing redirect URL', 'https://user:password@example.invalid/confirmed'],
+        ['a non-empty fragment redirect URL', 'https://example.invalid/confirmed#fragment'],
+        ['an empty trailing fragment redirect URL', 'https://example.invalid/confirmed#']
+    ])('rejects %s through the provider factory before synthetic transport dispatch', async (_label, redirectUrl) => {
+        const fetchMock = jest.fn();
+        const env = createBrevoEnvironment(redirectUrl);
+        const { createNewsletterSignupProvider } = await loadMailerActionsModule(env);
+
+        expect(() => createNewsletterSignupProvider({ env, fetchImpl: fetchMock as unknown as typeof fetch })).toThrow(
+            'Invalid signup configuration: CC_BREVO_DOI_REDIRECT_URL'
+        );
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
@@ -450,6 +482,7 @@ describe('mailer-actions', () => {
 
             await expect(provider.subscribe(validValues)).rejects.toThrow('Newsletter signup outcome is unknown.');
             expect(requests).toBe(1);
+            expect(timeoutSpy).toHaveBeenCalledWith(5_000);
         } finally {
             timeoutSpy.mockRestore();
             await loopback.close();
