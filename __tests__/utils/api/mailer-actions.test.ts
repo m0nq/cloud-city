@@ -1,5 +1,43 @@
+/**
+ * @jest-environment node
+ */
+
+import { createServer, IncomingMessage, ServerResponse } from 'node:http';
+
 const ORIGINAL_ENV = process.env;
 const ORIGINAL_FETCH = global.fetch;
+
+type LoopbackHandler = (request: IncomingMessage, response: ServerResponse) => void;
+
+const createLoopbackServer = async (handler: LoopbackHandler) => {
+    const server = createServer(handler);
+    await new Promise<void>((resolve, reject) => {
+        server.once('error', reject);
+        server.listen(0, '127.0.0.1', () => resolve());
+    });
+
+    const address = server.address();
+    if (!address || typeof address === 'string') {
+        throw new Error('Loopback server did not expose a TCP address.');
+    }
+
+    return {
+        url: `http://127.0.0.1:${address.port}`,
+        close: async () => {
+            server.closeAllConnections();
+            await new Promise<void>((resolve, reject) => {
+                server.close(error => {
+                    if (error) {
+                        reject(error);
+                        return;
+                    }
+
+                    resolve();
+                });
+            });
+        }
+    };
+};
 
 const loadMailerActionsModule = async (envOverrides: Record<string, string> = {}) => {
     jest.resetModules();
@@ -45,6 +83,21 @@ const validValues = {
     email: 'ada@example.com',
     other: '',
 };
+
+const createBrevoEnvironment = (redirectUrl = 'https://example.invalid/confirmed') => ({
+    CC_SIGNUP_PROVIDER: 'brevo',
+    CC_BREVO_API_KEY: 'synthetic-brevo-key',
+    CC_BREVO_SIGNUP_LIST_ID: '42',
+    CC_BREVO_DOI_TEMPLATE_ID: '7',
+    CC_BREVO_DOI_REDIRECT_URL: redirectUrl,
+});
+
+const inclusiveNameCases = [
+    ['precomposed accents', 'Élodie', 'O’Connor'],
+    ['straight apostrophes', "D'Angelo", "O'Connor"],
+    ['curly apostrophes', 'D’Angelo', 'O’Connor'],
+    ['decomposed combining marks', 'Jose\u0301', 'A\u0301lvarez'],
+] as const;
 
 describe('mailer-actions', () => {
     afterEach(() => {
@@ -124,6 +177,39 @@ describe('mailer-actions', () => {
 
         expect(result).toEqual({ ok: false });
         expect(mockMailerLiteCtor).not.toHaveBeenCalled();
+    });
+
+    it.each(inclusiveNameCases)('accepts %s through the server normalizer', async (_label, firstName, lastName) => {
+        const { subscribeMember, mockCreateOrUpdate } = await loadMailerActionsModule({ CC_API_KEY: 'another-key' });
+        mockCreateOrUpdate.mockResolvedValueOnce({ data: { id: 'subscriber-2' } });
+
+        const result = await subscribeMember({
+            firstName,
+            lastName,
+            email: 'jose@example.com',
+            other: ''
+        });
+
+        if (firstName === 'Jose\u0301') {
+            expect([...firstName].map(character => character.codePointAt(0))).toEqual([
+                0x4a,
+                0x6f,
+                0x73,
+                0x65,
+                0x301
+            ]);
+            expect(firstName).not.toBe(firstName.normalize('NFC'));
+        }
+
+        expect(result).toEqual({ ok: true });
+        expect(mockCreateOrUpdate).toHaveBeenCalledWith(
+            expect.objectContaining({
+                fields: {
+                    name: firstName,
+                    last_name: lastName
+                }
+            })
+        );
     });
 
     it('fails closed for an unsupported provider without falling back', async () => {
@@ -217,6 +303,22 @@ describe('mailer-actions', () => {
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
+    it.each([
+        ['an HTTP redirect URL', 'http://example.invalid/confirmed'],
+        ['a credential-bearing redirect URL', 'https://user:password@example.invalid/confirmed'],
+        ['a non-empty fragment redirect URL', 'https://example.invalid/confirmed#fragment'],
+        ['an empty trailing fragment redirect URL', 'https://example.invalid/confirmed#']
+    ])('rejects %s through the provider factory before synthetic transport dispatch', async (_label, redirectUrl) => {
+        const fetchMock = jest.fn();
+        const env = createBrevoEnvironment(redirectUrl);
+        const { createNewsletterSignupProvider } = await loadMailerActionsModule(env);
+
+        expect(() => createNewsletterSignupProvider({ env, fetchImpl: fetchMock as unknown as typeof fetch })).toThrow(
+            'Invalid signup configuration: CC_BREVO_DOI_REDIRECT_URL'
+        );
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
     it('denies Brevo transport from the public action even with complete configuration', async () => {
         const fetchMock = jest.fn();
         global.fetch = fetchMock as unknown as typeof fetch;
@@ -257,7 +359,7 @@ describe('mailer-actions', () => {
         expect(mockMailerLiteCtor).not.toHaveBeenCalled();
         expect(fetchMock).toHaveBeenCalledTimes(1);
         const [requestUrl, requestInit] = fetchMock.mock.calls[0] as [string, RequestInit];
-        expect(requestUrl).toBe('https://api.brevo.com/v3/contacts/doubleOptInConfirmation');
+        expect(requestUrl).toBe('https://api.brevo.com/v3/contacts/doubleOptinConfirmation');
         expect(requestInit).toMatchObject({
                 method: 'POST',
                 headers: {
@@ -271,14 +373,120 @@ describe('mailer-actions', () => {
                     redirectionUrl: 'https://example.invalid/confirmed',
                     templateId: 7,
                     attributes: {
-                        FNAME: 'Ada',
-                        LNAME: 'Lovelace',
+                        FIRSTNAME: 'Ada',
+                        LASTNAME: 'Lovelace',
                     },
                 }),
                 redirect: 'error',
                 cache: 'no-store',
         });
         expect(requestInit.signal).toBeTruthy();
+    });
+
+    it.each([200, 202, 204])('classifies unexpected successful HTTP %s as ambiguous without retrying', async status => {
+        const fetchMock = jest.fn().mockResolvedValue({ ok: true, status });
+        const env = {
+            CC_SIGNUP_PROVIDER: 'brevo',
+            CC_BREVO_API_KEY: 'synthetic-brevo-key',
+            CC_BREVO_SIGNUP_LIST_ID: '42',
+            CC_BREVO_DOI_TEMPLATE_ID: '7',
+            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed',
+        };
+        const { createNewsletterSignupProvider } = await loadMailerActionsModule(env);
+        const provider = createNewsletterSignupProvider({ env, fetchImpl: fetchMock as unknown as typeof fetch });
+
+        await expect(provider.subscribe(validValues)).rejects.toThrow('Newsletter signup outcome is unknown.');
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([302, 429, 500, 503])('classifies HTTP %s as ambiguous without retrying', async status => {
+        const fetchMock = jest.fn().mockResolvedValue({ ok: false, status });
+        const env = {
+            CC_SIGNUP_PROVIDER: 'brevo',
+            CC_BREVO_API_KEY: 'synthetic-brevo-key',
+            CC_BREVO_SIGNUP_LIST_ID: '42',
+            CC_BREVO_DOI_TEMPLATE_ID: '7',
+            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed',
+        };
+        const { createNewsletterSignupProvider } = await loadMailerActionsModule(env);
+        const provider = createNewsletterSignupProvider({ env, fetchImpl: fetchMock as unknown as typeof fetch });
+
+        await expect(provider.subscribe(validValues)).rejects.toThrow('Newsletter signup outcome is unknown.');
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('classifies a real loopback redirect as ambiguous without following it or retrying', async () => {
+        let initialRequests = 0;
+        let finalRequests = 0;
+        const loopback = await createLoopbackServer((request, response) => {
+            if (request.url === '/initial') {
+                initialRequests += 1;
+                response.writeHead(302, { Location: '/final' });
+                response.end();
+                return;
+            }
+
+            if (request.url === '/final') {
+                finalRequests += 1;
+                response.writeHead(201);
+                response.end();
+            }
+        });
+        const env = {
+            CC_SIGNUP_PROVIDER: 'brevo',
+            CC_BREVO_API_KEY: 'synthetic-brevo-key',
+            CC_BREVO_SIGNUP_LIST_ID: '42',
+            CC_BREVO_DOI_TEMPLATE_ID: '7',
+            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed',
+        };
+
+        try {
+            const { createNewsletterSignupProvider } = await loadMailerActionsModule(env);
+            const transport = async (input: RequestInfo | URL, init?: RequestInit) => {
+                expect(String(input)).toBe('https://api.brevo.com/v3/contacts/doubleOptinConfirmation');
+                return fetch(`${loopback.url}/initial`, init);
+            };
+            const provider = createNewsletterSignupProvider({ env, fetchImpl: transport });
+
+            await expect(provider.subscribe(validValues)).rejects.toThrow('Newsletter signup outcome is unknown.');
+            expect(initialRequests).toBe(1);
+            expect(finalRequests).toBe(0);
+        } finally {
+            await loopback.close();
+        }
+    });
+
+    it('classifies a real loopback timeout as ambiguous without retrying', async () => {
+        let requests = 0;
+        const loopback = await createLoopbackServer((_request, _response) => {
+            requests += 1;
+        });
+        const timeoutSpy = jest.spyOn(AbortSignal, 'timeout').mockImplementation(() => {
+            const controller = new AbortController();
+            setTimeout(() => controller.abort(), 20);
+            return controller.signal;
+        });
+        const env = {
+            CC_SIGNUP_PROVIDER: 'brevo',
+            CC_BREVO_API_KEY: 'synthetic-brevo-key',
+            CC_BREVO_SIGNUP_LIST_ID: '42',
+            CC_BREVO_DOI_TEMPLATE_ID: '7',
+            CC_BREVO_DOI_REDIRECT_URL: 'https://example.invalid/confirmed',
+        };
+
+        try {
+            const { createNewsletterSignupProvider } = await loadMailerActionsModule(env);
+            const transport = async (_input: RequestInfo | URL, init?: RequestInit) =>
+                fetch(`${loopback.url}/hang`, init);
+            const provider = createNewsletterSignupProvider({ env, fetchImpl: transport });
+
+            await expect(provider.subscribe(validValues)).rejects.toThrow('Newsletter signup outcome is unknown.');
+            expect(requests).toBe(1);
+            expect(timeoutSpy).toHaveBeenCalledWith(5_000);
+        } finally {
+            timeoutSpy.mockRestore();
+            await loopback.close();
+        }
     });
 
     it('classifies a rejected Brevo transport as ambiguous without retrying', async () => {

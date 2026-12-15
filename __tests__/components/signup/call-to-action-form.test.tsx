@@ -14,6 +14,13 @@ import { subscribeMember } from "@/utils/api/mailer-actions";
 
 const mockSubscribeMember = subscribeMember as jest.Mock;
 
+const inclusiveNameCases = [
+    ["precomposed accents", "Élodie", "O’Connor"],
+    ["straight apostrophes", "D'Angelo", "O'Connor"],
+    ["curly apostrophes", "D’Angelo", "O’Connor"],
+    ["decomposed combining marks", "Jose\u0301", "A\u0301lvarez"],
+] as const;
+
 describe("CallToActionForm", () => {
     beforeEach(() => {
         jest.clearAllMocks();
@@ -32,7 +39,7 @@ describe("CallToActionForm", () => {
         await user.click(screen.getByRole("button", { name: "Subscribe" }));
 
         expect(await screen.findByText("Gotta name...?")).toBeInTheDocument();
-        expect(await screen.findByText("We'll need an valid email")).toBeInTheDocument();
+        expect(await screen.findByText("We'll need a valid email")).toBeInTheDocument();
         expect(mockSubscribeMember).not.toHaveBeenCalled();
     });
 
@@ -55,7 +62,7 @@ describe("CallToActionForm", () => {
         expect(document.getElementById("firstName-error")).toHaveTextContent("Gotta name...?");
         expect(email).toHaveAttribute("aria-invalid", "true");
         expect(email).toHaveAttribute("aria-describedby", "email-error");
-        expect(document.getElementById("email-error")).toHaveTextContent("We'll need an valid email");
+        expect(document.getElementById("email-error")).toHaveTextContent("We'll need a valid email");
     });
 
     it("shows validation errors for invalid first and last names", async () => {
@@ -67,8 +74,38 @@ describe("CallToActionForm", () => {
         await user.type(screen.getByLabelText("Email"), "ada@example.com");
         await user.click(screen.getByRole("button", { name: "Subscribe" }));
 
-        expect(await screen.findAllByText("Only letters, spaces, or hyphens please")).toHaveLength(2);
+        expect(await screen.findAllByText("Only letters, spaces, apostrophes, or hyphens please")).toHaveLength(2);
         expect(mockSubscribeMember).not.toHaveBeenCalled();
+    });
+
+    it.each(inclusiveNameCases)("accepts %s without client-side rejection", async (_label, firstName, lastName) => {
+        const user = userEvent.setup();
+        mockSubscribeMember.mockResolvedValueOnce({ ok: true });
+        render(<CallToActionForm />);
+
+        await user.type(screen.getByLabelText("First Name"), firstName);
+        await user.type(screen.getByLabelText("Last Name (Optional)"), lastName);
+        await user.type(screen.getByLabelText("Email"), "jose@example.com");
+        await user.click(screen.getByRole("button", { name: "Subscribe" }));
+
+        if (firstName === "Jose\u0301") {
+            expect([...firstName].map(character => character.codePointAt(0))).toEqual([
+                0x4a,
+                0x6f,
+                0x73,
+                0x65,
+                0x301,
+            ]);
+            expect(firstName).not.toBe(firstName.normalize("NFC"));
+        }
+
+        expect(mockSubscribeMember).toHaveBeenCalledWith({
+            firstName,
+            lastName,
+            email: "jose@example.com",
+            other: "",
+        });
+        expect(await screen.findByRole("status")).toBeInTheDocument();
     });
 
     it("blocks submit when honeypot field is filled", async () => {

@@ -10,6 +10,7 @@ import { FormValues } from '@data-types/types';
 import { subscribeMember } from '@utils/api/mailer-actions';
 import { ErrorMessage } from '@components/utils/error-message';
 import { isProduction } from '@utils/analytics-config';
+import { isValidNewsletterName } from '@utils/newsletter-signup-validation';
 
 const initialValues: FormValues = {
     email: '',
@@ -22,16 +23,16 @@ const validate = (values: FormValues): FormValues => {
     const errors = {} as FormValues;
     if (!values.firstName.trim()) {
         errors.firstName = 'Gotta name...?';
-    } else if (!values.firstName.match(/^[a-zA-Z\s-]+$/i)) {
-        errors.firstName = 'Only letters, spaces, or hyphens please';
+    } else if (!isValidNewsletterName(values.firstName.trim())) {
+        errors.firstName = 'Only letters, spaces, apostrophes, or hyphens please';
     }
 
-    if (values.lastName.trim() && !values.lastName.match(/^[a-zA-Z\s-]+$/i)) {
-        errors.lastName = 'Only letters, spaces, or hyphens please';
+    if (values.lastName.trim() && !isValidNewsletterName(values.lastName.trim())) {
+        errors.lastName = 'Only letters, spaces, apostrophes, or hyphens please';
     }
 
     if (!values.email) {
-        errors.email = 'We\'ll need an valid email';
+        errors.email = 'We\'ll need a valid email';
     } else if (
         !values.email.match(
             /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/
