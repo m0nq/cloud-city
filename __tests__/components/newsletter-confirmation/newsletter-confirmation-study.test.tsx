@@ -23,9 +23,24 @@ describe('NewsletterConfirmationStudy', () => {
         expect(document.querySelector(`[data-fixture-state="${fixture}"]`)).toBeInTheDocument();
     });
 
-    it('defaults arbitrary query parameters to the safe unverified fixture', () => {
-        expect(resolveConfirmationFixture({ status: 'confirmed' })).toBe('unknown');
-        expect(resolveConfirmationFixture({ outcome: 'invalid' })).toBe('unknown');
-        expect(resolveConfirmationFixture({ state: 'unexpected' })).toBe('unknown');
+    it.each([
+        [{ state: 'confirmed' }, 'test', 'confirmed'],
+        [{ state: 'unknown' }, 'development', 'unknown'],
+        [{ state: 'invalid' }, 'test', 'invalid']
+    ] as const)('accepts one recognized fixture state in an isolated non-production context', (params, runtimeEnvironment, fixture) => {
+        expect(resolveConfirmationFixture(params, runtimeEnvironment)).toBe(fixture);
+    });
+
+    it.each([
+        [{ state: 'confirmed' }, 'production'],
+        [{ status: 'confirmed' }, 'test'],
+        [{ outcome: 'invalid' }, 'test'],
+        [{ state: 'unexpected' }, 'test'],
+        [{}, 'test'],
+        [{ state: ['confirmed', 'confirmed'] }, 'test'],
+        [{ state: ['confirmed', 'invalid'] }, 'test'],
+        [{ state: 'confirmed', outcome: 'invalid' }, 'test']
+    ] as const)('defaults unsafe, absent, repeated, conflicting, or public fixture input to unverified: %o', (params, runtimeEnvironment) => {
+        expect(resolveConfirmationFixture(params, runtimeEnvironment)).toBe('unknown');
     });
 });
