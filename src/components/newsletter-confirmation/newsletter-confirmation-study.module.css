@@ -101,10 +101,6 @@
   color: #de78ed;
 }
 
-.headingLine {
-  display: block;
-}
-
 .body {
   max-width: 42rem;
   margin: 0;
@@ -155,27 +151,10 @@
   background: #b5b5eb;
 }
 
-.primaryLink:focus-visible,
-.secondaryLink:focus-visible {
+.primaryLink:focus-visible {
   outline: 2px solid #98ddfc;
   outline-offset: 5px;
 }
-
-.secondaryLink {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  justify-content: center;
-  padding: .5rem .875rem;
-  color: #98ddfc;
-  font-family: var(--font-family-open-sans), sans-serif;
-  font-size: 1rem;
-  line-height: 1.625;
-  text-decoration: underline;
-  text-underline-offset: .25em;
-  touch-action: manipulation;
-}
-
 @keyframes atmosphereSettle {
   0% {
     opacity: 0;
@@ -281,8 +260,7 @@
     color: LinkText;
   }
 
-  .primaryLink:focus-visible,
-  .secondaryLink:focus-visible {
+  .primaryLink:focus-visible {
     outline-color: Highlight;
   }
 }

@@ -1,25 +1,23 @@
 import type { Metadata } from 'next';
 
-import NewsletterConfirmationStudy, {
-    ConfirmationFixtureKey
-} from '@components/newsletter-confirmation/newsletter-confirmation-study';
+import NewsletterConfirmationStudy from '@components/newsletter-confirmation/newsletter-confirmation-study';
+import {
+    ConfirmationSearchParams,
+    resolveConfirmationFixture
+} from '@components/newsletter-confirmation/resolve-confirmation-fixture';
 
 export const metadata: Metadata = {
     title: 'Newsletter confirmation | Cloud City',
     description: 'Bounded local synthetic study for the Cloud City newsletter confirmation experience.'
 };
 
-const isFixtureKey = (value: string | undefined): value is ConfirmationFixtureKey =>
-    value === 'confirmed' || value === 'unknown' || value === 'invalid';
-
 const NewsletterConfirmationPage = async ({
     searchParams
 }: {
-    searchParams: Promise<{ state?: string | string[] }>;
+    searchParams: Promise<ConfirmationSearchParams>;
 }) => {
     const params = await searchParams;
-    const requestedState = Array.isArray(params.state) ? params.state[0] : params.state;
-    const fixture: ConfirmationFixtureKey = isFixtureKey(requestedState) ? requestedState : 'unknown';
+    const fixture = resolveConfirmationFixture(params);
 
     return <NewsletterConfirmationStudy fixture={fixture} />;
 };

@@ -6,37 +6,26 @@ jest.mock('next/dynamic', () => ({
 }));
 
 import NewsletterConfirmationStudy from '@components/newsletter-confirmation/newsletter-confirmation-study';
+import { resolveConfirmationFixture } from '@components/newsletter-confirmation/resolve-confirmation-fixture';
 
 describe('NewsletterConfirmationStudy', () => {
     it.each([
-        ['confirmed', 'Confirmed', "You'll receive emails about future Cloud City events.", 'Return home'],
-        ['unknown', 'Email confirmation', "We can't verify your subscription status from this page.", 'Return to signup'],
-        ['invalid', 'Confirmation link unavailable', 'This link is invalid or has expired.', 'Return to signup']
-    ] as const)('renders the %s synthetic fixture without provider work', (fixture, heading, body, primaryAction) => {
+        ['confirmed', 'Confirmed', "You're on the list! You'll receive emails about future Cloud City events.", 'Return home', '/'],
+        ['unknown', 'Unverified', "We can't verify your subscription status from this page. Check your inbox for a confirmation email. If you haven't received one, you can try signing up again.", 'Return to signup', '/#sign-up'],
+        ['invalid', 'Invalid', 'This confirmation link is invalid or has expired. You can try signing up again.', 'Return to signup', '/#sign-up']
+    ] as const)('renders the %s synthetic fixture without provider work', (fixture, heading, body, primaryAction, href) => {
         render(<NewsletterConfirmationStudy fixture={fixture} />);
 
         expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();
         expect(screen.getByText(body, { exact: false })).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: primaryAction })).toHaveAttribute(
-            'href',
-            fixture === 'confirmed' ? '/' : '/#sign-up'
-        );
+        expect(screen.getByRole('link', { name: primaryAction })).toHaveAttribute('href', href);
+        expect(screen.getAllByRole('link')).toHaveLength(1);
         expect(document.querySelector(`[data-fixture-state="${fixture}"]`)).toBeInTheDocument();
     });
 
-    it('renders the confirmed state with the approved short heading', () => {
-        render(<NewsletterConfirmationStudy fixture="confirmed" />);
-
-        expect(screen.getByRole('heading', { name: 'Confirmed' })).toBeInTheDocument();
-    });
-
-    it('keeps unknown and invalid fixtures pointed at the existing signup entry', () => {
-        const { rerender } = render(<NewsletterConfirmationStudy fixture="unknown" />);
-
-        expect(screen.getByRole('link', { name: 'Return to signup' })).toHaveAttribute('href', '/#sign-up');
-        expect(screen.getByRole('link', { name: 'Return home' })).toHaveAttribute('href', '/');
-
-        rerender(<NewsletterConfirmationStudy fixture="invalid" />);
-        expect(screen.getByRole('link', { name: 'Return to signup' })).toHaveAttribute('href', '/#sign-up');
+    it('defaults arbitrary query parameters to the safe unverified fixture', () => {
+        expect(resolveConfirmationFixture({ status: 'confirmed' })).toBe('unknown');
+        expect(resolveConfirmationFixture({ outcome: 'invalid' })).toBe('unknown');
+        expect(resolveConfirmationFixture({ state: 'unexpected' })).toBe('unknown');
     });
 });

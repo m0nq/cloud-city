@@ -12,32 +12,26 @@ type ConfirmationFixture = {
     heading: string;
     primaryHref: string;
     primaryLabel: string;
-    secondaryHref?: string;
-    secondaryLabel?: string;
 };
 
 export const CONFIRMATION_FIXTURES: Record<ConfirmationFixtureKey, ConfirmationFixture> = {
     confirmed: {
-        body: "You'll receive emails about future Cloud City events.",
+        body: "You're on the list! You'll receive emails about future Cloud City events.",
         heading: 'Confirmed',
         primaryHref: '/',
         primaryLabel: 'Return home'
     },
     unknown: {
-        body: "We can't verify your subscription status from this page. Check your inbox first. If you haven't received a confirmation email, you can return to the signup form to try again.",
-        heading: 'Email confirmation',
+        body: "We can't verify your subscription status from this page. Check your inbox for a confirmation email. If you haven't received one, you can try signing up again.",
+        heading: 'Unverified',
         primaryHref: '/#sign-up',
-        primaryLabel: 'Return to signup',
-        secondaryHref: '/',
-        secondaryLabel: 'Return home'
+        primaryLabel: 'Return to signup'
     },
     invalid: {
-        body: 'This link is invalid or has expired. You can return to the signup form to try again.',
-        heading: 'Confirmation link unavailable',
+        body: 'This confirmation link is invalid or has expired. You can try signing up again.',
+        heading: 'Invalid',
         primaryHref: '/#sign-up',
-        primaryLabel: 'Return to signup',
-        secondaryHref: '/',
-        secondaryLabel: 'Return home'
+        primaryLabel: 'Return to signup'
     }
 };
 
@@ -71,7 +65,6 @@ const ConfirmationGeometry = (): ReactNode => (
 
 const NewsletterConfirmationStudy = ({ fixture }: NewsletterConfirmationStudyProps): ReactNode => {
     const content = CONFIRMATION_FIXTURES[fixture];
-    const isInvalid = fixture === 'invalid';
 
     return (
         <main
@@ -88,25 +81,13 @@ const NewsletterConfirmationStudy = ({ fixture }: NewsletterConfirmationStudyPro
                     <h1
                         id="confirmation-heading"
                         className={`${styles.heading} ${fixture === 'confirmed' ? styles.confirmedHeading : ''}`}>
-                        {isInvalid ? (
-                            <>
-                                <span className={styles.headingLine}>Confirmation link</span>
-                                <span className={styles.headingLine}>unavailable</span>
-                            </>
-                        ) : (
-                            content.heading
-                        )}
+                        {content.heading}
                     </h1>
                     <p className={styles.body}>{content.body}</p>
                     <div className={styles.actions}>
                         <Link className={styles.primaryLink} href={content.primaryHref}>
                             {content.primaryLabel}
                         </Link>
-                        {content.secondaryHref && content.secondaryLabel && (
-                            <Link className={styles.secondaryLink} href={content.secondaryHref}>
-                                {content.secondaryLabel}
-                            </Link>
-                        )}
                     </div>
                 </div>
             </section>
