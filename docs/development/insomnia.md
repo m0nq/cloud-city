@@ -56,6 +56,49 @@ versioned development contract, evaluate a separate Git Sync or redacted
 export change rather than copying secrets or relying on undocumented local
 state.
 
+## Authenticated diagnostic requests
+
+Use an authenticated Insomnia request only for an explicitly approved,
+read-only diagnostic. Before sending, verify both the selected project/private
+environment and the collection environment, then verify the resolved endpoint
+and HTTP method. An environment name or request name is not a substitute for
+that readback.
+
+In the request's Headers panel:
+
+- use the literal header name required by the provider, such as `api-key`;
+- bind the value to the private secret variable or vault reference;
+- keep the header enabled and remove blank or duplicate diagnostic rows;
+- do not use a placeholder such as `header` as the header name.
+
+Use Bulk Edit or reopen the request to confirm that the mapping persisted. A
+transient value shown while editing is not sufficient evidence that the
+runtime will send it. When variable resolution is uncertain, point a
+synthetic request at a loopback fixture and verify the fixture's received
+method, path, header name and exact synthetic credential equality before using
+a real endpoint. Keep the synthetic value in a separate scratch context or
+literal request field; never send a real vault value to the fixture.
+
+Classify the readback explicitly:
+
+- **configured** — selected environment, saved URL/method and persisted header
+  mapping;
+- **transmitted** — sanitized client evidence that the intended header was
+  constructed;
+- **received** — the loopback fixture's actual method, path, header name and
+  exact-value result;
+- **inferred** — any historical explanation derived from those observations.
+
+Restore the approved real request after a synthetic check and verify the
+restored mapping without sending it. A successful synthetic request proves the
+synthetic path, not the historical provider request or the private credential's
+resolution.
+
+For the live diagnostic, capture only the sanitized request classification,
+UTC timestamp, status, provider error and correlation ID. Do not inspect or
+export raw secret values, use screenshots as credential evidence, or retry an
+ambiguous request without reconciling the saved request and environment state.
+
 ## Troubleshooting
 
 - A local request that cannot connect usually means the fixture is not running
