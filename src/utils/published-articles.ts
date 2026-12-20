@@ -1,4 +1,4 @@
-import type { Post } from '@data-types/types';
+import type { ArticlePost } from '@data-types/types';
 
 export const articleSlug = (value: unknown): string | null => {
     if (typeof value !== 'string') return null;
@@ -12,12 +12,12 @@ export const articleSlug = (value: unknown): string | null => {
     }
 };
 
-export const isPublishedArticle = (post: Partial<Post> | null | undefined): boolean =>
+export const isPublishedArticle = (post: Partial<ArticlePost> | null | undefined): boolean =>
     Boolean(
         post && Number.isInteger(post.databaseId) && (post.databaseId || 0) > 0 &&
         post.status === 'publish' && post.hasPassword === false &&
         articleSlug(post.slug) &&
-        typeof post.title === 'string' && post.title.trim() &&
+        (typeof post.title === 'string' || post.title === null) &&
         Array.isArray(post.categories?.nodes) && post.categories.nodes.some(term => term?.slug === 'blog') &&
         Array.isArray(post.tags?.nodes) && post.tags.nodes.some(term => term?.slug === 'cloud-city')
     );

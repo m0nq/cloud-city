@@ -8,6 +8,7 @@ import { PageInfo } from '@data-types/types';
 import { QueryString } from '@data-types/types';
 import { DataResponse } from '@data-types/types';
 import { Post } from '@data-types/types';
+import type { ArticlePost } from '@data-types/types';
 
 const getWordPressApiUrl = (): string => {
     const wordpressApiUrl = process.env.WORDPRESS_API_URL?.trim();
@@ -201,7 +202,7 @@ const getArticleData = async (query: string, variables: Record<string, unknown>)
 
 export const getArticleList = async (
     cursor: CursorInfo = {}
-): Promise<{ nodes: Post[]; pageInfo: PageInfo }> => {
+): Promise<{ nodes: ArticlePost[]; pageInfo: PageInfo }> => {
     if (cursor.after && cursor.before) throw new Error('Invalid article cursor');
     const query = `query WPArticleList($first: Int, $last: Int, $after: String, $before: String) {
       posts(
@@ -238,7 +239,7 @@ export const getArticleList = async (
     return posts;
 };
 
-export const getArticleBySlug = async (slug: string): Promise<Post | null> => {
+export const getArticleBySlug = async (slug: string): Promise<ArticlePost | null> => {
     const query = `query WPArticle($slug: ID!) {
       post(id: $slug, idType: SLUG) {
         ${articleFields}

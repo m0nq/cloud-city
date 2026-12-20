@@ -34,7 +34,10 @@ const unrelatedArticle = {
     tags: { nodes: [{ name: 'Other', slug: 'other' }] }
 };
 const draftArticle = { ...secondArticle, databaseId: 2182, slug: 'synthetic-draft', status: 'draft' };
-const untitledArticle = { ...secondArticle, databaseId: 2184, slug: 'synthetic-untitled', title: null };
+const untitledArticle = {
+    ...secondArticle, databaseId: 2184, slug: 'synthetic-untitled', title: null,
+    content: '<p>Synthetic untitled article detail.</p>'
+};
 const protectedArticle = {
     ...secondArticle, databaseId: 2185, slug: 'synthetic-protected', hasPassword: true,
     title: null, date: null, categories: null, tags: null, content: null

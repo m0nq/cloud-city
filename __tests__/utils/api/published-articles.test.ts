@@ -41,15 +41,16 @@ it('preserves decoded WordPress titles as text in both views', async () => {
     expect((await getPublishedArticle(titled.slug))?.title).toBe(titled.title);
 });
 
-it('skips untitled and password protected posts without breaking the feed', async () => {
+it('gives untitled posts a fallback and excludes password protected posts', async () => {
     const untitled = { ...article, title: null };
     const protectedPost = { ...article, hasPassword: true, title: null, date: null, categories: null, tags: null };
     (getArticleList as jest.Mock).mockResolvedValueOnce({ nodes: [untitled, protectedPost, second], pageInfo });
-    expect((await getPublishedArticles()).articles.map(post => post.slug)).toEqual(['another-article']);
-    for (const post of [untitled, protectedPost]) {
-        (getArticleBySlug as jest.Mock).mockResolvedValueOnce(post);
-        await expect(getPublishedArticle(article.slug)).resolves.toBeNull();
-    }
+    expect((await getPublishedArticles()).articles.map(post => [post.slug, post.title])).toEqual([
+        [article.slug, 'Untitled article'], [second.slug, second.title]
+    ]);
+    (getArticleBySlug as jest.Mock).mockResolvedValueOnce(untitled).mockResolvedValueOnce(protectedPost);
+    await expect(getPublishedArticle(article.slug)).resolves.toMatchObject({ title: 'Untitled article', content: article.content });
+    await expect(getPublishedArticle(article.slug)).resolves.toBeNull();
 });
 
 it.each([null, { ...article, status: 'draft' }, { ...article, tags: { nodes: [] } },

@@ -88,6 +88,8 @@ export type Post = {
     };
 };
 
+export type ArticlePost = Omit<Post, 'title'> & { title: string | null };
+
 // export interface Props {
 //     params?: { id: string };
 //     searchParams?: { [key: string]: string | string[] | undefined };

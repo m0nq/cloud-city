@@ -14,6 +14,7 @@ it('accepts every published article with the Cloud City tag and Blog category', 
     expect(isPublishedArticle(article)).toBe(true);
     expect(isPublishedArticle({ ...article, databaseId: 2180, slug: 'another-article' })).toBe(true);
     expect(isPublishedArticle({ ...article, status: 'draft' })).toBe(false);
+    expect(isPublishedArticle({ ...article, title: null })).toBe(true);
     expect(isPublishedArticle({ ...article, hasPassword: true })).toBe(false);
     expect(isPublishedArticle({ ...article, tags: { nodes: [{ name: 'Other', slug: 'other' }] } })).toBe(false);
     expect(isPublishedArticle({ ...article, categories: { nodes: [{ name: 'Events', slug: 'events' }] } })).toBe(false);
