@@ -7,7 +7,7 @@ let state = 'populated';
 // The slug and content are synthetic. The database ID matches the designated article.
 const designatedArticle = {
     databaseId: 2179,
-    slug: 'synthetic-after-the-last-call',
+    slug: 'synthetic-after-the-last-call-🎉',
     status: 'publish',
     title: 'After the Last Call—Post-Sober Parties and the Celebratory Lifestyle',
     date: '2026-12-10T12:00:00Z',

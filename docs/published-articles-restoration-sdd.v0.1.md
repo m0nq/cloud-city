@@ -16,7 +16,7 @@ The public Articles page lists the published WordPress post **After the Last Cal
 ## Design
 
 1. Look up post 2179 by database ID. Accept only the matching ID with published status and a valid slug and title. The owner’s designation determines eligibility, so a missing tag or category cannot hide this article. Adding another article requires an explicit eligibility change.
-2. Render the card and its sanitized excerpt using the returned slug. Keep editorial links outside the article link. Resolve detail routes against that same approved post, sanitize the content, and return not found for other slugs or unpublished posts. Reject malformed content and already-decoded route parameters that still contain percent escapes.
+2. Render the card and its sanitized excerpt using the returned slug. Keep editorial links outside the article link. Resolve detail routes against that same approved post, sanitize the content, and return not found for other slugs or unpublished posts. Reject malformed content and double-encoded route parameters while accepting canonical Unicode slugs.
 3. Show the existing empty state for a missing or ineligible post. Show an accessible, non-disclosing unavailable state for HTTP, GraphQL, or malformed-response failures. Preserve the existing revalidation interval.
 4. Leave event queries, CMS content, configuration, consent, and release settings unchanged.
 

@@ -10,7 +10,7 @@ for (const viewport of [
         await page.goto('/blog');
         await expect(page.getByRole('heading', { name: 'Articles', exact: true })).toBeVisible();
         const article = page.getByRole('link', { name: /After the Last Call/ });
-        await expect(article).toHaveAttribute('href', '/blog/synthetic-after-the-last-call');
+        await expect(article).toHaveAttribute('href', '/blog/synthetic-after-the-last-call-%F0%9F%8E%89');
         await expect(page.getByRole('link', { name: 'Synthetic source' })).toBeVisible();
         await expect(page.getByRole('link', { name: /Synthetic Other Article/ })).toHaveCount(0);
         const accessibility = await new AxeBuilder({ page })

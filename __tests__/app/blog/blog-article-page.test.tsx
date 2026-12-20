@@ -50,6 +50,17 @@ describe('blog/[article]/page', () => {
         expect(getPost).not.toHaveBeenCalled();
     });
 
+    it('opens a canonical encoded Unicode route parameter', async () => {
+        (getPost as jest.Mock).mockResolvedValueOnce({ ...article, slug: 'party-🎉' });
+        render(<>{await renderArticle('party-%F0%9F%8E%89')}</>);
+        expect(screen.getByRole('heading', { name: article.title })).toBeInTheDocument();
+    });
+
+    it('rejects a double-encoded Unicode route parameter', async () => {
+        await expect(renderArticle('party-%25F0%259F%258E%2589')).rejects.toThrow('NEXT_NOT_FOUND');
+        expect(getPost).not.toHaveBeenCalled();
+    });
+
     it('renders the matching published article', async () => {
         (getPost as jest.Mock).mockResolvedValueOnce(article);
         render(<>{await renderArticle()}</>);
