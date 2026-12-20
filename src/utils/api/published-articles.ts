@@ -1,4 +1,5 @@
 import moment from 'moment';
+import sanitizeHtml from 'sanitize-html';
 
 import type { CursorInfo, PageInfo, Post } from '@data-types/types';
 import { getArticleBySlug, getArticleList } from '@utils/api/wp-actions';
@@ -6,6 +7,13 @@ import { sanitizeContent } from '@utils/html-sanitizer';
 import { articleSlug, isPublishedArticle } from '@utils/published-articles';
 
 export type PublishedArticle = Post & { displayDate: string };
+
+// WordPress renders titles as HTML. Return text for React to escape when it renders.
+const articleTitleText = (title: string): string => sanitizeHtml(title, {
+    allowedTags: [],
+    allowedAttributes: {},
+    textFilter: text => text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+});
 
 const validateArticle = (post: Post): void => {
     if (
@@ -25,6 +33,7 @@ const prepareArticle = (post: Post): PublishedArticle => {
     if (!date.isValid()) throw new Error('Failed to fetch data');
     return {
         ...post,
+        title: articleTitleText(post.title),
         excerpt: sanitizeContent(post.excerpt || ''),
         displayDate: date.format('MMMM Do, YYYY')
     };

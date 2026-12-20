@@ -33,6 +33,14 @@ it('looks up each article by its slug and checks its eligibility', async () => {
     expect(getArticleBySlug).toHaveBeenCalledWith('another-article');
 });
 
+it('renders WordPress title entities and markup as plain text in both views', async () => {
+    const titled = { ...article, title: 'Dance &amp; Listen &#8212; &#8217; <em>together</em>' };
+    (getArticleList as jest.Mock).mockResolvedValueOnce({ nodes: [titled], pageInfo });
+    (getArticleBySlug as jest.Mock).mockResolvedValueOnce(titled);
+    expect((await getPublishedArticles()).articles[0].title).toBe('Dance & Listen — ’ together');
+    expect((await getPublishedArticle(titled.slug))?.title).toBe('Dance & Listen — ’ together');
+});
+
 it.each([null, { ...article, status: 'draft' }, { ...article, tags: { nodes: [] } },
     { ...article, categories: { nodes: [] } }, { ...article, slug: 'different' }])(
     'rejects missing, unrelated, or unpublished detail', async post => {
