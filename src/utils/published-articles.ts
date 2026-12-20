@@ -1,7 +1,5 @@
 import type { Post } from '@data-types/types';
 
-export const publishedArticleId = 2179;
-
 export const articleSlug = (value: unknown): string | null => {
     if (typeof value !== 'string') return null;
     try {
@@ -16,9 +14,10 @@ export const articleSlug = (value: unknown): string | null => {
 
 export const isPublishedArticle = (post: Partial<Post> | null | undefined): boolean =>
     Boolean(
-        post?.databaseId === publishedArticleId &&
+        post && Number.isInteger(post.databaseId) && (post.databaseId || 0) > 0 &&
         post.status === 'publish' &&
         articleSlug(post.slug) &&
-        typeof post.title === 'string' &&
-        post.title.trim()
+        typeof post.title === 'string' && post.title.trim() &&
+        Array.isArray(post.categories?.nodes) && post.categories.nodes.some(term => term?.slug === 'blog') &&
+        Array.isArray(post.tags?.nodes) && post.tags.nodes.some(term => term?.slug === 'cloud-city')
     );

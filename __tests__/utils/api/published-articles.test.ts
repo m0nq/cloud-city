@@ -1,42 +1,56 @@
-import { getPublishedArticle } from '@/utils/api/published-articles';
-import { getPost } from '@/utils/api/wp-actions';
+import { getPublishedArticle, getPublishedArticles } from '@/utils/api/published-articles';
+import { getArticleBySlug, getArticleList } from '@/utils/api/wp-actions';
 
-jest.mock('@/utils/api/wp-actions', () => ({ getPost: jest.fn() }));
+jest.mock('@/utils/api/wp-actions', () => ({ getArticleBySlug: jest.fn(), getArticleList: jest.fn() }));
 
 const article = {
-    databaseId: 2179,
-    slug: 'after-the-last-call',
-    status: 'publish',
-    title: 'After the Last Call—Post-Sober Parties and the Celebratory Lifestyle',
-    date: '2026-12-10T00:00:00',
-    content: '<p>Article content.</p>',
-    excerpt: '<p>Hello</p><script>alert(1)</script>'
+    databaseId: 2179, slug: 'after-the-last-call', status: 'publish',
+    title: 'After the Last Call', date: '2026-12-10T00:00:00',
+    content: '<p>Article content.</p>', excerpt: '<p>Hello</p><script>alert(1)</script>',
+    categories: { nodes: [{ name: 'Blog', slug: 'blog' }] },
+    tags: { nodes: [{ name: 'Cloud City', slug: 'cloud-city' }] }
 };
+const second = { ...article, databaseId: 2180, slug: 'another-article', title: 'Another Article' };
+const pageInfo = { hasNextPage: true, endCursor: 'end', hasPreviousPage: false, startCursor: 'start' };
 
 beforeEach(() => jest.clearAllMocks());
 
-it('loads only the designated post and sanitizes its excerpt', async () => {
-    (getPost as jest.Mock).mockResolvedValueOnce(article);
-    const result = await getPublishedArticle();
-    expect(getPost).toHaveBeenCalledWith('2179', 'DATABASE_ID');
-    expect(result?.displayDate).toBe('December 10th, 2026');
-    expect(result?.excerpt).toBe('<p>Hello</p>');
+it('returns all eligible articles and preserves pagination without loading their full content', async () => {
+    (getArticleList as jest.Mock).mockResolvedValueOnce({
+        nodes: [article, second, { ...article, status: 'draft' }, { ...article, tags: { nodes: [] } }], pageInfo
+    });
+    const result = await getPublishedArticles({ after: 'cursor' });
+    expect(getArticleList).toHaveBeenCalledWith({ after: 'cursor' });
+    expect(result.articles.map(post => post.slug)).toEqual(['after-the-last-call', 'another-article']);
+    expect(result.articles[0].excerpt).toBe('<p>Hello</p>');
+    expect(result.articles[0].displayDate).toBe('December 10th, 2026');
+    expect(result.pageInfo).toEqual(pageInfo);
 });
 
-it.each([{}, { ...article, databaseId: 2180 }, { ...article, status: 'draft' }])(
-    'does not return a missing, different, or unpublished post',
-    async post => {
-        (getPost as jest.Mock).mockResolvedValueOnce(post);
-        await expect(getPublishedArticle()).resolves.toBeNull();
+it('looks up each article by its slug and checks its eligibility', async () => {
+    (getArticleBySlug as jest.Mock).mockResolvedValueOnce(second);
+    await expect(getPublishedArticle('another-article')).resolves.toMatchObject({ slug: 'another-article', databaseId: 2180 });
+    expect(getArticleBySlug).toHaveBeenCalledWith('another-article');
+});
+
+it.each([null, { ...article, status: 'draft' }, { ...article, tags: { nodes: [] } },
+    { ...article, categories: { nodes: [] } }, { ...article, slug: 'different' }])(
+    'rejects missing, unrelated, or unpublished detail', async post => {
+        (getArticleBySlug as jest.Mock).mockResolvedValueOnce(post);
+        await expect(getPublishedArticle('after-the-last-call')).resolves.toBeNull();
     }
 );
 
-it('rejects an incomplete response', async () => {
-    (getPost as jest.Mock).mockResolvedValueOnce({ ...article, status: undefined });
-    await expect(getPublishedArticle()).rejects.toThrow('Failed to fetch data');
+it.each([undefined, null, 42, ''])('rejects malformed article content %s', async content => {
+    (getArticleBySlug as jest.Mock).mockResolvedValueOnce({ ...article, content });
+    await expect(getPublishedArticle('after-the-last-call')).rejects.toThrow('Failed to fetch data');
 });
 
-it.each([undefined, null, 42, ''])('rejects missing or malformed article content %s', async content => {
-    (getPost as jest.Mock).mockResolvedValueOnce({ ...article, content });
-    await expect(getPublishedArticle()).rejects.toThrow('Failed to fetch data');
-});
+it.each([{ ...article, status: undefined }, { ...article, tags: undefined }, { ...article, date: null }, null])(
+    'treats incomplete provider records as an error', async post => {
+        (getArticleList as jest.Mock).mockResolvedValueOnce({ nodes: [post], pageInfo });
+        await expect(getPublishedArticles()).rejects.toThrow('Failed to fetch data');
+        (getArticleBySlug as jest.Mock).mockResolvedValueOnce(post);
+        if (post !== null) await expect(getPublishedArticle('after-the-last-call')).rejects.toThrow('Failed to fetch data');
+    }
+);

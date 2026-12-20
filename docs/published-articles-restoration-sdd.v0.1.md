@@ -4,31 +4,29 @@ Specification for [CLO-225](https://linear.app/cloud-city-fest/issue/CLO-225/web
 
 ## Outcome
 
-The public Articles page lists the published WordPress post **After the Last Call—Post-Sober Parties and the Celebratory Lifestyle**, identified by the owner as post ID 2179. Its card opens the matching article. No other post is eligible.
+The public Articles page lists every published WordPress post with the `cloud-city` tag and `blog` category. Each card opens its own full article. The owner’s example is **After the Last Call—Post-Sober Parties and the Celebratory Lifestyle**, post ID 2179. Future eligible posts appear without a code change.
 
 ## Evidence and open questions
 
 - The public Articles page returned HTTP 200 with “Soon...” and a stale cache header during the initial inspection.
 - The previous blog query supplied the string `"null"` as absent cursors and the name `"Cloud City"` as a tag ID. It also treated missing GraphQL data as an empty result. These are local defects. Their contribution to the production symptom remains unverified.
-- [WPGraphQL documents database-ID lookups](https://github.com/wp-graphql/wp-graphql/blob/main/plugins/wp-graphql/docs/posts-and-pages.md#single-post-by-database-id). The [content schema](https://github.com/wp-graphql/wp-graphql/blob/main/plugins/wp-graphql/src/Type/InterfaceType/ContentNode.php) exposes the post slug and status.
-- The owner supplied the post ID and title. The live post status, slug, taxonomy, provider response, deployed revision, and cache behavior remain unverified. Direct production CMS reads require scoped approval.
+- [WPGraphQL connection arguments](https://github.com/wp-graphql/wp-graphql/blob/main/plugins/wp-graphql/src/Type/Connection/PostObjects.php) support publication status, tag slugs, and category slugs. [Term connection arguments](https://github.com/wp-graphql/wp-graphql/blob/main/plugins/wp-graphql/src/Type/Connection/TermObjects.php) support slug filtering.
+- The owner supplied the example ID and title. The live post status, slug, taxonomy, provider response, deployed revision, and cache behavior remain unverified. Direct production CMS reads require scoped approval.
 
 ## Design
 
-1. Look up post 2179 by database ID. Accept only the matching ID with published status and a valid slug and title. The owner’s designation determines eligibility, so a missing tag or category cannot hide this article. Adding another article requires an explicit eligibility change.
-2. Render the card and its sanitized excerpt using the returned slug. Keep editorial links outside the article link. Resolve detail routes against that same approved post, sanitize the content, and return not found for other slugs or unpublished posts. Reject malformed content and double-encoded route parameters while accepting canonical Unicode slugs.
-3. Show the existing empty state for a missing or ineligible post. Show an accessible, non-disclosing unavailable state for HTTP, GraphQL, or malformed-response failures. Preserve the existing revalidation interval.
+1. Query published posts by tag slug and category slug, newest first. Bind pagination cursors as GraphQL variables, with absent cursors passed as null. Render at most 100 cards per page and provide older and newer links when available.
+2. Check publication status, taxonomy, identity, and slug on both list and detail responses. Resolve each detail route by slug and sanitize its full content. Reject unrelated or unpublished posts and unsafe or double-encoded route parameters. Keep sanitized editorial excerpt links outside the article link.
+3. Show the existing empty state for an empty feed and a non-disclosing, accessible unavailable state for HTTP, GraphQL, or malformed-response failures. Preserve the 60-second revalidation interval. Routes beyond the first prerendered page remain available on demand.
 4. Leave event queries, CMS content, configuration, consent, and release settings unchanged.
 
 ## Verification
 
-- Use focused tests for the ID lookup, publication and identity checks, safe rendering, malformed responses, and direct-route rejection.
-- Exercise the populated loopback fixture in desktop and mobile browser tests, including keyboard navigation and accessibility checks. Run the repository lint, typecheck, unit, build, and browser gates on the candidate.
-- A production-mode loopback check observed the unavailable state after a synthetic HTTP-200 GraphQL error and recovery after revalidation. The existing 60-second interval remains unchanged.
+- Use focused tests for bound queries, multiple eligible posts, excluded posts, pagination, safe rendering, malformed responses, and direct-route rejection.
+- Exercise desktop and mobile navigation, keyboard use, accessibility, and pagination with the synthetic loopback fixture. Run the repository lint, typecheck, unit, build, and browser gates on the candidate.
 - [Next.js documents](https://nextjs.org/docs/app/api-reference/file-conventions/not-found#not-found) that streamed not-found responses can retain HTTP 200. Browser checks require the not-found UI and `noindex` metadata, allowing HTTP 404 or a streamed 200.
-- Establish the production cause with separately approved, minimal read-only CMS evidence. After separately approved release, verify the public list and real article link without mutation.
-- Two controlled loopback comparisons used 10 warm-up and 100 alternating measured requests per implementation. The baseline returned zero articles with a simulated invalid-cursor response, at 0.20–0.26 ms median and 0.32–0.50 ms p95. The candidate returned one article at 0.24–0.32 ms median and 0.37–0.58 ms p95. These paths perform different work, so the numbers do not establish a speedup or predict production latency.
-- The single-ID lookup avoids fetching and filtering a feed for this requirement. No tenfold runtime improvement has been established.
+- Establish the production cause with separately approved, minimal read-only CMS evidence. After separately approved release, verify the public list and real article links without mutation.
+- Earlier loopback comparisons used different workloads and did not establish a tenfold speedup. This change fetches article metadata for the list and full content only for the selected detail. Production latency remains unmeasured.
 
 ## Boundaries
 

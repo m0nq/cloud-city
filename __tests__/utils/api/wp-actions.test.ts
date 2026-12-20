@@ -165,37 +165,61 @@ describe('wp-actions', () => {
         await expect(getPost('event-slug')).resolves.toEqual({});
     });
 
-    it('looks up the designated article by database ID and requests publication metadata', async () => {
+    it('requests a published, taxonomy-filtered article page with bound cursors', async () => {
+        const pageInfo = { hasNextPage: true, endCursor: 'end', hasPreviousPage: false, startCursor: 'start' };
         (global.fetch as jest.Mock).mockResolvedValueOnce(
-            createJsonResponse({ data: { post: { databaseId: 2179, status: 'publish', slug: 'after-the-last-call' } } })
+            createJsonResponse({ data: { posts: { nodes: [], pageInfo } } })
         );
-        const { getPost } = await import('@/utils/api/wp-actions');
-        await getPost('2179', 'DATABASE_ID');
+        const { getArticleList } = await import('@/utils/api/wp-actions');
+        await expect(getArticleList({ after: 'cursor"} injected' })).resolves.toEqual({ nodes: [], pageInfo });
         const [, init] = (global.fetch as jest.Mock).mock.calls[0] as [string, RequestInit];
         const body = JSON.parse(String(init.body));
-        expect(body.variables).toEqual({ uri: '2179' });
-        expect(body.query).toContain('post(id: $uri, idType: DATABASE_ID)');
-        for (const field of ['databaseId', 'status', 'slug', 'excerpt(format: RENDERED)']) {
+        expect(body.variables).toEqual({ first: 100, last: null, after: 'cursor"} injected', before: null });
+        expect(body.query).not.toContain('cursor"} injected');
+        expect(body.query).toContain('status: PUBLISH');
+        expect(body.query).toContain('tagSlugIn: ["cloud-city"]');
+        expect(body.query).toContain('categoryName: "blog"');
+        expect(body.query).not.toContain('content(format: RENDERED)');
+    });
+
+    it('requests the full article and its eligibility metadata by bound slug', async () => {
+        (global.fetch as jest.Mock).mockResolvedValueOnce(
+            createJsonResponse({ data: { post: { databaseId: 2180, slug: 'another' } } })
+        );
+        const { getArticleBySlug } = await import('@/utils/api/wp-actions');
+        await expect(getArticleBySlug('another')).resolves.toEqual({ databaseId: 2180, slug: 'another' });
+        const [, init] = (global.fetch as jest.Mock).mock.calls[0] as [string, RequestInit];
+        const body = JSON.parse(String(init.body));
+        expect(body.variables).toEqual({ slug: 'another' });
+        expect(body.query).toContain('post(id: $slug, idType: SLUG)');
+        for (const field of ['status', 'slug', 'content(format: RENDERED)', 'categories', 'tags']) {
             expect(body.query).toContain(field);
         }
     });
 
-    it('rejects GraphQL errors in single-post responses', async () => {
-        (global.fetch as jest.Mock).mockResolvedValueOnce(
-            createJsonResponse({ data: { post: null }, errors: [{ message: 'private provider detail' }] })
-        );
-        const { getPost } = await import('@/utils/api/wp-actions');
-        await expect(getPost('2179', 'DATABASE_ID')).rejects.toThrow('Failed to fetch data');
-    });
-
-    it.each([{ data: {} }, { data: { post: false } }, { data: { post: [] } }, { data: { post: {} } }])(
-        'rejects a malformed single-post response',
-        async response => {
+    it.each([{ data: {} }, { data: { post: false } }, { data: { post: [] } }, { data: { post: {} } },
+        { data: { post: null }, errors: [{ message: 'private provider detail' }] }])(
+        'rejects malformed or GraphQL-error article responses', async response => {
             (global.fetch as jest.Mock).mockResolvedValueOnce(createJsonResponse(response));
-            const { getPost } = await import('@/utils/api/wp-actions');
-            await expect(getPost('2179', 'DATABASE_ID')).rejects.toThrow('Failed to fetch data');
+            const { getArticleBySlug } = await import('@/utils/api/wp-actions');
+            await expect(getArticleBySlug('another')).rejects.toThrow('Failed to fetch data');
         }
     );
+
+    it('rejects malformed article connections', async () => {
+        (global.fetch as jest.Mock).mockResolvedValueOnce(createJsonResponse({ data: { posts: { nodes: [] } } }));
+        const { getArticleList } = await import('@/utils/api/wp-actions');
+        await expect(getArticleList()).rejects.toThrow('Failed to fetch data');
+    });
+
+    it('paginates backwards with a last and before cursor', async () => {
+        const pageInfo = { hasNextPage: true, endCursor: 'end', hasPreviousPage: false, startCursor: 'start' };
+        (global.fetch as jest.Mock).mockResolvedValueOnce(createJsonResponse({ data: { posts: { nodes: [], pageInfo } } }));
+        const { getArticleList } = await import('@/utils/api/wp-actions');
+        await getArticleList({ before: 'cursor' });
+        const [, init] = (global.fetch as jest.Mock).mock.calls[0] as [string, RequestInit];
+        expect(JSON.parse(String(init.body)).variables).toEqual({ first: null, last: 100, after: null, before: 'cursor' });
+    });
 
     it('keeps untrusted detail-route input out of the GraphQL document', async () => {
         const untrustedUri = 'unit-tests"} query Injected { secret } #';

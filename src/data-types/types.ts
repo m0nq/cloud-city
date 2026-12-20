@@ -70,6 +70,13 @@ export type Post = {
     categories?: {
         nodes: {
             name: string;
+            slug?: string | null;
+        }[];
+    };
+    tags?: {
+        nodes: {
+            name: string;
+            slug?: string | null;
         }[];
     };
     eventsFields?: {

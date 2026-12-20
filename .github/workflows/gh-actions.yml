@@ -138,7 +138,7 @@ jobs:
               run: |
                   set -euo pipefail
                   corepack pnpm exec playwright test e2e/clo-171-relationship.spec.ts e2e/published-articles.spec.ts --config=playwright.config.ts --reporter=line,json
-                  node scripts/assert-playwright-report.mjs "${PLAYWRIGHT_JSON_OUTPUT_NAME}" 11 \
+                  node scripts/assert-playwright-report.mjs "${PLAYWRIGHT_JSON_OUTPUT_NAME}" 12 \
                     'preserves relationship geometry' \
                     'supports keyboard disclosure' \
                     'recovers Original 01 motion' \
@@ -147,8 +147,9 @@ jobs:
                     'navigates canonical event links' \
                     'reports applicable A/AA axe' \
                     'proves the browser interception' \
-                    'opens the designated published article' \
-                    'returns not found for other article slugs'
+                    'opens multiple published articles' \
+                    'returns not found for ineligible or missing article slugs' \
+                    'navigates older and newer article pages'
             - name: Upload synthetic browser evidence
               if: always()
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
