@@ -15,8 +15,8 @@ The public Articles page lists every published WordPress post with the `cloud-ci
 
 ## Design
 
-1. Query published posts by tag slug and category slug, newest first. Bind pagination cursors as GraphQL variables, with absent cursors passed as null. Render at most 100 cards per page and provide older and newer links when available.
-2. Check publication status, taxonomy, identity, and slug on both list and detail responses. Resolve each detail route by slug and sanitize its full content. Reject unrelated or unpublished posts and unsafe or double-encoded route parameters. Keep sanitized editorial excerpt links outside the article link.
+1. Query published posts without a password by tag slug and category slug, newest first. Bind pagination cursors as GraphQL variables, with absent cursors passed as null. Render at most 100 cards per page and provide older and newer links when available.
+2. Check publication status, password protection, taxonomy, identity, and slug on both list and detail responses. Skip untitled posts individually. Resolve each detail route by slug and sanitize its full content. Reject unrelated or unpublished posts and unsafe or double-encoded route parameters. Render the title returned by WPGraphQL as React text, and keep sanitized editorial excerpt links outside the article link.
 3. Show the existing empty state for an empty feed and a non-disclosing, accessible unavailable state for HTTP, GraphQL, or malformed-response failures. Preserve the 60-second revalidation interval. Routes beyond the first prerendered page remain available on demand.
 4. Leave event queries, CMS content, configuration, consent, and release settings unchanged.
 

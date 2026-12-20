@@ -169,6 +169,7 @@ const articleFields = `
     databaseId
     slug
     status
+    hasPassword
     title(format: RENDERED)
     date
     uri
@@ -207,6 +208,7 @@ export const getArticleList = async (
         first: $first, last: $last, after: $after, before: $before
         where: {
           status: PUBLISH
+          hasPassword: false
           tagSlugIn: ["cloud-city"]
           categoryName: "blog"
           orderby: { field: DATE, order: DESC }

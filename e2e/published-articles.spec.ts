@@ -32,7 +32,7 @@ for (const viewport of [
 }
 
 test('returns not found for ineligible or missing article slugs', async ({ page }) => {
-    for (const slug of ['synthetic-unrelated-article', 'synthetic-draft', 'synthetic-event-article', 'missing-article']) {
+    for (const slug of ['synthetic-unrelated-article', 'synthetic-draft', 'synthetic-event-article', 'synthetic-untitled', 'synthetic-protected', 'missing-article']) {
         const response = await page.goto(`/blog/${slug}`);
         expect([200, 404]).toContain(response?.status());
         await expect(page.getByText('Article not found')).toBeVisible();

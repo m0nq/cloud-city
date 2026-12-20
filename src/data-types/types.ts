@@ -67,6 +67,7 @@ export type Post = {
     title: string;
     slug?: string | null;
     status?: string | null;
+    hasPassword?: boolean;
     categories?: {
         nodes: {
             name: string;

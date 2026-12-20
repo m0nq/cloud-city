@@ -4,6 +4,7 @@ const article = {
     databaseId: 2179,
     slug: 'after-the-last-call',
     status: 'publish',
+    hasPassword: false,
     title: 'After the Last Call',
     categories: { nodes: [{ name: 'Blog', slug: 'blog' }] },
     tags: { nodes: [{ name: 'Cloud City', slug: 'cloud-city' }] }
@@ -13,6 +14,7 @@ it('accepts every published article with the Cloud City tag and Blog category', 
     expect(isPublishedArticle(article)).toBe(true);
     expect(isPublishedArticle({ ...article, databaseId: 2180, slug: 'another-article' })).toBe(true);
     expect(isPublishedArticle({ ...article, status: 'draft' })).toBe(false);
+    expect(isPublishedArticle({ ...article, hasPassword: true })).toBe(false);
     expect(isPublishedArticle({ ...article, tags: { nodes: [{ name: 'Other', slug: 'other' }] } })).toBe(false);
     expect(isPublishedArticle({ ...article, categories: { nodes: [{ name: 'Events', slug: 'events' }] } })).toBe(false);
 });

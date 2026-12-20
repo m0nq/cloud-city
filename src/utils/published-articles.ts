@@ -15,7 +15,7 @@ export const articleSlug = (value: unknown): string | null => {
 export const isPublishedArticle = (post: Partial<Post> | null | undefined): boolean =>
     Boolean(
         post && Number.isInteger(post.databaseId) && (post.databaseId || 0) > 0 &&
-        post.status === 'publish' &&
+        post.status === 'publish' && post.hasPassword === false &&
         articleSlug(post.slug) &&
         typeof post.title === 'string' && post.title.trim() &&
         Array.isArray(post.categories?.nodes) && post.categories.nodes.some(term => term?.slug === 'blog') &&

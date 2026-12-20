@@ -177,6 +177,7 @@ describe('wp-actions', () => {
         expect(body.variables).toEqual({ first: 100, last: null, after: 'cursor"} injected', before: null });
         expect(body.query).not.toContain('cursor"} injected');
         expect(body.query).toContain('status: PUBLISH');
+        expect(body.query).toContain('hasPassword: false');
         expect(body.query).toContain('tagSlugIn: ["cloud-city"]');
         expect(body.query).toContain('categoryName: "blog"');
         expect(body.query).not.toContain('content(format: RENDERED)');
@@ -192,7 +193,7 @@ describe('wp-actions', () => {
         const body = JSON.parse(String(init.body));
         expect(body.variables).toEqual({ slug: 'another' });
         expect(body.query).toContain('post(id: $slug, idType: SLUG)');
-        for (const field of ['status', 'slug', 'content(format: RENDERED)', 'categories', 'tags']) {
+        for (const field of ['status', 'hasPassword', 'slug', 'content(format: RENDERED)', 'categories', 'tags']) {
             expect(body.query).toContain(field);
         }
     });

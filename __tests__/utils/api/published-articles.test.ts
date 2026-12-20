@@ -4,7 +4,7 @@ import { getArticleBySlug, getArticleList } from '@/utils/api/wp-actions';
 jest.mock('@/utils/api/wp-actions', () => ({ getArticleBySlug: jest.fn(), getArticleList: jest.fn() }));
 
 const article = {
-    databaseId: 2179, slug: 'after-the-last-call', status: 'publish',
+    databaseId: 2179, slug: 'after-the-last-call', status: 'publish', hasPassword: false,
     title: 'After the Last Call', date: '2026-12-10T00:00:00',
     content: '<p>Article content.</p>', excerpt: '<p>Hello</p><script>alert(1)</script>',
     categories: { nodes: [{ name: 'Blog', slug: 'blog' }] },
@@ -13,7 +13,7 @@ const article = {
 const second = { ...article, databaseId: 2180, slug: 'another-article', title: 'Another Article' };
 const pageInfo = { hasNextPage: true, endCursor: 'end', hasPreviousPage: false, startCursor: 'start' };
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => jest.resetAllMocks());
 
 it('returns all eligible articles and preserves pagination without loading their full content', async () => {
     (getArticleList as jest.Mock).mockResolvedValueOnce({
@@ -33,12 +33,23 @@ it('looks up each article by its slug and checks its eligibility', async () => {
     expect(getArticleBySlug).toHaveBeenCalledWith('another-article');
 });
 
-it('renders WordPress title entities and markup as plain text in both views', async () => {
-    const titled = { ...article, title: 'Dance &amp; Listen &#8212; &#8217; <em>together</em>' };
+it('preserves decoded WordPress titles as text in both views', async () => {
+    const titled = { ...article, title: 'Dance & Listen — ’ <studio>' };
     (getArticleList as jest.Mock).mockResolvedValueOnce({ nodes: [titled], pageInfo });
     (getArticleBySlug as jest.Mock).mockResolvedValueOnce(titled);
-    expect((await getPublishedArticles()).articles[0].title).toBe('Dance & Listen — ’ together');
-    expect((await getPublishedArticle(titled.slug))?.title).toBe('Dance & Listen — ’ together');
+    expect((await getPublishedArticles()).articles[0].title).toBe(titled.title);
+    expect((await getPublishedArticle(titled.slug))?.title).toBe(titled.title);
+});
+
+it('skips untitled and password protected posts without breaking the feed', async () => {
+    const untitled = { ...article, title: null };
+    const protectedPost = { ...article, hasPassword: true, title: null, date: null, categories: null, tags: null };
+    (getArticleList as jest.Mock).mockResolvedValueOnce({ nodes: [untitled, protectedPost, second], pageInfo });
+    expect((await getPublishedArticles()).articles.map(post => post.slug)).toEqual(['another-article']);
+    for (const post of [untitled, protectedPost]) {
+        (getArticleBySlug as jest.Mock).mockResolvedValueOnce(post);
+        await expect(getPublishedArticle(article.slug)).resolves.toBeNull();
+    }
 });
 
 it.each([null, { ...article, status: 'draft' }, { ...article, tags: { nodes: [] } },
@@ -54,7 +65,7 @@ it.each([undefined, null, 42, ''])('rejects malformed article content %s', async
     await expect(getPublishedArticle('after-the-last-call')).rejects.toThrow('Failed to fetch data');
 });
 
-it.each([{ ...article, status: undefined }, { ...article, tags: undefined }, { ...article, date: null }, null])(
+it.each([{ ...article, status: undefined }, { ...article, hasPassword: undefined }, { ...article, tags: undefined }, { ...article, date: null }, null])(
     'treats incomplete provider records as an error', async post => {
         (getArticleList as jest.Mock).mockResolvedValueOnce({ nodes: [post], pageInfo });
         await expect(getPublishedArticles()).rejects.toThrow('Failed to fetch data');

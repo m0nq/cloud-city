@@ -9,6 +9,7 @@ const designatedArticle = {
     databaseId: 2179,
     slug: 'synthetic-after-the-last-call-🎉',
     status: 'publish',
+    hasPassword: false,
     title: 'After the Last Call—Post-Sober Parties and the Celebratory Lifestyle',
     date: '2026-12-10T12:00:00Z',
     content: '<p>Synthetic designated article detail.</p>',
@@ -33,6 +34,11 @@ const unrelatedArticle = {
     tags: { nodes: [{ name: 'Other', slug: 'other' }] }
 };
 const draftArticle = { ...secondArticle, databaseId: 2182, slug: 'synthetic-draft', status: 'draft' };
+const untitledArticle = { ...secondArticle, databaseId: 2184, slug: 'synthetic-untitled', title: null };
+const protectedArticle = {
+    ...secondArticle, databaseId: 2185, slug: 'synthetic-protected', hasPassword: true,
+    title: null, date: null, categories: null, tags: null, content: null
+};
 const eventArticle = {
     ...secondArticle,
     databaseId: 2183,
@@ -49,12 +55,12 @@ const articlePosts = currentState => {
             content: `<p>Synthetic archive detail ${index}.</p>`
         }))
         : [];
-    return [designatedArticle, secondArticle, ...extra, unrelatedArticle, draftArticle, eventArticle];
+    return [designatedArticle, secondArticle, ...extra, unrelatedArticle, draftArticle, eventArticle, untitledArticle, protectedArticle];
 };
 
 const articlePage = (currentState, variables) => {
     const eligible = (currentState === 'empty' ? [] : articlePosts(currentState)).filter(post =>
-        post.status === 'publish' &&
+        post.status === 'publish' && !post.hasPassword &&
         post.categories.nodes.some(term => term.slug === 'blog') &&
         post.tags.nodes.some(term => term.slug === 'cloud-city')
     );
