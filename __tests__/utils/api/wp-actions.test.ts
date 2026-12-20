@@ -149,13 +149,53 @@ describe('wp-actions', () => {
         expect(body.query).toContain('height');
     });
 
-    it('getPost falls back to empty object when payload has no post', async () => {
-        (global.fetch as jest.Mock).mockResolvedValueOnce(createJsonResponse({ data: {} }));
+    it('getPost returns an empty object for a missing post', async () => {
+        (global.fetch as jest.Mock).mockResolvedValueOnce(createJsonResponse({ data: { post: null } }));
 
         const { getPost } = await import('@/utils/api/wp-actions');
 
         await expect(getPost('/missing-post')).resolves.toEqual({});
     });
+
+    it('preserves the existing slug lookup fallback', async () => {
+        (global.fetch as jest.Mock).mockResolvedValueOnce(
+            createJsonResponse({ data: {}, errors: [{ message: 'Synthetic provider error' }] })
+        );
+        const { getPost } = await import('@/utils/api/wp-actions');
+        await expect(getPost('event-slug')).resolves.toEqual({});
+    });
+
+    it('looks up the designated article by database ID and requests publication metadata', async () => {
+        (global.fetch as jest.Mock).mockResolvedValueOnce(
+            createJsonResponse({ data: { post: { databaseId: 2179, status: 'publish', slug: 'after-the-last-call' } } })
+        );
+        const { getPost } = await import('@/utils/api/wp-actions');
+        await getPost('2179', 'DATABASE_ID');
+        const [, init] = (global.fetch as jest.Mock).mock.calls[0] as [string, RequestInit];
+        const body = JSON.parse(String(init.body));
+        expect(body.variables).toEqual({ uri: '2179' });
+        expect(body.query).toContain('post(id: $uri, idType: DATABASE_ID)');
+        for (const field of ['databaseId', 'status', 'slug', 'excerpt(format: RENDERED)']) {
+            expect(body.query).toContain(field);
+        }
+    });
+
+    it('rejects GraphQL errors in single-post responses', async () => {
+        (global.fetch as jest.Mock).mockResolvedValueOnce(
+            createJsonResponse({ data: { post: null }, errors: [{ message: 'private provider detail' }] })
+        );
+        const { getPost } = await import('@/utils/api/wp-actions');
+        await expect(getPost('2179', 'DATABASE_ID')).rejects.toThrow('Failed to fetch data');
+    });
+
+    it.each([{ data: {} }, { data: { post: false } }, { data: { post: [] } }, { data: { post: {} } }])(
+        'rejects a malformed single-post response',
+        async response => {
+            (global.fetch as jest.Mock).mockResolvedValueOnce(createJsonResponse(response));
+            const { getPost } = await import('@/utils/api/wp-actions');
+            await expect(getPost('2179', 'DATABASE_ID')).rejects.toThrow('Failed to fetch data');
+        }
+    );
 
     it('keeps untrusted detail-route input out of the GraphQL document', async () => {
         const untrustedUri = 'unit-tests"} query Injected { secret } #';

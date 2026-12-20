@@ -127,9 +127,11 @@ export const getPosts = async (
     };
 };
 
-export const getPost = async (uri: string): Promise<Post> => {
+export const getPost = async (uri: string, idType: 'SLUG' | 'DATABASE_ID' = 'SLUG'): Promise<Post> => {
+    const lookupType = idType === 'DATABASE_ID' ? 'DATABASE_ID' : 'SLUG';
     const postQuery: QueryString = `query WPPostQuery($uri: ID!) {
-            post(id: $uri, idType: SLUG) {
+            post(id: $uri, idType: ${lookupType}) {
+                ${lookupType === 'DATABASE_ID' ? 'databaseId slug status excerpt(format: RENDERED)' : ''}
                 content(format: RENDERED)
                 date
                 featuredImage {
@@ -143,19 +145,35 @@ export const getPost = async (uri: string): Promise<Post> => {
                   }
                 }
                 title
-                eventsFields {
+                ${lookupType === 'SLUG' ? `eventsFields {
                   address
                   eventDateTime
                   ticketLink
                   heroBackgroundTone
-                }
+                }` : ''}
               }
             }`;
 
     const res = await getQuery(postQuery, uri);
 
-    const { data } = await res.json();
-    const post = data?.post || {};
+    let payload;
+    try {
+        payload = await res.json();
+    } catch {
+        throw new Error('Failed to fetch data');
+    }
+    if (lookupType === 'DATABASE_ID') {
+        const post = payload?.data?.post;
+        if (
+            !payload?.data ||
+            !Object.prototype.hasOwnProperty.call(payload.data, 'post') ||
+            (payload.errors !== undefined && (!Array.isArray(payload.errors) || payload.errors.length > 0)) ||
+            (post !== null && (typeof post !== 'object' || Array.isArray(post) || Object.keys(post).length === 0))
+        ) {
+            throw new Error('Failed to fetch data');
+        }
+    }
+    const post: Post = payload?.data?.post || {};
 
     // INTERCEPT AND SANITIZE: Strip the forced UTC timezone from WPGraphQL
     if (post?.eventsFields?.eventDateTime) {

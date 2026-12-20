@@ -65,6 +65,8 @@ export type Post = {
     };
     uri: string;
     title: string;
+    slug?: string | null;
+    status?: string | null;
     categories?: {
         nodes: {
             name: string;

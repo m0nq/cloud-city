@@ -1,8 +1,26 @@
 import http from 'node:http';
 
 const port = Number(process.env.CLO140_FIXTURE_PORT || 4318);
-const allowedStates = new Set(['empty', 'populated', 'delayed', 'failed']);
-let state = 'empty';
+const allowedStates = new Set(['empty', 'populated', 'delayed', 'failed', 'graphql-error', 'partial-error', 'malformed']);
+let state = 'populated';
+
+// The slug and content are synthetic. The database ID matches the designated article.
+const designatedArticle = {
+    databaseId: 2179,
+    slug: 'synthetic-after-the-last-call',
+    status: 'publish',
+    title: 'After the Last Call—Post-Sober Parties and the Celebratory Lifestyle',
+    date: '2026-12-10T12:00:00Z',
+    content: '<p>Synthetic designated article detail.</p>',
+    excerpt: '<p>A synthetic article excerpt.</p>',
+    featuredImage: null
+};
+const unrelatedArticle = {
+    ...designatedArticle,
+    databaseId: 2180,
+    slug: 'synthetic-other-article',
+    title: 'Synthetic Other Article'
+};
 
 const eventPosts = [
     {
@@ -128,23 +146,35 @@ const server = http.createServer(async (request, response) => {
         const payload = await parseRequestBody(request);
         const query = typeof payload.query === 'string' ? payload.query : '';
         const isDetailQuery = /\bpost\s*\(/u.test(query);
-
-        if (isDetailQuery) {
-            const requestedSlug = typeof payload.variables?.uri === 'string' ? payload.variables.uri : null;
-            const detailPost = eventPosts.find(post => eventSlug(post) === requestedSlug);
-            json(response, 200, { data: { post: detailPost ?? null } });
-            return;
-        }
-
         const requestedState = requestURL.searchParams.get('state');
         const requestState = allowedStates.has(requestedState) ? requestedState : state;
 
-        if (requestState === 'delayed') {
-            await new Promise(resolve => setTimeout(resolve, 1200));
-        }
-
+        if (requestState === 'delayed') await new Promise(resolve => setTimeout(resolve, 1200));
         if (requestState === 'failed') {
             json(response, 503, { errors: [{ message: 'Synthetic WordPress failure' }] });
+            return;
+        }
+        if (requestState === 'graphql-error' || requestState === 'partial-error') {
+            json(response, 200, {
+                ...(requestState === 'partial-error' ? { data: { post: designatedArticle } } : {}),
+                errors: [{ message: 'Synthetic provider detail' }]
+            });
+            return;
+        }
+        if (requestState === 'malformed') {
+            json(response, 200, { data: {} });
+            return;
+        }
+
+        if (isDetailQuery) {
+            const requestedSlug = typeof payload.variables?.uri === 'string' ? payload.variables.uri : null;
+            if (/idType:\s*DATABASE_ID/u.test(query)) {
+                const article = [designatedArticle, unrelatedArticle].find(post => String(post.databaseId) === requestedSlug);
+                json(response, 200, { data: { post: requestState === 'empty' ? null : article ?? null } });
+                return;
+            }
+            const detailPost = eventPosts.find(post => eventSlug(post) === requestedSlug);
+            json(response, 200, { data: { post: detailPost ?? null } });
             return;
         }
 
