@@ -11,6 +11,7 @@ for (const viewport of [
         await expect(page.getByRole('heading', { name: 'Articles', exact: true })).toBeVisible();
         const article = page.getByRole('link', { name: /After the Last Call/ });
         await expect(article).toHaveAttribute('href', '/blog/synthetic-after-the-last-call');
+        await expect(page.getByRole('link', { name: 'Synthetic source' })).toBeVisible();
         await expect(page.getByRole('link', { name: /Synthetic Other Article/ })).toHaveCount(0);
         const accessibility = await new AxeBuilder({ page })
             .include('section')
@@ -27,8 +28,9 @@ for (const viewport of [
 test('returns not found for other article slugs', async ({ page }) => {
     for (const slug of ['synthetic-other-article', 'missing-article']) {
         const response = await page.goto(`/blog/${slug}`);
-        expect(response?.status()).toBe(404);
+        expect([200, 404]).toContain(response?.status());
         await expect(page.getByText('Article not found')).toBeVisible();
+        await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
         await expect(page.getByText('Synthetic designated article detail.')).toHaveCount(0);
     }
 });

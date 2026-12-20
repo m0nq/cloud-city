@@ -45,6 +45,11 @@ describe('blog/[article]/page', () => {
         await expect(renderArticle('another-article')).rejects.toThrow('NEXT_NOT_FOUND');
     });
 
+    it('rejects a route parameter that is still percent encoded', async () => {
+        await expect(renderArticle('%61fter-the-last-call')).rejects.toThrow('NEXT_NOT_FOUND');
+        expect(getPost).not.toHaveBeenCalled();
+    });
+
     it('renders the matching published article', async () => {
         (getPost as jest.Mock).mockResolvedValueOnce(article);
         render(<>{await renderArticle()}</>);

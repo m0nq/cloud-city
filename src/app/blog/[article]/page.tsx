@@ -19,7 +19,7 @@ export const generateStaticParams = async (): Promise<{ article: string }[]> => 
 const BlogArticle = async ({ params }: { params: Promise<{ article: string }> }): Promise<ReactNode> => {
     const { article } = await params;
     const slug = articleSlug(article);
-    if (!slug) notFound();
+    if (!slug || slug !== article) notFound();
 
     let post;
     try {

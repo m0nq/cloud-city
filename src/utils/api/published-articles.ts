@@ -17,6 +17,7 @@ export const getPublishedArticle = async (): Promise<PublishedArticle | null> =>
         throw new Error('Failed to fetch data');
     }
     if (!isPublishedArticle(post)) return null;
+    if (typeof post.content !== 'string' || !post.content.trim()) throw new Error('Failed to fetch data');
     return {
         ...post,
         excerpt: sanitizeContent(post.excerpt || ''),

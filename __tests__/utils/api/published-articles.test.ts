@@ -9,6 +9,7 @@ const article = {
     status: 'publish',
     title: 'After the Last Call—Post-Sober Parties and the Celebratory Lifestyle',
     date: '2026-12-10T00:00:00',
+    content: '<p>Article content.</p>',
     excerpt: '<p>Hello</p><script>alert(1)</script>'
 };
 
@@ -32,5 +33,10 @@ it.each([{}, { ...article, databaseId: 2180 }, { ...article, status: 'draft' }])
 
 it('rejects an incomplete response', async () => {
     (getPost as jest.Mock).mockResolvedValueOnce({ ...article, status: undefined });
+    await expect(getPublishedArticle()).rejects.toThrow('Failed to fetch data');
+});
+
+it.each([undefined, null, 42, ''])('rejects missing or malformed article content %s', async content => {
+    (getPost as jest.Mock).mockResolvedValueOnce({ ...article, content });
     await expect(getPublishedArticle()).rejects.toThrow('Failed to fetch data');
 });

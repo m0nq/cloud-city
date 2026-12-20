@@ -14,6 +14,7 @@ const article = {
     status: 'publish',
     title: 'After the Last Call—Post-Sober Parties and the Celebratory Lifestyle',
     date: '2026-12-10T00:00:00Z',
+    content: '<p>Article content.</p>',
     excerpt: '<p>Celebrating together.</p>'
 };
 
@@ -42,5 +43,16 @@ describe('blog/page', () => {
         render(<>{await BlogPage()}</>);
         expect(screen.getByRole('alert')).toHaveTextContent('Articles are temporarily unavailable.');
         expect(screen.queryByText(/private provider detail/)).not.toBeInTheDocument();
+    });
+
+    it('keeps editorial excerpt links outside the article link', async () => {
+        (getPost as jest.Mock).mockResolvedValueOnce({
+            ...article,
+            excerpt: '<p>Read <a href="https://example.com">the source</a>.</p>'
+        });
+        const { container } = render(<>{await BlogPage()}</>);
+        expect(screen.getByRole('link', { name: /After the Last Call/ })).toHaveAttribute('href', '/blog/after-the-last-call');
+        expect(screen.getByRole('link', { name: 'the source' }).closest('a a')).toBeNull();
+        expect(container.querySelector('a a')).toBeNull();
     });
 });

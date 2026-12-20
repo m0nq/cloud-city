@@ -21,30 +21,30 @@ const Blog = async () => {
                         <p className={styles.errorCopy}>Please try again later.</p>
                     </div>
                 ) : article && slug ? (
-                    <Link href={'/blog/' + encodeURIComponent(slug)}>
-                        <div className={styles.blogCardContainer}>
-                            {article.featuredImage?.node?.sourceUrl && (
-                                <div className={styles.imageContainer}>
-                                    <Image
-                                        src={article.featuredImage.node.sourceUrl}
-                                        alt={article.featuredImage.node.altText || 'Blog featured image'}
-                                        className={styles.featuredImage}
-                                        width={280}
-                                        height={170}
-                                        loading="lazy"
-                                        quality={75}
-                                    />
-                                </div>
-                            )}
-                            <div className={styles.blogCardContent}>
-                                <div className={styles.blogDate}>
-                                    <p><span>&gt; </span>{article.displayDate}</p>
-                                </div>
-                                <h2 className={styles.h2}>{article.title}</h2>
-                                <div dangerouslySetInnerHTML={{ __html: article.excerpt || '' }} />
+                    <article className={styles.blogCardContainer}>
+                        {article.featuredImage?.node?.sourceUrl && (
+                            <div className={styles.imageContainer}>
+                                <Image
+                                    src={article.featuredImage.node.sourceUrl}
+                                    alt={article.featuredImage.node.altText || 'Blog featured image'}
+                                    className={styles.featuredImage}
+                                    width={280}
+                                    height={170}
+                                    loading="lazy"
+                                    quality={75}
+                                />
                             </div>
+                        )}
+                        <div className={styles.blogCardContent}>
+                            <div className={styles.blogDate}>
+                                <p><span>&gt; </span>{article.displayDate}</p>
+                            </div>
+                            <h2 className={styles.h2}>
+                                <Link href={'/blog/' + encodeURIComponent(slug)}>{article.title}</Link>
+                            </h2>
+                            <div dangerouslySetInnerHTML={{ __html: article.excerpt || '' }} />
                         </div>
-                    </Link>
+                    </article>
                 ) : (
                     <div>Soon...</div>
                 )}

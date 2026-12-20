@@ -46,6 +46,10 @@
 
         .h2 {
           @apply text-4xl font-normal font-subheading text-white/60 transition-colors duration-300;
+
+          &:hover, &:focus-within {
+            @apply text-white;
+          }
         }
 
         .blogDate {
@@ -53,13 +57,6 @@
         }
       }
 
-      &:hover {
-        .blogCardContent {
-          .h2 {
-            @apply text-white;
-          }
-        }
-      }
     }
   }
 }

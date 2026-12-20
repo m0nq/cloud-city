@@ -12,7 +12,7 @@ const designatedArticle = {
     title: 'After the Last Call—Post-Sober Parties and the Celebratory Lifestyle',
     date: '2026-12-10T12:00:00Z',
     content: '<p>Synthetic designated article detail.</p>',
-    excerpt: '<p>A synthetic article excerpt.</p>',
+    excerpt: '<p>A synthetic article excerpt. <a href="https://example.invalid/source">Synthetic source</a></p>',
     featuredImage: null
 };
 const unrelatedArticle = {
