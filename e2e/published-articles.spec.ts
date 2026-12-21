@@ -15,6 +15,10 @@ for (const viewport of [
         await expect(second).toHaveAttribute('href', '/blog/synthetic-other-article');
         await expect(page.getByRole('link', { name: 'Synthetic source' })).toHaveCount(3);
         await expect(page.getByRole('link', { name: /Synthetic Unrelated Article/ })).toHaveCount(0);
+        const firstCard = page.locator('article').filter({ has: page.getByRole('heading', { name: /After the Last Call/ }) });
+        await firstCard.getByRole('link', { name: /December 10th, 2026/ }).click();
+        await expect(page.getByRole('heading', { name: /After the Last Call/, level: 1 })).toBeVisible();
+        await page.goto('/blog');
         const accessibility = await new AxeBuilder({ page })
             .include('section')
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

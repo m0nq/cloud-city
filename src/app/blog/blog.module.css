@@ -36,6 +36,10 @@
         @apply w-[280px] h-[170px] rounded-3xl overflow-hidden flex-shrink-0 hidden
         md:block;
 
+        .imageLink {
+          @apply block h-full w-full;
+        }
+
         .featuredImage {
           @apply w-full h-full rounded-3xl object-cover;
         }
@@ -54,6 +58,10 @@
 
         .blogDate {
           @apply text-base text-pale-pink;
+
+          .dateLink {
+            @apply block;
+          }
         }
       }
 

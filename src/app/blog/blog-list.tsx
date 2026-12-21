@@ -22,27 +22,32 @@ const BlogList = ({ result }: { result?: Awaited<ReturnType<typeof getPublishedA
                 ) : result.articles.length ? result.articles.map(article => {
                     const slug = articleSlug(article.slug);
                     if (!slug) return null;
+                    const href = '/blog/' + encodeURIComponent(slug);
                     return (
                         <article className={styles.blogCardContainer} key={article.databaseId}>
                             {article.featuredImage?.node?.sourceUrl && (
                                 <div className={styles.imageContainer}>
-                                    <Image
-                                        src={article.featuredImage.node.sourceUrl}
-                                        alt={article.featuredImage.node.altText || 'Blog featured image'}
-                                        className={styles.featuredImage}
-                                        width={280}
-                                        height={170}
-                                        loading="lazy"
-                                        quality={75}
-                                    />
+                                    <Link href={href} className={styles.imageLink}>
+                                        <Image
+                                            src={article.featuredImage.node.sourceUrl}
+                                            alt={article.featuredImage.node.altText || 'Blog featured image'}
+                                            className={styles.featuredImage}
+                                            width={280}
+                                            height={170}
+                                            loading="lazy"
+                                            quality={75}
+                                        />
+                                    </Link>
                                 </div>
                             )}
                             <div className={styles.blogCardContent}>
                                 <div className={styles.blogDate}>
-                                    <p><span>&gt; </span>{article.displayDate}</p>
+                                    <Link href={href} className={styles.dateLink}>
+                                        <p><span>&gt; </span>{article.displayDate}</p>
+                                    </Link>
                                 </div>
                                 <h2 className={styles.h2}>
-                                    <Link href={'/blog/' + encodeURIComponent(slug)}>{article.title}</Link>
+                                    <Link href={href}>{article.title}</Link>
                                 </h2>
                                 <div dangerouslySetInnerHTML={{ __html: article.excerpt || '' }} />
                             </div>

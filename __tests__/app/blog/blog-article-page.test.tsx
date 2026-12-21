@@ -15,6 +15,7 @@ const renderArticle = (slug = article.slug) => BlogArticlePage({ params: Promise
 
 describe('blog/[article]/page', () => {
     beforeEach(() => jest.clearAllMocks());
+    afterEach(() => jest.restoreAllMocks());
 
     it('generates routes for each eligible article on the first page', async () => {
         (getPublishedArticles as jest.Mock).mockResolvedValueOnce({
@@ -25,7 +26,9 @@ describe('blog/[article]/page', () => {
 
     it('continues the build when the provider is unavailable', async () => {
         (getPublishedArticles as jest.Mock).mockRejectedValueOnce(new Error('provider failure'));
+        const error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
         await expect(generateStaticParams()).resolves.toEqual([]);
+        expect(error).toHaveBeenCalledWith('[blog/static-params] Article load failed (Error)');
     });
 
     it('returns not found for a missing or ineligible article', async () => {
@@ -51,8 +54,10 @@ describe('blog/[article]/page', () => {
 
     it('shows a safe error when the lookup fails', async () => {
         (getPublishedArticle as jest.Mock).mockRejectedValueOnce(new Error('private provider detail'));
+        const error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
         render(<>{await renderArticle()}</>);
         expect(screen.getByRole('alert')).toHaveTextContent('Article is temporarily unavailable.');
         expect(screen.queryByText(/private provider detail/)).not.toBeInTheDocument();
+        expect(error).toHaveBeenCalledWith('[blog/detail] Article load failed (Error)');
     });
 });

@@ -9,6 +9,7 @@ const renderPage = (direction: string, searchParams: Record<string, string | str
     BlogPage({ params: Promise.resolve({ direction }), searchParams: Promise.resolve(searchParams) });
 
 beforeEach(() => jest.clearAllMocks());
+afterEach(() => jest.restoreAllMocks());
 
 it('loads the requested page and offers navigation in both directions', async () => {
     (getPublishedArticles as jest.Mock).mockResolvedValueOnce({
@@ -18,6 +19,14 @@ it('loads the requested page and offers navigation in both directions', async ()
     expect(getPublishedArticles).toHaveBeenCalledWith({ after: 'cursor' });
     expect(screen.getByRole('link', { name: 'Newer articles' })).toHaveAttribute('href', '/blog/page/previous?before=start');
     expect(screen.getByRole('link', { name: 'Older articles' })).toHaveAttribute('href', '/blog/page/next?after=end');
+});
+
+it('shows a safe error and logs only the failure category when the page load fails', async () => {
+    (getPublishedArticles as jest.Mock).mockRejectedValueOnce(new Error('private provider detail'));
+    const error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    render(<>{await renderPage('next', { after: 'cursor' })}</>);
+    expect(screen.getByRole('alert')).toHaveTextContent('Articles are temporarily unavailable.');
+    expect(error).toHaveBeenCalledWith('[blog/pagination] Article load failed (Error)');
 });
 
 it.each([

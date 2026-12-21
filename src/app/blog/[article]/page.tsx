@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 
 import { getPublishedArticle, getPublishedArticles } from '@utils/api/published-articles';
 import { articleSlug } from '@utils/published-articles';
+import { logPublishedArticleFailure } from '@utils/published-article-failures';
 import { Article } from '@components/post/article';
 import { sanitizeContent } from '@utils/html-sanitizer';
 
@@ -13,7 +14,8 @@ export const generateStaticParams = async (): Promise<{ article: string }[]> => 
             const slug = articleSlug(article.slug);
             return slug ? [{ article: slug }] : [];
         });
-    } catch {
+    } catch (error) {
+        logPublishedArticleFailure('static-params', error);
         return [];
     }
 };
@@ -26,7 +28,8 @@ const BlogArticle = async ({ params }: { params: Promise<{ article: string }> })
     let post;
     try {
         post = await getPublishedArticle(slug);
-    } catch {
+    } catch (error) {
+        logPublishedArticleFailure('detail', error);
         return <div role="alert">Article is temporarily unavailable. Please try again later.</div>;
     }
     if (!post || articleSlug(post.slug) !== slug) notFound();
