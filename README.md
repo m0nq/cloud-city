@@ -238,21 +238,17 @@ part of this repository's onboarding contract. If a helper or launcher is
 unavailable or fails, diagnose the specific prerequisite and stop rather than
 silently bypassing the supported workflow.
 
-For a credential-free browser check, use the current
-[local fixture guidance](docs/development/insomnia.md) and the synthetic
-WordPress fixture. The essential shape is:
+For a credential-free browser check, use the current Playwright configuration.
+It owns the loopback fixture and application processes, injects the synthetic
+WordPress and MailerLite boundaries, and runs the accessibility suite. Do not
+start parallel preview processes when using this command:
 
 ```sh
-# Terminal A: keep the synthetic fixture running.
-CC_FIXTURE_PORT=4318 corepack pnpm exec node scripts/loopback-fixture-server.mjs
-
-# Terminal B: build and serve against loopback only.
-WORDPRESS_API_URL=http://127.0.0.1:4318/graphql \
-CC_API_KEY= GA4_MEASUREMENT_ID= NEXT_TELEMETRY_DISABLED=1 \
-corepack pnpm build
-WORDPRESS_API_URL=http://127.0.0.1:4318/graphql \
-CC_API_KEY= GA4_MEASUREMENT_ID= NEXT_TELEMETRY_DISABLED=1 \
-corepack pnpm exec next start --hostname 127.0.0.1 --port 3417
+CC_E2E_BASE_URL=http://127.0.0.1:3417 \
+CC_FIXTURE_URL=http://127.0.0.1:4318 \
+CC_E2E_MODE=production \
+CC_E2E_USE_EXISTING_BUILD=0 \
+corepack pnpm exec playwright test --config=playwright.config.ts
 ```
 
 Use only loopback data and stop the processes you start. This is synthetic QA,

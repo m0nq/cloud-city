@@ -100,4 +100,10 @@ describe('resolveAliasedEnv', () => {
             )
         ).toBe(descriptive);
     });
+
+    it('preserves the baseline whitespace-only port value for Node validation', () => {
+        expect(
+            resolveAliasedEnv({ CC_PORT: '   ' }, 'CC_PORT', 'LEGACY_PORT', '4318', numericValuesEquivalent)
+        ).toBe('   ');
+    });
 });
