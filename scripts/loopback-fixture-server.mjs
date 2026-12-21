@@ -1,6 +1,22 @@
 import http from 'node:http';
 
-const port = Number(process.env.CLO140_FIXTURE_PORT || 4318);
+const resolveAliasedEnv = (environment, descriptiveName, legacyName, defaultValue, equivalent = (left, right) => left === right) => {
+    const descriptiveValue = environment[descriptiveName];
+    const legacyValue = environment[legacyName];
+    const hasDescriptiveValue = descriptiveValue !== undefined && descriptiveValue !== '';
+    const hasLegacyValue = legacyValue !== undefined && legacyValue !== '';
+
+    if (!hasDescriptiveValue && !hasLegacyValue) return defaultValue;
+    if (!hasDescriptiveValue) return legacyValue;
+    if (!hasLegacyValue) return descriptiveValue;
+    if (!equivalent(descriptiveValue, legacyValue)) {
+        throw new Error(`Conflicting environment variables: ${descriptiveName} and ${legacyName}`);
+    }
+
+    return descriptiveValue;
+};
+
+const port = Number(resolveAliasedEnv(process.env, 'CC_FIXTURE_PORT', 'CLO140_FIXTURE_PORT', '4318'));
 const allowedStates = new Set(['empty', 'populated', 'delayed', 'failed', 'graphql-error', 'partial-error', 'malformed', 'articles-paged']);
 const allowedSignupStates = new Set(['success', 'failure', 'delayed-success']);
 let state = 'populated';
@@ -202,7 +218,7 @@ const server = http.createServer(async (request, response) => {
         return;
     }
 
-    if (requestURL.pathname.startsWith('/__clo140/state/')) {
+    if (requestURL.pathname.startsWith('/__cc_fixture/state/')) {
         const nextState = requestURL.pathname.split('/').at(-1);
         if (!allowedStates.has(nextState)) {
             json(response, 400, { ok: false, error: 'Unknown fixture state' });
@@ -214,7 +230,7 @@ const server = http.createServer(async (request, response) => {
         return;
     }
 
-    if (requestURL.pathname.startsWith('/__clo140/signup-state/')) {
+    if (requestURL.pathname.startsWith('/__cc_fixture/signup-state/')) {
         const nextSignupState = requestURL.pathname.split('/').at(-1);
         if (!allowedSignupStates.has(nextSignupState)) {
             json(response, 400, { ok: false, error: 'Unknown signup fixture state' });
@@ -227,7 +243,7 @@ const server = http.createServer(async (request, response) => {
         return;
     }
 
-    if (requestURL.pathname === '/__clo140/signup-requests') {
+    if (requestURL.pathname === '/__cc_fixture/signup-requests') {
         json(response, 200, { signupState, requests: signupRequests });
         return;
     }
@@ -298,7 +314,7 @@ const server = http.createServer(async (request, response) => {
 });
 
 server.listen(port, '127.0.0.1', () => {
-    console.log(`CLO-140 loopback WordPress fixture listening on http://127.0.0.1:${port}`);
+    console.log(`Cloud City loopback fixture listening on http://127.0.0.1:${port}`);
 });
 
 const shutdown = () => server.close(() => process.exit(0));

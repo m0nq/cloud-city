@@ -244,7 +244,7 @@ and its synthetic WordPress fixture. The essential shape is:
 
 ```sh
 # Terminal A: keep the synthetic fixture running.
-CLO140_FIXTURE_PORT=4318 corepack pnpm exec node scripts/clo-140-wordpress-fixture.mjs
+CC_FIXTURE_PORT=4318 corepack pnpm exec node scripts/loopback-fixture-server.mjs
 
 # Terminal B: build and serve against loopback only.
 WORDPRESS_API_URL=http://127.0.0.1:4318/graphql \

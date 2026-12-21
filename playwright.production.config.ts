@@ -1,11 +1,22 @@
 import { defineConfig, devices } from '@playwright/test';
+import { resolveAliasedEnv } from './scripts/env-alias';
 
-const publicBaseURL = process.env.CLO214_PUBLIC_BASE_URL || 'https://cloudcityfestival.com/';
-const negativeBaseURL = process.env.CLO214_NEGATIVE_BASE_URL || 'https://cirquitree.com/';
+const publicBaseURL = resolveAliasedEnv(
+    process.env,
+    'CC_PUBLIC_SMOKE_BASE_URL',
+    'CLO214_PUBLIC_BASE_URL',
+    'https://cloudcityfestival.com/'
+);
+const negativeBaseURL = resolveAliasedEnv(
+    process.env,
+    'CC_PUBLIC_SMOKE_NEGATIVE_BASE_URL',
+    'CLO214_NEGATIVE_BASE_URL',
+    'https://cirquitree.com/'
+);
 
 export default defineConfig({
     testDir: './e2e',
-    testMatch: 'clo-214-production-smoke.spec.ts',
+    testMatch: 'public-presentation-smoke.spec.ts',
     timeout: 30_000,
     expect: {
         timeout: 7_500
@@ -15,8 +26,8 @@ export default defineConfig({
     forbidOnly: true,
     retries: 0,
     reporter: [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
-    globalSetup: './scripts/clo-140-agents-setup.ts',
-    globalTeardown: './scripts/clo-140-agents-teardown.ts',
+    globalSetup: './scripts/agents-file-setup.ts',
+    globalTeardown: './scripts/agents-file-teardown.ts',
     use: {
         baseURL: publicBaseURL,
         colorScheme: 'dark',

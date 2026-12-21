@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { resolveAliasedEnv } from '../scripts/env-alias';
 
 for (const viewport of [
     { width: 1440, height: 900 },
@@ -49,9 +50,9 @@ test('returns not found for ineligible or missing article slugs', async ({ page 
 });
 
 test('navigates older and newer article pages', async ({ page, request }) => {
-    const fixture = process.env.CLO140_FIXTURE_URL || 'http://127.0.0.1:4318';
+    const fixture = resolveAliasedEnv(process.env, 'CC_FIXTURE_URL', 'CLO140_FIXTURE_URL', 'http://127.0.0.1:4318');
     try {
-        expect((await request.post(`${fixture}/__clo140/state/articles-paged`)).ok()).toBe(true);
+        expect((await request.post(`${fixture}/__cc_fixture/state/articles-paged`)).ok()).toBe(true);
         await page.goto('/blog/page/next?after=article-99');
         await expect(page.getByRole('link', { name: 'Synthetic Archive 98' })).toBeVisible();
         await page.getByRole('link', { name: 'Newer articles' }).click();
@@ -63,6 +64,6 @@ test('navigates older and newer article pages', async ({ page, request }) => {
         await expect(page.getByRole('heading', { name: 'Synthetic Archive 98', level: 1 })).toBeVisible();
         await expect(page.getByText('Synthetic archive detail 98.')).toBeVisible();
     } finally {
-        await request.post(`${fixture}/__clo140/state/populated`);
+        await request.post(`${fixture}/__cc_fixture/state/populated`);
     }
 });

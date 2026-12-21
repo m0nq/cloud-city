@@ -1,6 +1,6 @@
-import { filterUnexpectedConsoleErrors, isIntentionallyIntercepted } from './clo-214-production-smoke-diagnostics';
+import { filterUnexpectedConsoleErrors, isIntentionallyIntercepted } from './public-presentation-smoke-diagnostics';
 
-describe('CLO-214 production browser diagnostics', () => {
+describe('public presentation browser diagnostics', () => {
     test('classifies intercepted traffic without pending-abort bookkeeping', () => {
         expect(isIntentionallyIntercepted({ method: 'POST', url: 'https://www.cloudcityfestival.com/api/subscribe' })).toBe(
             true
