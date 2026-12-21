@@ -1,23 +1,5 @@
 import http from 'node:http';
-
-const resolveAliasedEnv = (environment, descriptiveName, legacyName, defaultValue, equivalent = (left, right) => left === right) => {
-    const descriptiveValue = environment[descriptiveName];
-    const legacyValue = environment[legacyName];
-    const hasDescriptiveValue = descriptiveValue !== undefined && descriptiveValue !== '';
-    const hasLegacyValue = legacyValue !== undefined && legacyValue !== '';
-
-    if (!hasDescriptiveValue && !hasLegacyValue) return defaultValue;
-    if (!hasDescriptiveValue) return legacyValue;
-    if (!hasLegacyValue) return descriptiveValue;
-    if (!equivalent(descriptiveValue, legacyValue)) {
-        throw new Error(`Conflicting environment variables: ${descriptiveName} and ${legacyName}`);
-    }
-
-    return descriptiveValue;
-};
-
-const numericValuesEquivalent = (descriptiveValue, legacyValue) =>
-    descriptiveValue === legacyValue || Number(descriptiveValue) === Number(legacyValue);
+import { numericValuesEquivalent, resolveAliasedEnv } from './env-alias.mjs';
 
 const port = Number(
     resolveAliasedEnv(process.env, 'CC_FIXTURE_PORT', 'CLO140_FIXTURE_PORT', '4318', numericValuesEquivalent)

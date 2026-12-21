@@ -49,9 +49,22 @@ const startFixture = (environment: Record<string, string>) => {
 const stopFixture = async (child: ChildProcess) => {
     if (child.exitCode === null) {
         child.kill('SIGTERM');
-        await new Promise<void>(resolve => child.once('exit', () => resolve()));
+        await new Promise<void>(resolve => child.once('close', () => resolve()));
     }
 };
+
+const waitForClose = (child: ChildProcess, timeoutMs = 5_000) =>
+    new Promise<number | null>((resolve, reject) => {
+        const timer = setTimeout(() => {
+            child.removeAllListeners('close');
+            reject(new Error('The conflicting fixture process did not exit; it may have bound a port.'));
+        }, timeoutMs);
+
+        child.once('close', code => {
+            clearTimeout(timer);
+            resolve(code);
+        });
+    });
 
 const waitForHealth = async (port: number, child: ChildProcess) => {
     for (let attempt = 0; attempt < 20; attempt += 1) {
@@ -92,11 +105,13 @@ describe('loopback fixture port aliases', () => {
             CC_FIXTURE_PORT: `${port}`,
             CLO140_FIXTURE_PORT: `${port + 1}`
         });
-        const [exitCode] = await new Promise<[number | null]>(resolve =>
-            child.once('exit', (code: number | null) => resolve([code]))
-        );
 
-        expect(exitCode).not.toBe(0);
-        expect(output()).toContain('Conflicting environment variables: CC_FIXTURE_PORT and CLO140_FIXTURE_PORT');
+        try {
+            const exitCode = await waitForClose(child);
+            expect(exitCode).not.toBe(0);
+            expect(output()).toContain('Conflicting environment variables: CC_FIXTURE_PORT and CLO140_FIXTURE_PORT');
+        } finally {
+            await stopFixture(child);
+        }
     });
 });
