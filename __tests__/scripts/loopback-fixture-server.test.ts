@@ -103,12 +103,11 @@ const waitForHealth = async (port: number, child: ChildProcess) => {
     throw new Error('The loopback fixture did not become healthy.');
 };
 
-describe('loopback fixture port aliases', () => {
-    it('starts with equivalent numeric representations before binding', async () => {
+describe('loopback fixture port configuration', () => {
+    it('starts with a descriptive numeric port before binding', async () => {
         const port = await allocatePort();
         const { child } = startFixture({
-            CC_FIXTURE_PORT: `${port}.0`,
-            CLO140_FIXTURE_PORT: `${port}`
+            CC_FIXTURE_PORT: `${port}.0`
         });
 
         try {
@@ -118,17 +117,13 @@ describe('loopback fixture port aliases', () => {
         }
     });
 
-    it('fails before binding when numeric aliases conflict', async () => {
+    it('fails before binding when the descriptive port is fractional', async () => {
         const port = await allocatePort();
-        const { child, output } = startFixture({
-            CC_FIXTURE_PORT: `${port}`,
-            CLO140_FIXTURE_PORT: `${port + 1}`
-        });
+        const { child } = startFixture({ CC_FIXTURE_PORT: `${port}.5` });
 
         try {
             const exitCode = await waitForClose(child);
             expect(exitCode).not.toBe(0);
-            expect(output()).toContain('Conflicting environment variables: CC_FIXTURE_PORT and CLO140_FIXTURE_PORT');
         } finally {
             await stopFixture(child);
         }

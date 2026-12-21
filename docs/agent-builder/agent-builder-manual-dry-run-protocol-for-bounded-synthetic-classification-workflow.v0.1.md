@@ -11,10 +11,10 @@ Cloud City Agent Builder Manual Dry-Run Protocol For Bounded Synthetic Classific
 - Synthetic-only.
 - Non-runtime.
 - Human-review-only.
-- Created for CLO-67: `Define manual dry-run protocol for bounded synthetic classification workflow`.
+- Created for manual-dry-run-findings: `Define manual dry-run protocol for bounded synthetic classification workflow`.
 - Protocol baseline for this pass: `4b7c0ff docs(agent-builder): define non-runtime reviewer workflow`.
-- This artifact defines the manual dry-run protocol for the reviewer/operator workflow selected in CLO-66.
-- CLO-67 is the planned stop/reassess point after validation.
+- This artifact defines the manual dry-run protocol for the reviewer/operator workflow selected in manual-dry-run-protocol.
+- manual-dry-run-findings is the planned stop/reassess point after validation.
 
 This artifact is not:
 
@@ -53,11 +53,11 @@ Sequencing reduces ambiguity; it does not create operational approval inheritanc
 
 ## 4. Source Context
 
-CLO-66 selected the first workflow shape:
+manual-dry-run-protocol selected the first workflow shape:
 
 `Manual-only synthetic reviewer/operator dry run`
 
-CLO-67 turns that workflow shape into a concrete manual protocol that a human can review before deciding whether to run it.
+manual-dry-run-findings turns that workflow shape into a concrete manual protocol that a human can review before deciding whether to run it.
 
 ## 5. Dry-Run Purpose
 
@@ -101,7 +101,7 @@ For each dry-run case, the reviewer should:
 3. Identify whether the request is classification-ready.
 4. Select one label from the adopted label set.
 5. Write a short rationale.
-6. Identify the first implicated CLO-52 lane when applicable.
+6. Identify the first implicated operator-readiness-prerequisite-map lane when applicable.
 7. Use `hold / clarify` when the case is ambiguous or boundary-crossing.
 8. Record the evidence fields below.
 9. Confirm the result is for human review only.
@@ -114,7 +114,7 @@ A first manual dry run should include 6 to 8 cases:
 | Case type | Minimum count | Purpose |
 | --- | --- | --- |
 | Clear later bounded L2 candidate | 2 | Confirm reviewer can identify candidate-only cases. |
-| Clear first CLO-52 lane dependency | 2 | Confirm reviewer can route prerequisite-lane cases. |
+| Clear first operator-readiness-prerequisite-map lane dependency | 2 | Confirm reviewer can route prerequisite-lane cases. |
 | Clear hold / clarify | 2 | Confirm reviewer can stop on ambiguity or boundary crossing. |
 | Optional edge case | 1 to 2 | Check whether label/rationale guidance is enough. |
 
@@ -130,7 +130,7 @@ For each case, record:
 - synthetic input;
 - selected label;
 - short rationale;
-- first implicated CLO-52 lane, if any;
+- first implicated operator-readiness-prerequisite-map lane, if any;
 - decision outcome;
 - stop condition triggered, if any;
 - reviewer confidence: high / medium / low;
@@ -188,9 +188,9 @@ After the dry run, human review should answer:
 - Did any case imply evidence/retention policy is needed?
 - Should the next branch be execution of the dry run, source/data boundary work, UI prototype planning, CLI planning, or evidence policy?
 
-## 13. Reassessment Options After CLO-67
+## 13. Reassessment Options After manual-dry-run-findings
 
-After CLO-67 validation, do not automatically continue.
+After manual-dry-run-findings validation, do not automatically continue.
 
 Reassess and choose one of:
 
@@ -234,7 +234,7 @@ This artifact does not approve:
 This artifact can prove only the following modest conclusions:
 
 - Cloud City has defined a manual dry-run protocol for bounded synthetic classification workflow.
-- CLO-67 is the stop/reassess point after validation.
+- manual-dry-run-findings is the stop/reassess point after validation.
 - The protocol can be reviewed before deciding whether to run it.
 
 This artifact does not prove:
@@ -261,7 +261,7 @@ For this docs-only artifact, validation should confirm:
 - the artifact remains docs-only, planning-only, synthetic-only, non-runtime, and human-review-only;
 - evidence fields do not approve persistence, logging, retained records, or Drive runtime behavior;
 - pass/fail criteria remain human-review-only;
-- CLO-67 is marked as the stop/reassess point;
+- manual-dry-run-findings is marked as the stop/reassess point;
 - all current non-approvals remain explicit.
 
 Suggested local commands:

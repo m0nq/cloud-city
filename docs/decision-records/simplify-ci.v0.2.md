@@ -1,4 +1,4 @@
-# CLO-215 — Simplify CI/CD v0.2
+# CI-simplification — Simplify CI/CD v0.2
 
 Status: accepted; the production baseline was delivered and qualified by run
 [#263](https://github.com/m0nq/cloud-city/actions/runs/48403901360) at the
@@ -10,7 +10,7 @@ protected human merge to `main`; the temporary Production reviewer and a
 separate post-merge deployment approval are not required.
 
 Provenance: Founder-approved SDD v0.2 and implementation envelope in
-[CLO-215](https://linear.app/cloud-city-fest/issue/CLO-215/web-simplify-cicd-for-reliable-solo-developer-delivery),
+the corresponding external work-item record,
 with candidate base `a9f68870ae34e0fc1270e400d818c17e9e174b4e` in PR #73.
 The exact candidate HEAD is intentionally resolved from the PR at review and
 handoff time so later amendments cannot leave a stale self-reference in this
@@ -93,9 +93,9 @@ mandatory production verification.
    reconcile historical reruns, skipped-smoke evidence and any uncertain
    release outcome before authorizing a transition. Do not treat a queued,
    active or historically ambiguous legacy release as cleared by this PR.
-3. CLO-207 owners resolve or explicitly disposition its remaining Vercel
+3. release-qualification-baseline owners resolve or explicitly disposition its remaining Vercel
    bypass-secret, security/version, managed-runtime, first-release and final
-   product-acceptance obligations. CLO-214 remains the historical CD intent
+   product-acceptance obligations. continuous-deployment remains the historical CD intent
    and implementation provenance; do not duplicate its incident recovery.
 4. A human explicitly authorizes one transition release. Keep the current
    Production reviewer in place for that release; no agent removes or approves
@@ -105,15 +105,15 @@ mandatory production verification.
    and actual public smoke. Expected first-release evidence is the exact
    merged SHA, Vercel deployment ID/SHA, runtime manifest, HTTP evidence,
    browser report with four checks, and terminal job conclusions.
-6. Reconcile that evidence in CLO-207 and obtain Founder acceptance. Only a
+6. Reconcile that evidence in release-qualification-baseline and obtain Founder acceptance. Only a
    separately authorized human may then remove the routine reviewer and close
-   or transfer CLO-214/207 obligations; the candidate does not perform those
+   or transfer continuous-deployment/207 obligations; the candidate does not perform those
    actions.
 
 This historical record did not itself authorize merge, deployment,
 provider-setting or credential changes, rollback, reviewer removal, or
 production activation. The accepted outcome and final evidence are recorded
-in CLO-215; exceptional operations remain separately human-governed.
+in CI-simplification; exceptional operations remain separately human-governed.
 
 ## Project-instruction provenance
 
@@ -126,9 +126,9 @@ coordination boundary, evaluation/recovery rules, UX/data governance, Drive
 responsibilities and prompt convention without copying all repository-local
 mechanics.
 
-[CC / Web project-instructions replacement v0.2](./clo-215-project-instructions-replacement.v0.2.md)
+[CC / Web project-instructions replacement v0.2](./project-instructions-replacement.v0.2.md)
 is 7,984 Unicode characters and 7,988 UTF-8 bytes, under the approved
 8,000-character limit.
 
 This v0.2 record supersedes the unqualified v0.1 implementation record; the
-CLO-214 record remains historical provenance.
+continuous-deployment record remains historical provenance.

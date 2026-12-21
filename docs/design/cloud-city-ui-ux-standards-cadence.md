@@ -118,7 +118,7 @@ Review for:
 - browser-visible behavior risks
 - mobile, responsive, and performance expectations
 
-This lane is awareness-only during CLO-20. It does not approve package changes, runtime changes, routing changes, or implementation changes.
+This lane is awareness-only during learning-cadence. It does not approve package changes, runtime changes, routing changes, or implementation changes.
 
 ### Testing, E2E, Accessibility Tooling, And Visual Evidence
 
@@ -287,7 +287,7 @@ Trend references should be rejected or held when they:
 
 ## Suggested Follow-Up Backlog Candidates
 
-CLO-20 does not create these tickets by itself. These are candidate follow-up issues for human review:
+learning-cadence does not create these tickets by itself. These are candidate follow-up issues for human review:
 
 1. Evaluate the value, scope, and authority boundaries for a future root-level `DESIGN.md`.
 2. Define whether Cloud City needs a lightweight design system, and what primitives or decisions would justify one.
@@ -338,10 +338,10 @@ For this docs-only artifact:
 - Review the rendered Markdown structure for one H1, ordered headings, readable sections, and meaningful links.
 - Confirm the diff is limited to the intended Markdown artifact.
 - Run `git diff --check` before concluding local validation.
-- Do not run or add UI, E2E, browser, package, dependency, or CI/CD changes for CLO-20.
+- Do not run or add UI, E2E, browser, package, dependency, or CI/CD changes for learning-cadence.
 
 ## Recommended Next Step
 
-Use this cadence as the CLO-20 repo artifact.
+Use this cadence as the learning-cadence repo artifact.
 
 Then decide whether to create the five follow-up Linear issues listed above, or keep them as backlog candidates until the next UI planning milestone.

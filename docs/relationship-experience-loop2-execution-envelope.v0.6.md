@@ -1,10 +1,10 @@
-# CLO-171 Loop 2 execution envelope v0.6
+# Relationship experience Loop 2 execution envelope v0.6
 
 ## Authorized scope
 
-Work only in `/Users/archimedes/Projects/cloud-city/mw-CLO-171-relationship-experience` on `mw/CLO-171-relationship-experience`, based on `6ef10e617006e8618e130ff84488a899c0501e86`.
+Work only in `/Users/archimedes/Projects/cloud-city/mw-relationship-experience` on `mw/relationship-experience`, based on `6ef10e617006e8618e130ff84488a899c0501e86`.
 
-The CLO-140 foundation remains separate at `/Users/archimedes/Projects/cloud-city/mw-CLO-140-playwright-foundation` (`428b5b37f7ad552215e8a52b8c78af7685a81585`). Preserve CLO-185 and all unrelated worktrees.
+The browser-testing-foundation foundation remains separate at `/Users/archimedes/Projects/cloud-city/mw-browser-testing-foundation-playwright-foundation` (`428b5b37f7ad552215e8a52b8c78af7685a81585`). Preserve unrelated-local-environment and all unrelated worktrees.
 
 ## Boundaries
 
@@ -28,12 +28,12 @@ The CLO-140 foundation remains separate at `/Users/archimedes/Projects/cloud-cit
 Synthetic preview:
 
 ```sh
-# Terminal A: existing CLO-140 loopback fixture
-cd /Users/archimedes/Projects/cloud-city/mw-CLO-140-playwright-foundation
-CLO140_FIXTURE_PORT=4318 node scripts/clo-140-wordpress-fixture.mjs
+# Terminal A: existing browser-testing-foundation loopback fixture
+cd /Users/archimedes/Projects/cloud-city/mw-browser-testing-foundation-playwright-foundation
+CC_FIXTURE_PORT=4318 node scripts/loopback-fixture-server.mjs
 
-# Terminal B: CLO-171 application
-cd /Users/archimedes/Projects/cloud-city/mw-CLO-171-relationship-experience
+# Terminal B: relationship-experience application
+cd /Users/archimedes/Projects/cloud-city/mw-relationship-experience
 export WORDPRESS_API_URL=http://127.0.0.1:4318/graphql
 export CC_API_KEY=
 export GA4_MEASUREMENT_ID=

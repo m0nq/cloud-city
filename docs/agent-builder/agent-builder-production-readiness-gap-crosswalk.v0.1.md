@@ -10,7 +10,7 @@ Cloud City Agent Builder Production-Readiness Gap Crosswalk v0.1.
 - Planning-only.
 - Draft for human review only.
 - Crosswalk artifact only.
-- Created for CLO-50: `Reconcile Agent Builder production-readiness gap after UI approval gate.`
+- Created for readiness-cross-domain-crosswalk: `Reconcile Agent Builder production-readiness gap after UI approval gate.`
 - Repo baseline for this drafting pass: `cf485b2 docs(agent-builder): add UI implementation approval gate (#58)`.
 
 This artifact maps what is complete now, what remains blocked, and what must be true before later bounded branches may advance.
@@ -32,13 +32,13 @@ This artifact is not:
 
 This artifact preserves standing boundary language and does not create a new authority decision.
 
-## 3. Verified Repo Baseline After CLO-47
+## 3. Verified Repo Baseline After repository-baseline-after-UI-gate
 
-- `cf485b2 docs(agent-builder): add UI implementation approval gate (#58)` is the current baseline for this CLO-50 drafting pass.
+- `cf485b2 docs(agent-builder): add UI implementation approval gate (#58)` is the current baseline for this readiness-cross-domain-crosswalk drafting pass.
 - `docs/agent-builder/decision-records/city-center-ui-implementation-approval-gate.v0.1.md` is now present as the explicit gate required before future UI implementation may begin.
 - The UI implementation gate is a planning checkpoint only. It does not start implementation and does not approve UI-5 by default.
 - The existing current-state reconciliation artifact records earlier readiness anchors through the prior stabilization chain.
-- This CLO-50 crosswalk does not rewrite that artifact; it records the post-CLO-47 baseline at `cf485b2`.
+- This readiness-cross-domain-crosswalk crosswalk does not rewrite that artifact; it records the post-repository-baseline-after-UI-gate baseline at `cf485b2`.
 - Earlier readiness anchors already recorded in that prior stabilization chain include:
   - `c0ad5b5 chore: update repo package manager to pnpm 11`
   - `76606a3 test(agent-builder): bind Event Readiness eval to spec`
@@ -82,7 +82,7 @@ Additional posture reminders preserved in this crosswalk:
 ### Governance And Reconciliation
 
 - The repo has a current-state reconciliation artifact for earlier readiness anchors in the prior stabilization chain.
-- This CLO-50 crosswalk adds the post-CLO-47 baseline without rewriting that earlier artifact.
+- This readiness-cross-domain-crosswalk crosswalk adds the post-repository-baseline-after-UI-gate baseline without rewriting that earlier artifact.
 - The production-readiness roadmap remains available as historical planning context rather than the current repo-facing status anchor.
 
 ### Deterministic Validation And L1.6 Evidence
@@ -114,7 +114,7 @@ Additional posture reminders preserved in this crosswalk:
 
 - UI-1 governance information architecture is documented.
 - UI-2 static mockup governance is documented.
-- CLO-47 added the UI implementation approval gate for UI-5 entry.
+- repository-baseline-after-UI-gate added the UI implementation approval gate for UI-5 entry.
 - Accessibility, review-lane, and future UI/tooling review aids exist in repo docs.
 
 ### Release And Operational Governance
@@ -172,7 +172,7 @@ Additional posture reminders preserved in this crosswalk:
 
 | Domain | Current state | Governed by | Blocked capabilities | Next evidence needed | Candidate follow-up card |
 | --- | --- | --- | --- | --- | --- |
-| Governance baseline and status reconciliation | Earlier reconciliation exists; this crosswalk adds the post-CLO-47 baseline | `docs/agent-builder/agent-builder-current-state-reconciliation.v0.1.md`; `docs/agent-builder/agent-builder-production-readiness-roadmap.v0.3.md` | Capability expansion by implication | Updated cross-domain map of complete vs blocked vs next evidence | New non-UI readiness card |
+| Governance baseline and status reconciliation | Earlier reconciliation exists; this crosswalk adds the post-repository-baseline-after-UI-gate baseline | `docs/agent-builder/agent-builder-current-state-reconciliation.v0.1.md`; `docs/agent-builder/agent-builder-production-readiness-roadmap.v0.3.md` | Capability expansion by implication | Updated cross-domain map of complete vs blocked vs next evidence | New non-UI readiness card |
 | Deterministic validation and L1.6 evidence | Present and meaningful, but human-review-only | `docs/agent-builder/l1.6-operator-readiness-review.md` | Operational use, runtime authority, UI readiness, source truth | Evidence composition showing what current validation can and cannot support in later branches | New non-UI readiness card |
 | CLI/operator and L2 readiness | L1.9 planning-only complete; no approved L2 workflow is verified in this crosswalk | `docs/agent-builder/decision-records/agent-builder-cli-operator-planning-governance.v0.1.md` | CLI/operator wiring, commands, L2 workflow | One bounded prerequisite map for L2/operator/runtime/source-data/Drive/release-operational sequencing | New non-UI readiness card |
 | Runtime/model-call readiness | Boundary record present; runtime remains blocked | `docs/agent-builder/decision-records/agent-builder-runtime-model-call-governance.v0.1.md` | Model calls, prompts, routes, tools, integrations, automation | Candidate runtime scope, prompt authority, input authority, retention/logging, release and operational separation | New non-UI readiness card |
@@ -180,12 +180,12 @@ Additional posture reminders preserved in this crosswalk:
 | Privacy/data readiness | Taxonomy and blocked classes are documented | `docs/agent-builder/decision-records/agent-builder-privacy-data-boundary-governance.v0.1.md` | Non-synthetic data use, redacted/public/personal/vendor/operational data handling | Clear dependency path for any later non-synthetic data review | New non-UI readiness card |
 | Drive behavior readiness | Boundary record present; Drive remains human context only | `docs/agent-builder/decision-records/agent-builder-drive-behavior-governance.v0.1.md` | Drive reads, writes, sync, OAuth, service accounts, automated reconciliation | Clear statement of whether any later branch even needs Drive behavior | New non-UI readiness card |
 | Auditability, retention, and records | Planning-level categories and non-retention rules are documented | `docs/agent-builder/decision-records/agent-builder-audit-log-records-retention-governance.v0.1.md` | Runtime logging, automated records, detailed retention schedules | Cross-domain view of what later branches would need to retain, if anything | New non-UI readiness card |
-| UI governance and implementation gate | UI-1, UI-2, and UI-5 entry gate exist | `docs/agent-builder/decision-records/city-center-ui-implementation-approval-gate.v0.1.md`; UI governance records | UI-3, UI-4, UI-5 implementation by implication | Exact later UI proposal scope tied to non-UI dependencies and preserved non-approvals | CLO-46 or CLO-48 later; not first |
+| UI governance and implementation gate | UI-1, UI-2, and UI-5 entry gate exist | `docs/agent-builder/decision-records/city-center-ui-implementation-approval-gate.v0.1.md`; UI governance records | UI-3, UI-4, UI-5 implementation by implication | Exact later UI proposal scope tied to non-UI dependencies and preserved non-approvals | UI-implementation-approval-gate or UI-quality-tooling-direction later; not first |
 | Release and rollback readiness | Planning-only governance exists | `docs/agent-builder/decision-records/agent-builder-release-rollback-governance.v0.1.md` | Release automation, rollback automation, maturity promotion by implication | Evidence composition that shows what later branches would need before a bounded release review | New non-UI readiness card |
 | Operational approval readiness | Planning-only governance exists | `docs/agent-builder/decision-records/agent-builder-operational-approval-governance.v0.1.md` | Operational approval, operational execution, authority to act | Explicit separation between runtime, release, and operational approval in later branch sequencing | New non-UI readiness card |
-| Root design authority | No root-level `DESIGN.md` was found in this repo during CLO-50 discovery | `docs/design/cloud-city-ui-ux-standards-cadence.md`; `docs/templates/cloud-city-ui-ux-review.template.md` | Root-level design authority by implication | Decision on whether Cloud City needs a root design authority artifact and what it would govern | CLO-45 |
-| Design-system readiness criteria | No design system authority artifact exists; standards cadence explicitly says it is not a design system | `docs/design/cloud-city-ui-ux-standards-cadence.md`; `docs/templates/cloud-city-ui-ux-review.template.md` | Token/component authority, design-system approval by implication | Lightweight criteria for when design-system work becomes justified | CLO-46 |
-| UI quality tooling direction | Repo already has a future Playwright direction record, but no implementation approval | `docs/decision-records/e2e-tooling-playwright-direction.md`; `docs/design/cloud-city-ui-ux-standards-cadence.md` | Playwright install, Storybook, Cypress activation, visual regression, browser automation, CI changes | Only useful if broader tool-selection criteria are still ambiguous beyond the accepted Playwright direction | CLO-48 |
+| Root design authority | No root-level `DESIGN.md` was found in this repo during readiness-cross-domain-crosswalk discovery | `docs/design/cloud-city-ui-ux-standards-cadence.md`; `docs/templates/cloud-city-ui-ux-review.template.md` | Root-level design authority by implication | Decision on whether Cloud City needs a root design authority artifact and what it would govern | DESIGN-scope-review |
+| Design-system readiness criteria | No design system authority artifact exists; standards cadence explicitly says it is not a design system | `docs/design/cloud-city-ui-ux-standards-cadence.md`; `docs/templates/cloud-city-ui-ux-review.template.md` | Token/component authority, design-system approval by implication | Lightweight criteria for when design-system work becomes justified | UI-implementation-approval-gate |
+| UI quality tooling direction | Repo already has a future Playwright direction record, but no implementation approval | `docs/decision-records/e2e-tooling-playwright-direction.md`; `docs/design/cloud-city-ui-ux-standards-cadence.md` | Playwright install, Storybook, Cypress activation, visual regression, browser automation, CI changes | Only useful if broader tool-selection criteria are still ambiguous beyond the accepted Playwright direction | UI-quality-tooling-direction |
 
 ## 8. Highest-Constraint Gaps And Why They Matter
 
@@ -236,7 +236,7 @@ The repo does not have a root-level `DESIGN.md`, does not have design-system rea
 - Least-privilege access, credential scope, retention, and records implications must be explicit.
 - Drive behavior must remain separate from runtime approval and source authority approval.
 
-### Before A UI Branch Beyond CLO-47 Can Advance
+### Before A UI Branch Beyond repository-baseline-after-UI-gate Can Advance
 
 - A separate implementation or prototype proposal must exist.
 - The proposal must identify exact surface, UI level, files, validation plan, manual QA plan, and preserved non-approvals.
@@ -263,9 +263,9 @@ Scoring scale:
 
 | Candidate branch | Production-readiness value | Governance safety | Reversibility | Authority-confusion risk | Usefulness for choosing next cards | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| CLO-45 — evaluate root-level `DESIGN.md` scope and authority | 2 | 4 | 5 | 3 | 3 | Useful because no root-level `DESIGN.md` exists, but it addresses design-authority ambiguity rather than the main non-UI readiness bottleneck. |
-| CLO-46 — define lightweight design-system readiness criteria | 2 | 4 | 4 | 3 | 3 | Useful because the standards cadence explicitly says it is not a design system, but this is still secondary to operator/runtime/source-data sequencing. |
-| CLO-48 — establish UI quality tool-selection criteria | 2 | 4 | 4 | 2 | 3 | Useful because Playwright direction alone does not define the full UI quality tool-selection model across accessibility checks, manual QA support, visual evidence, component review, E2E coverage, and regression detection. It is still not the immediate next card because broader non-UI readiness sequencing remains the tighter constraint. |
+| DESIGN-scope-review — evaluate root-level `DESIGN.md` scope and authority | 2 | 4 | 5 | 3 | 3 | Useful because no root-level `DESIGN.md` exists, but it addresses design-authority ambiguity rather than the main non-UI readiness bottleneck. |
+| UI-implementation-approval-gate — define lightweight design-system readiness criteria | 2 | 4 | 4 | 3 | 3 | Useful because the standards cadence explicitly says it is not a design system, but this is still secondary to operator/runtime/source-data sequencing. |
+| UI-quality-tooling-direction — establish UI quality tool-selection criteria | 2 | 4 | 4 | 2 | 3 | Useful because Playwright direction alone does not define the full UI quality tool-selection model across accessibility checks, manual QA support, visual evidence, component review, E2E coverage, and regression detection. It is still not the immediate next card because broader non-UI readiness sequencing remains the tighter constraint. |
 | New non-UI readiness card — bounded L2/operator/runtime/source-data/Drive/release-operational prerequisites | 5 | 4 | 5 | 2 | 5 | Highest leverage because it composes the already-landed governance records into one explicit next-branch gate and reduces cross-domain authority confusion. |
 
 ## 11. Recommended Next-Card Decision
@@ -274,7 +274,7 @@ Recommended next card: a new non-UI readiness card for bounded L2/operator/runti
 
 Why this is the strongest branch:
 
-- CLO-47 already established the UI implementation gate, so the immediate UI approval-boundary ambiguity has been reduced.
+- repository-baseline-after-UI-gate already established the UI implementation gate, so the immediate UI approval-boundary ambiguity has been reduced.
 - The repo already has meaningful design and tooling planning artifacts:
   - UI review template
   - UI/UX standards cadence
@@ -291,9 +291,9 @@ Why this is the strongest branch:
 
 Rejected as first move, but still plausible later:
 
-- CLO-45 is reasonable after the non-UI prerequisite map if root-level design authority still feels ambiguous.
-- CLO-46 is reasonable after the non-UI prerequisite map if repeated UI decisions are starting to need stable criteria.
-- CLO-48 is reasonable after the non-UI prerequisite map if Cloud City still needs a broader UI quality tool-selection model that connects accessibility checks, manual QA support, visual evidence, component review, E2E coverage, and regression detection.
+- DESIGN-scope-review is reasonable after the non-UI prerequisite map if root-level design authority still feels ambiguous.
+- UI-implementation-approval-gate is reasonable after the non-UI prerequisite map if repeated UI decisions are starting to need stable criteria.
+- UI-quality-tooling-direction is reasonable after the non-UI prerequisite map if Cloud City still needs a broader UI quality tool-selection model that connects accessibility checks, manual QA support, visual evidence, component review, E2E coverage, and regression detection.
 
 ## 12. Explicit Non-Approvals Preserved
 
@@ -336,9 +336,9 @@ This artifact does not approve:
 
 ## 13. What This Artifact Proves
 
-This artifact proves only that the repo now has a CLO-50 crosswalk that:
+This artifact proves only that the repo now has a readiness-cross-domain-crosswalk crosswalk that:
 
-- records the verified baseline after CLO-47
+- records the verified baseline after repository-baseline-after-UI-gate
 - maps what is complete now by readiness domain
 - maps what remains blocked now by readiness domain
 - identifies the highest-constraint gaps without creating new authority
@@ -376,7 +376,7 @@ This artifact is sufficient if it:
 
 - remains a crosswalk rather than a decision record
 - remains docs-only and planning-only
-- names the verified baseline after CLO-47
+- names the verified baseline after repository-baseline-after-UI-gate
 - preserves the current standing posture verbatim
 - separates complete domains from blocked domains
 - includes the required readiness-domain matrix
@@ -399,11 +399,11 @@ Stop and report if any of the following appears:
 
 ## 17. Recommended Next Action
 
-Use this crosswalk as the CLO-50 planning artifact for human review.
+Use this crosswalk as the readiness-cross-domain-crosswalk planning artifact for human review.
 
 If the crosswalk is accepted, the safest next planning move is:
 
 1. Create a new non-UI readiness card for bounded L2/operator/runtime/source-data/Drive/release-operational prerequisites.
 2. Keep that card planning-only.
 3. Preserve all standing non-approvals.
-4. Revisit CLO-45, CLO-46, and CLO-48 only after the non-UI prerequisite sequence is explicit enough to show whether design-authority, design-system, or tooling criteria are actually the next highest constraint.
+4. Revisit DESIGN-scope-review, UI-implementation-approval-gate, and UI-quality-tooling-direction only after the non-UI prerequisite sequence is explicit enough to show whether design-authority, design-system, or tooling criteria are actually the next highest constraint.

@@ -1,9 +1,8 @@
 import { expect, Page, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { spawn } from 'node:child_process';
-import { resolveAliasedEnv } from '../scripts/env-alias';
 
-const fixtureURL = resolveAliasedEnv(process.env, 'CC_FIXTURE_URL', 'CLO140_FIXTURE_URL', 'http://127.0.0.1:4318');
+const fixtureURL = process.env.CC_FIXTURE_URL || 'http://127.0.0.1:4318';
 const canonicalConfirmationURL = 'https://www.cloudcityfestival.com/newsletter/confirmation';
 
 const localHosts = new Set(['127.0.0.1', 'localhost']);
@@ -247,8 +246,8 @@ const axeFingerprint = (ruleId: string, node: { html: string; target: unknown })
 };
 
 const inheritedAxeFindings = new Map([
-    ['link-name|https://www.instagram.com/cloudcityfestival', 'CLO-174: footer Instagram icon accessible name'],
-    ['link-name|https://www.facebook.com/cloudcityfestival/', 'CLO-174: footer Facebook icon accessible name']
+    ['link-name|https://www.instagram.com/cloudcityfestival', 'signup-footer-accessibility-remediation: footer Instagram icon accessible name'],
+    ['link-name|https://www.facebook.com/cloudcityfestival/', 'signup-footer-accessibility-remediation: footer Facebook icon accessible name']
 ]);
 
 test.beforeEach(async ({ page }) => {

@@ -7,7 +7,7 @@
 - Synthetic-first.
 - Non-runtime.
 - Human-review-only.
-- Created for CLO-72: `Define first non-runtime reviewer workflow context packet`.
+- Created for reviewer-context-packet: `Define first non-runtime reviewer workflow context packet`.
 - Baseline: `28741a9 docs(agent-builder): define source data graduation criteria`.
 
 This artifact defines a planning packet only. It does not approve implementation, runtime behavior, source automation, Drive runtime authority, UI implementation, CLI behavior, persistence, logging, retained records, release, operational approval, production readiness, autonomous action, or authority to act.
@@ -22,9 +22,9 @@ Drive governance/status context is not runtime source authority. Deterministic c
 
 ## 3. Source Context
 
-CLO-71 defined criteria for when governed context may be considered in a future human-reviewed workflow.
+reviewer-context-criteria defined criteria for when governed context may be considered in a future human-reviewed workflow.
 
-CLO-72 narrows that into a small context packet a human reviewer may inspect during a first non-runtime workflow.
+reviewer-context-packet narrows that into a small context packet a human reviewer may inspect during a first non-runtime workflow.
 
 The packet is meant to be human-readable and bounded. It is not a runtime schema, UI schema, CLI schema, database schema, logging schema, or source integration contract.
 
@@ -35,7 +35,7 @@ The packet should give a human reviewer enough context to classify a proposed wo
 The packet should help the reviewer decide whether the proposed workflow is:
 
 1. `later bounded L2 candidate`
-2. `first implicated CLO-52 lane dependency card`
+2. `first implicated prerequisite lane dependency card`
 3. `hold / clarify`
 
 ## 5. Allowed Packet Fields
@@ -43,7 +43,7 @@ The packet should help the reviewer decide whether the proposed workflow is:
 A first non-runtime reviewer workflow context packet may contain only:
 
 - packet ID;
-- related CLO issue ID;
+- related work item ID;
 - baseline commit;
 - proposed workflow title;
 - synthetic or governed-context category;
@@ -82,7 +82,7 @@ Recommended planning-only packet shape:
 
 ```text
 Packet ID: CP-00
-Related CLO: CLO-XX
+Related work item: work-item-placeholder
 Baseline: main@shortsha
 Proposed workflow title: [human-readable title]
 Context category: [synthetic / governed planning reference category]
@@ -90,7 +90,7 @@ Planning purpose: [why the reviewer is inspecting it]
 Reviewer role: [human role]
 Allowed references: [bounded list]
 Forbidden uses: [bounded list]
-Expected reviewer decision: later bounded L2 candidate / first implicated CLO-52 lane dependency card / hold / clarify
+Expected reviewer decision: later bounded L2 candidate / first implicated prerequisite lane dependency card / hold / clarify
 Evidence location: [repo artifact or approved Linear comment]
 Stop condition: [when review must stop]
 Non-approval reminder: Planning packet only; not runtime, source automation, Drive runtime authority, UI, CLI, persistence, logging, retained records, release, operations, production readiness, autonomous action, or authority to act.
@@ -112,7 +112,7 @@ The reviewer is responsible for confirming that:
 
 ```text
 Packet ID: CP-01
-Related CLO: CLO-72
+Related work item: reviewer-context-packet
 Baseline: main@28741a9
 Proposed workflow title: Classify a proposed reviewer-support workflow
 Context category: human-reviewed Linear issue metadata
@@ -161,11 +161,11 @@ A packet must route to hold / clarify when:
 
 Recommended next card:
 
-`CLO-73 — Dry run first non-runtime reviewer workflow context packet`
+`reviewer-context-dry-run — Dry run first non-runtime reviewer workflow context packet`
 
 Rationale:
 
-- CLO-72 defines the packet shape.
+- reviewer-context-packet defines the packet shape.
 - The safest next step is to test the packet shape with synthetic packet examples before UI, CLI, source automation, or runtime planning.
 - This keeps the project in a reversible docs-only learning loop.
 
@@ -234,4 +234,4 @@ Human review should clarify:
 - whether the packet fields are too broad or too narrow;
 - whether a packet dry run should happen before UI prototype planning;
 - whether the evidence location should be repo-only or allow approved Linear comments;
-- whether CLO-73 should test one packet or several packet examples.
+- whether reviewer-context-dry-run should test one packet or several packet examples.

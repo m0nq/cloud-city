@@ -71,14 +71,14 @@ current direction.
 
 ## 6. Trend-Fit Review
 
-Use this section to judge whether the surface feels current and well-calibrated without turning CLO-17 into a recurring
+Use this section to judge whether the surface feels current and well-calibrated without turning UI-review-guidance into a recurring
 trend-research artifact.
 
 - [ ] The surface feels current without chasing novelty.
 - [ ] Trend choices support clarity, trust, speed, and accessibility.
 - [ ] Motion, gradients, glass, blur, cards, density, or other current UI patterns are used with restraint.
 - [ ] Trend choices do not weaken readability, contrast, performance, or mobile usability.
-- [ ] The review notes whether deeper trend research or a CLO-20-style standards review is needed.
+- [ ] The review notes whether deeper trend research or a learning-cadence-style standards review is needed.
 
 ## 7. Visual Hierarchy And Layout Clarity
 

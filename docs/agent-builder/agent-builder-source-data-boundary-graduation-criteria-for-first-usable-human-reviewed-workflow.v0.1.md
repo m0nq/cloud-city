@@ -7,7 +7,7 @@
 - Synthetic-first.
 - Non-runtime.
 - Human-review-only.
-- Created for CLO-71: `Define source/data boundary graduation criteria for first usable human-reviewed workflow`.
+- Created for reviewer-context-criteria: `Define source/data boundary graduation criteria for first usable human-reviewed workflow`.
 - Baseline: `7244766 docs(agent-builder): record second dry-run findings`.
 
 This artifact defines criteria only. It does not approve implementation, runtime behavior, source reads, Drive runtime authority, UI implementation, persistence, logging, retained records, release, operational approval, production readiness, autonomous action, or authority to act.
@@ -22,9 +22,9 @@ Drive governance/status context is not runtime source authority. Deterministic c
 
 ## 3. Source Context
 
-CLO-68 and CLO-70 both found that the manual classification workflow can work with synthetic cases.
+evidence-retention-policy and second-manual-dry-run both found that the manual classification workflow can work with synthetic cases.
 
-CLO-69 defined planning-only evidence handling for those dry runs.
+second-dry-run-plan defined planning-only evidence handling for those dry runs.
 
 The repeated blocker is now the boundary between planning context and any governed source context. This artifact defines what must be true before future planning may safely consider a first human-reviewed workflow that references governed context.
 
@@ -134,7 +134,7 @@ Each of these requires a separate governed planning path before any implementati
 
 Recommended next card:
 
-`CLO-72 — Define first non-runtime reviewer workflow context packet`
+`reviewer-context-packet — Define first non-runtime reviewer workflow context packet`
 
 Rationale:
 
@@ -203,5 +203,5 @@ Human review should clarify:
 
 - whether the allowed planning references are too broad or too narrow;
 - whether the disallowed categories are sufficient;
-- whether CLO-72 should define a context packet next;
+- whether reviewer-context-packet should define a context packet next;
 - whether UI prototype planning should wait until after the context packet is defined.

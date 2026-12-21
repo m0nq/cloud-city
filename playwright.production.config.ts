@@ -1,18 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
-import { resolveAliasedEnv } from './scripts/env-alias';
 
-const publicBaseURL = resolveAliasedEnv(
-    process.env,
-    'CC_PUBLIC_SMOKE_BASE_URL',
-    'CLO214_PUBLIC_BASE_URL',
-    'https://cloudcityfestival.com/'
-);
-const negativeBaseURL = resolveAliasedEnv(
-    process.env,
-    'CC_PUBLIC_SMOKE_NEGATIVE_BASE_URL',
-    'CLO214_NEGATIVE_BASE_URL',
-    'https://cirquitree.com/'
-);
+const publicBaseURL = process.env.CC_PUBLIC_SMOKE_BASE_URL || 'https://cloudcityfestival.com/';
+const negativeBaseURL = process.env.CC_PUBLIC_SMOKE_NEGATIVE_BASE_URL || 'https://cirquitree.com/';
 
 export default defineConfig({
     testDir: './e2e',
@@ -36,7 +25,7 @@ export default defineConfig({
         screenshot: 'only-on-failure',
         video: 'retain-on-failure',
         extraHTTPHeaders: {
-            'x-clo214-smoke': 'public-health-check'
+            'x-cloud-city-smoke': 'public-health-check'
         }
     },
     metadata: {

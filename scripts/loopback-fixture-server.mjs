@@ -1,9 +1,6 @@
 import http from 'node:http';
-import { numericValuesEquivalent, resolveAliasedEnv } from './env-alias.mjs';
 
-const port = Number(
-    resolveAliasedEnv(process.env, 'CC_FIXTURE_PORT', 'CLO140_FIXTURE_PORT', '4318', numericValuesEquivalent)
-);
+const port = Number(process.env.CC_FIXTURE_PORT || '4318');
 const allowedStates = new Set(['empty', 'populated', 'delayed', 'failed', 'graphql-error', 'partial-error', 'malformed', 'articles-paged']);
 const allowedSignupStates = new Set(['success', 'failure', 'delayed-success']);
 let state = 'populated';
@@ -99,7 +96,7 @@ const articlePage = (currentState, variables) => {
 
 const eventPosts = [
     {
-        databaseId: 140171,
+        databaseId: 7001,
         date: '2099-01-03T12:00:00-08:00',
         content: '<p>Gathering-specific detail content.</p>',
         excerpt: '<p>A deterministic loopback gathering.</p>',
@@ -115,7 +112,7 @@ const eventPosts = [
         tags: { nodes: [{ name: 'Cloud City' }] }
     },
     {
-        databaseId: 140172,
+        databaseId: 7002,
         date: '2099-01-02T12:00:00-08:00',
         content: '<p>Earlier-specific detail content.</p>',
         excerpt: '<p>A deterministic earlier event.</p>',

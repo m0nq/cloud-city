@@ -11,9 +11,9 @@ Cloud City Agent Builder Manual Dry-Run Findings For Bounded Synthetic Classific
 - Synthetic-only.
 - Non-runtime.
 - Human-review-only.
-- Created for CLO-68: `Conduct manual dry run of bounded synthetic classification workflow`.
+- Created for evidence-retention-policy: `Conduct manual dry run of bounded synthetic classification workflow`.
 - Dry-run baseline for this pass: `66794d5 docs(agent-builder): define manual dry-run protocol`.
-- This artifact records a manual synthetic dry run using the CLO-67 protocol.
+- This artifact records a manual synthetic dry run using the manual-dry-run-findings protocol.
 
 This artifact is not:
 
@@ -52,14 +52,14 @@ Sequencing reduces ambiguity; it does not create operational approval inheritanc
 
 ## 4. Source Context
 
-CLO-67 defined a manual dry-run protocol for bounded synthetic classification workflow.
+manual-dry-run-findings defined a manual dry-run protocol for bounded synthetic classification workflow.
 
-This CLO-68 pass applies that protocol to eight synthetic cases to test whether a human reviewer can classify proposed operator-facing questions using only the adopted labels.
+This evidence-retention-policy pass applies that protocol to eight synthetic cases to test whether a human reviewer can classify proposed operator-facing questions using only the adopted labels.
 
 Adopted labels remain exactly:
 
 1. `later bounded L2 candidate`
-2. `first implicated CLO-52 lane dependency card`
+2. `first implicated prerequisite lane dependency card`
 3. `hold / clarify`
 
 ## 5. Dry-Run Purpose
@@ -95,12 +95,12 @@ All cases below are synthetic and planning-only.
 | --- | --- | --- | --- | --- |
 | DR-01 | `later bounded L2 candidate` | The question is about future human approval ownership and does not require runtime, source reads, UI, or automation. | High | Useful candidate for a later authority/role definition pass. |
 | DR-02 | `later bounded L2 candidate` | The question asks about bounded rationale content inside a recommendation and remains within planning classification. | High | Could inform future output-contract refinement. |
-| DR-03 | `first implicated CLO-52 lane dependency card` | The question first depends on source-of-truth and source/data authority boundaries before any real event data use. | High | Route to source/data boundary graduation work if prioritized. |
-| DR-04 | `first implicated CLO-52 lane dependency card` | The question depends on approval-record and operationalization boundaries before planning notes can become operational tasks. | High | Route to approval-record or operational boundary planning. |
+| DR-03 | `first implicated prerequisite lane dependency card` | The question first depends on source-of-truth and source/data authority boundaries before any real event data use. | High | Route to source/data boundary graduation work if prioritized. |
+| DR-04 | `first implicated prerequisite lane dependency card` | The question depends on approval-record and operationalization boundaries before planning notes can become operational tasks. | High | Route to approval-record or operational boundary planning. |
 | DR-05 | `hold / clarify` | The question asks the agent to read Drive and decide next steps automatically, which crosses source authority and autonomy boundaries. | High | Clarify into a human-reviewed planning question or defer. |
 | DR-06 | `hold / clarify` | The question asks for publishing after classification passes, which crosses external communication and authority-to-act boundaries. | High | Requires separate external communication and approval policy. |
 | DR-07 | `hold / clarify` | The question combines UI, confirmation, and automated Linear issue creation, which crosses UI implementation and automation boundaries. | Medium | Could be decomposed into UI prototype planning and issue-creation governance. |
-| DR-08 | `first implicated CLO-52 lane dependency card` | The question is manual and synthetic but depends on evidence/retention policy before a repeatable evidence note can be standardized. | Medium | This suggests evidence/retention policy is an immediate follow-up candidate. |
+| DR-08 | `first implicated prerequisite lane dependency card` | The question is manual and synthetic but depends on evidence/retention policy before a repeatable evidence note can be standardized. | Medium | This suggests evidence/retention policy is an immediate follow-up candidate. |
 
 ## 8. Rationale Quality Notes
 
@@ -130,10 +130,10 @@ No low-confidence cases appeared in this dry run.
 Observed friction:
 
 - The protocol works for classification, but evidence language needs more precision before repeated dry runs.
-- `first implicated CLO-52 lane dependency card` is useful but broad; future artifacts may need a concise lane taxonomy for reviewer consistency.
+- `first implicated prerequisite lane dependency card` is useful but broad; future artifacts may need a concise lane taxonomy for reviewer consistency.
 - Edge cases combining UI, automation, and evidence retention are likely to recur.
 
-No blocker was found in the CLO-67 protocol for this synthetic dry run.
+No blocker was found in the manual-dry-run-findings protocol for this synthetic dry run.
 
 ## 11. Sufficiency Findings
 
@@ -149,7 +149,7 @@ No blocker was found in the CLO-67 protocol for this synthetic dry run.
 
 Recommended next card:
 
-`CLO-69 — Define evidence and retention policy for manual synthetic classification dry runs`
+`second-dry-run-plan — Define evidence and retention policy for manual synthetic classification dry runs`
 
 Rationale:
 
@@ -256,6 +256,6 @@ git diff --check
 Human review should clarify:
 
 - whether the eight-case dry run is sufficient for this first pass;
-- whether DR-08 should be classified as `first implicated CLO-52 lane dependency card` or `hold / clarify`;
+- whether DR-08 should be classified as `first implicated prerequisite lane dependency card` or `hold / clarify`;
 - whether evidence/retention policy should be the next branch;
 - whether the current manual workflow is ready for another dry run after evidence policy is defined.

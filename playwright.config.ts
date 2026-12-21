@@ -1,18 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
-import { resolveAliasedEnv } from './scripts/env-alias';
 
-const baseURL = resolveAliasedEnv(process.env, 'CC_E2E_BASE_URL', 'CLO140_BASE_URL', 'http://127.0.0.1:3417');
-const fixtureURL = resolveAliasedEnv(process.env, 'CC_FIXTURE_URL', 'CLO140_FIXTURE_URL', 'http://127.0.0.1:4318');
-const e2eMode = resolveAliasedEnv(process.env, 'CC_E2E_MODE', 'CLO140_E2E_MODE', 'production');
-const useExistingBuild =
-    resolveAliasedEnv(
-        process.env,
-        'CC_E2E_USE_EXISTING_BUILD',
-        'CLO140_USE_EXISTING_BUILD',
-        '0',
-        (descriptive, legacy) => (descriptive === '1') === (legacy === '1')
-    ) === '1';
-const corepackCommand = resolveAliasedEnv(process.env, 'CC_E2E_COREPACK_COMMAND', 'CLO140_COREPACK_COMMAND', 'corepack');
+const baseURL = process.env.CC_E2E_BASE_URL || 'http://127.0.0.1:3417';
+const fixtureURL = process.env.CC_FIXTURE_URL || 'http://127.0.0.1:4318';
+const e2eMode = process.env.CC_E2E_MODE || 'production';
+const useExistingBuild = (process.env.CC_E2E_USE_EXISTING_BUILD || '0') === '1';
+const corepackCommand = process.env.CC_E2E_COREPACK_COMMAND || 'corepack';
 
 if (!['production', 'development'].includes(e2eMode)) {
     throw new Error(`Unsupported CC_E2E_MODE: ${e2eMode}`);

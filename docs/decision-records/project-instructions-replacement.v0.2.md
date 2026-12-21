@@ -1,8 +1,8 @@
 # Cloud City / Web project-instructions replacement v0.2
 
-Status: superseded; not adopted. This proposal was prepared with CLO-215 but
+Status: superseded; not adopted. This proposal was prepared with CI-simplification but
 must not replace current project guidance. The unified v7.6 project-instructions
-work remains coordinated separately by CLO-206 and CC / Web. Global Codex
+work remains coordinated separately by AIX-delivery-evaluation and CC / Web. Global Codex
 instructions and repository `AGENTS.md` remain authoritative for their scopes.
 This preserved proposal is a project-level provenance artifact, not active
 guidance and not a duplicate of repository-local commands or architecture.
@@ -94,8 +94,8 @@ capability.
 
 For City Center work, rehydrate current canonical Drive and Linear records
 before relying on planning context. The last recorded historical sequence was
-CLO-84 Done, CLO-90 Done, CLO-91 In Progress, CLO-92 Backlog blocked by
-CLO-91, CLO-93 Backlog blocked by CLO-92, and CLO-169 Backlog; recheck live
+loopback-local-reviewer-surface Done, instruction-replacement-completion Done, instruction-current-state-review In Progress, instruction-follow-up Backlog blocked by
+instruction-current-state-review, instruction-decision Backlog blocked by instruction-follow-up, and instruction-replacement-follow-up Backlog; recheck live
 status, dependencies and later Founder decisions rather than treating that
 sequence as current. Consult the current Source-of-Truth Index, Agent Builder
 State Snapshot, Creative Brief, Design Guidance, Design Evidence and Pattern

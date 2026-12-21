@@ -1,4 +1,4 @@
-export const WORDPRESS_EXECUTOR_CONTRACT_VERSION = 'CLO-131-v1';
+export const WORDPRESS_EXECUTOR_CONTRACT_VERSION = 'cloud-city-wordpress-v1';
 
 export const FIXED_TAXONOMY = {
     categoryId: 210,

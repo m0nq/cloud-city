@@ -1,6 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { resolveAliasedEnv } from '../scripts/env-alias';
 
 for (const viewport of [
     { width: 1440, height: 900 },
@@ -50,7 +49,7 @@ test('returns not found for ineligible or missing article slugs', async ({ page 
 });
 
 test('navigates older and newer article pages', async ({ page, request }) => {
-    const fixture = resolveAliasedEnv(process.env, 'CC_FIXTURE_URL', 'CLO140_FIXTURE_URL', 'http://127.0.0.1:4318');
+    const fixture = process.env.CC_FIXTURE_URL || 'http://127.0.0.1:4318';
     try {
         expect((await request.post(`${fixture}/__cc_fixture/state/articles-paged`)).ok()).toBe(true);
         await page.goto('/blog/page/next?after=article-99');

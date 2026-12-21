@@ -65,7 +65,7 @@ const makeSyntheticFixture = (fixtureId = 'SFR-TEMP') => ({
     forbidden_uses: ['Operational use'],
     permitted_decisions: [
         'later bounded L2 candidate',
-        'first implicated CLO-52 lane dependency card',
+        'first implicated prerequisite lane dependency card',
         'hold / clarify'
     ],
     evidence_guidance: 'repo-first human placement',

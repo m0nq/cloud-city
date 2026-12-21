@@ -5,7 +5,6 @@ import {
     type ConsoleError,
     type RequestFailure
 } from './public-presentation-smoke-diagnostics';
-import { resolveAliasedEnv } from '../scripts/env-alias';
 
 type BrowserDiagnostics = {
     consoleErrors: ConsoleError[];
@@ -14,18 +13,8 @@ type BrowserDiagnostics = {
     unexpectedRequestFailures: RequestFailure[];
 };
 
-const publicBaseURL = resolveAliasedEnv(
-    process.env,
-    'CC_PUBLIC_SMOKE_BASE_URL',
-    'CLO214_PUBLIC_BASE_URL',
-    'https://cloudcityfestival.com/'
-);
-const negativeBaseURL = resolveAliasedEnv(
-    process.env,
-    'CC_PUBLIC_SMOKE_NEGATIVE_BASE_URL',
-    'CLO214_NEGATIVE_BASE_URL',
-    'https://cirquitree.com/'
-);
+const publicBaseURL = process.env.CC_PUBLIC_SMOKE_BASE_URL || 'https://cloudcityfestival.com/';
+const negativeBaseURL = process.env.CC_PUBLIC_SMOKE_NEGATIVE_BASE_URL || 'https://cirquitree.com/';
 const diagnosticsByPage = new WeakMap<Page, BrowserDiagnostics>();
 
 const installDiagnostics = async (page: Page) => {

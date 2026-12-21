@@ -11,9 +11,9 @@ Cloud City Agent Builder Bounded L2 Operator Decision-Record Candidate Adoption 
 - Synthetic-only.
 - Review-only.
 - Human-review-only.
-- Created for CLO-61: `Review bounded L2 operator decision-record candidate for adoption readiness`.
+- Created for adoption-readiness-review: `Review bounded L2 operator decision-record candidate for adoption readiness`.
 - Review baseline for this pass: `bf68688 docs(agent-builder): draft bounded L2 candidate record`.
-- This artifact reviews whether the CLO-60 candidate is ready for a separate human adoption / hold / patch decision.
+- This artifact reviews whether the bounded-decision-record-candidate candidate is ready for a separate human adoption / hold / patch decision.
 
 This artifact is not:
 
@@ -54,13 +54,13 @@ The candidate under review is:
 
 `docs/agent-builder/agent-builder-bounded-l2-operator-decision-record-candidate-synthetic-question-classification.v0.1.md`
 
-CLO-60 drafted a bounded L2 operator decision-record candidate for synthetic proposed operator-facing question classification. The candidate states that it is docs-only, planning-only, synthetic-only, draft-only, candidate-only, and human-review-only.
+bounded-decision-record-candidate drafted a bounded L2 operator decision-record candidate for synthetic proposed operator-facing question classification. The candidate states that it is docs-only, planning-only, synthetic-only, draft-only, candidate-only, and human-review-only.
 
 ## 5. Adoption-Readiness Verdict
 
-CLO-60 is adoption-ready for a separate human adoption / hold / patch decision.
+bounded-decision-record-candidate is adoption-ready for a separate human adoption / hold / patch decision.
 
-No CLO-60 patch is required before that separate decision pass.
+No bounded-decision-record-candidate patch is required before that separate decision pass.
 
 This verdict is narrow. It means the candidate is clear enough to be reviewed for possible adoption in a separate step. It does not adopt the candidate, approve L2, approve implementation, or authorize any runtime/source/Drive/UI/release/operational behavior.
 
@@ -68,21 +68,21 @@ This verdict is narrow. It means the candidate is clear enough to be reviewed fo
 
 | Dimension | Assessment | Verdict |
 | --- | --- | --- |
-| Candidate-only framing | CLO-60 repeatedly states draft-only, candidate-only, and human-review-only scope. | Pass |
-| Not-L2-approval clarity | CLO-60 explicitly states that it is not L2 approval in status, decision statement, non-approvals, proof/non-proof, and human questions. | Pass |
-| Source inputs | CLO-60 references CLO-57, CLO-58, and CLO-59 as planning inputs only. | Pass |
-| Label preservation | CLO-60 preserves the three CLO-57 labels and proposes no new labels. | Pass |
-| Allowed scope | CLO-60 limits allowed scope to synthetic question classification recommendations if later approved by humans. | Pass |
-| Disallowed scope | CLO-60 explicitly excludes implementation, executable tests/evals, prompts, tools, model/runtime behavior, source reads, Drive runtime behavior, UI, release, operational approval, production readiness, and authority to act. | Pass |
-| Human approval separation | CLO-60 requires human review before adoption, follow-on cards, lane advancement, implementation, source work, UI work, release claims, or authority claims. | Pass |
-| Risk assessment | CLO-60 identifies candidate-as-approval confusion, executable eval confusion, action confusion, source/Drive authority confusion, and premature UI advancement. | Pass |
-| Stop conditions | CLO-60 stops on adoption-by-implication, executable behavior, prompts, integrations, non-synthetic data, Drive runtime authority, release, UI, and approval language. | Pass |
+| Candidate-only framing | bounded-decision-record-candidate repeatedly states draft-only, candidate-only, and human-review-only scope. | Pass |
+| Not-L2-approval clarity | bounded-decision-record-candidate explicitly states that it is not L2 approval in status, decision statement, non-approvals, proof/non-proof, and human questions. | Pass |
+| Source inputs | bounded-decision-record-candidate references synthetic-classification-contract, synthetic-classification-fixtures, and fixture-sufficiency-review as planning inputs only. | Pass |
+| Label preservation | bounded-decision-record-candidate preserves the three synthetic-classification-contract labels and proposes no new labels. | Pass |
+| Allowed scope | bounded-decision-record-candidate limits allowed scope to synthetic question classification recommendations if later approved by humans. | Pass |
+| Disallowed scope | bounded-decision-record-candidate explicitly excludes implementation, executable tests/evals, prompts, tools, model/runtime behavior, source reads, Drive runtime behavior, UI, release, operational approval, production readiness, and authority to act. | Pass |
+| Human approval separation | bounded-decision-record-candidate requires human review before adoption, follow-on cards, lane advancement, implementation, source work, UI work, release claims, or authority claims. | Pass |
+| Risk assessment | bounded-decision-record-candidate identifies candidate-as-approval confusion, executable eval confusion, action confusion, source/Drive authority confusion, and premature UI advancement. | Pass |
+| Stop conditions | bounded-decision-record-candidate stops on adoption-by-implication, executable behavior, prompts, integrations, non-synthetic data, Drive runtime authority, release, UI, and approval language. | Pass |
 
 ## 7. Ambiguity And Risk Analysis
 
 No blocking ambiguity was found.
 
-The strongest remaining risk is semantic: the phrase `bounded L2 operator decision-record candidate` contains the term `L2`, so a rushed reader could mistake the artifact for approval. CLO-60 mitigates this by repeatedly saying the artifact is a candidate draft and not L2 approval.
+The strongest remaining risk is semantic: the phrase `bounded L2 operator decision-record candidate` contains the term `L2`, so a rushed reader could mistake the artifact for approval. bounded-decision-record-candidate mitigates this by repeatedly saying the artifact is a candidate draft and not L2 approval.
 
 Non-blocking observations:
 
@@ -90,7 +90,7 @@ Non-blocking observations:
 2. Future adoption language should remain separate from this candidate review.
 3. Any adoption decision should use a deliberately different artifact title so adoption cannot be confused with candidate drafting or readiness review.
 
-These observations do not require a CLO-60 patch before moving forward.
+These observations do not require a bounded-decision-record-candidate patch before moving forward.
 
 ## 8. Decision On Patch Need
 
@@ -100,7 +100,7 @@ Rationale:
 
 - The candidate clearly identifies itself as candidate-only and draft-only.
 - The candidate clearly says it is not L2 approval.
-- The candidate preserves all three CLO-57 labels.
+- The candidate preserves all three synthetic-classification-contract labels.
 - The candidate does not create new labels, prompts, capabilities, source authority, UI behavior, or runtime behavior.
 - The candidate includes enough guardrails, risks, stop conditions, and proof/non-proof language for a separate human decision pass.
 
@@ -108,16 +108,16 @@ Rationale:
 
 Recommended next card shape after human review:
 
-`CLO-62 — Decide whether to adopt, patch, or hold bounded L2 operator decision-record candidate`
+`adoption-decision — Decide whether to adopt, patch, or hold bounded L2 operator decision-record candidate`
 
 Purpose of the follow-on card:
 
-- Make a separate human decision about whether the CLO-60 candidate should be adopted, patched, or held.
+- Make a separate human decision about whether the bounded-decision-record-candidate candidate should be adopted, patched, or held.
 - Preserve explicit separation between readiness review and adoption.
 - If adoption is considered, keep the adoption decision docs-only and below operational/runtime/source/UI/release authority.
 - Require human approval for any adoption path.
 
-This recommendation does not approve CLO-62, adopt CLO-60, or approve L2. Humans must create and approve any follow-on card separately.
+This recommendation does not approve adoption-decision, adopt bounded-decision-record-candidate, or approve L2. Humans must create and approve any follow-on card separately.
 
 ## 10. Explicit Non-Approvals
 
@@ -148,13 +148,13 @@ This artifact does not approve:
 - external communication
 - authority to act
 
-This artifact also does not convert the CLO-60 candidate into an accepted decision record.
+This artifact also does not convert the bounded-decision-record-candidate candidate into an accepted decision record.
 
 ## 11. Stop Conditions
 
 Stop and defer if this artifact starts doing any of the following:
 
-- adopting the CLO-60 candidate
+- adopting the bounded-decision-record-candidate candidate
 - approving L2
 - defining executable classifier behavior
 - writing prompts or model instructions
@@ -169,13 +169,13 @@ Stop and defer if this artifact starts doing any of the following:
 
 This artifact can prove only the following modest conclusions:
 
-- Cloud City has reviewed the CLO-60 candidate for adoption readiness.
-- CLO-60 is ready for a separate human adoption / hold / patch decision.
-- No CLO-60 patch is required before that decision pass.
+- Cloud City has reviewed the bounded-decision-record-candidate candidate for adoption readiness.
+- bounded-decision-record-candidate is ready for a separate human adoption / hold / patch decision.
+- No bounded-decision-record-candidate patch is required before that decision pass.
 
 This artifact does not prove:
 
-- that CLO-60 is adopted
+- that bounded-decision-record-candidate is adopted
 - that L2 is approved
 - that the classifier is implemented
 - that executable evals are approved
@@ -212,6 +212,6 @@ git diff --check
 Human review should clarify:
 
 - whether the `adoption-ready for a separate decision` verdict is accepted
-- whether CLO-62 should decide adopt / patch / hold
+- whether adoption-decision should decide adopt / patch / hold
 - whether a narrow patch should still be preferred before any adoption decision
 - whether any prerequisite lane should block adoption consideration

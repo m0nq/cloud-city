@@ -10,7 +10,7 @@ Cloud City Agent Builder Next Bounded Planning Branch Selection After Synthetic 
 - Planning-only.
 - Synthetic-only.
 - Human-review-only.
-- Created for CLO-64: `Decide next bounded planning branch after synthetic classification adoption`.
+- Created for next-planning-branch: `Decide next bounded planning branch after synthetic classification adoption`.
 - Selection baseline for this pass: `31369f2 docs(agent-builder): define post-adoption boundaries`.
 - This artifact selects the next bounded planning branch to improve production-readiness and usability while preserving the current governance posture.
 
@@ -83,13 +83,13 @@ Candidate branches were compared using these criteria:
 | B. Non-runtime reviewer/operator workflow planning | Medium | High | Medium | Medium | Useful, but better after the delta map identifies the minimal workflow slice and blockers. |
 | C. Source/data authority boundary documentation | High | Medium | High | Medium | Important, but narrower than the full readiness/usefulness gap. |
 | D. Synthetic fixture expansion and edge-case coverage | Medium | Medium | High | Low | Useful later, but less effective for production-readiness sequencing. |
-| E. CLO-52 prerequisite-lane cleanup / dependency refresh | Medium | Low | High | Medium | Valuable, but may stay abstract unless tied to the concrete readiness delta. |
+| E. operator-readiness-prerequisite-map prerequisite-lane cleanup / dependency refresh | Medium | Low | High | Medium | Valuable, but may stay abstract unless tied to the concrete readiness delta. |
 
 ## 7. Selection Verdict
 
 Selected next branch:
 
-`CLO-65 — Define production-readiness delta from current Agent Builder state to usable human-reviewed workflow`
+`production-readiness-delta — Define production-readiness delta from current Agent Builder state to usable human-reviewed workflow`
 
 Rationale:
 
@@ -103,16 +103,16 @@ Rationale:
 
 Deferred branches:
 
-- Reviewer/operator workflow planning should follow once CLO-65 defines the minimal usable workflow slice.
-- Source/data authority boundary documentation should follow if CLO-65 identifies source/data authority as the highest blocker.
-- Synthetic fixture expansion should follow if CLO-65 identifies coverage as the limiting readiness gap.
-- CLO-52 prerequisite-lane cleanup should follow if CLO-65 identifies stale prerequisite mapping as the highest ordering risk.
+- Reviewer/operator workflow planning should follow once production-readiness-delta defines the minimal usable workflow slice.
+- Source/data authority boundary documentation should follow if production-readiness-delta identifies source/data authority as the highest blocker.
+- Synthetic fixture expansion should follow if production-readiness-delta identifies coverage as the limiting readiness gap.
+- operator-readiness-prerequisite-map prerequisite-lane cleanup should follow if production-readiness-delta identifies stale prerequisite mapping as the highest ordering risk.
 
 ## 9. Chosen Next Card Shape
 
 Recommended next card:
 
-`CLO-65 — Define production-readiness delta from current Agent Builder state to usable human-reviewed workflow`
+`production-readiness-delta — Define production-readiness delta from current Agent Builder state to usable human-reviewed workflow`
 
 Purpose:
 
@@ -193,7 +193,7 @@ git diff --check
 
 Human review should clarify:
 
-- whether CLO-65 is the right next production-readiness branch
+- whether production-readiness-delta is the right next production-readiness branch
 - whether the selected branch should include a minimal usable workflow slice
-- whether any deferred branch should be promoted ahead of CLO-65
+- whether any deferred branch should be promoted ahead of production-readiness-delta
 - whether the next thread should start from Snapshot v33 and main@31369f2

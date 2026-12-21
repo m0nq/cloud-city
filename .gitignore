@@ -172,8 +172,7 @@ fabric.properties
 .idea/**/markdown-navigator-enh.xml
 .idea/**/markdown-navigator/
 
-# Cache file creation bug
-# See https://youtrack.jetbrains.com/issue/JBR-2257
+# Cache file creation bug in the JetBrains runtime
 .idea/$CACHE_FILE$
 
 # CodeStream plugin

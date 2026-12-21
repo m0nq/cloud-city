@@ -178,7 +178,7 @@ the optional name attributes when present. See the [official Brevo DOI API
 reference](https://developers.brevo.com/reference/create-doi-contact). The
 endpoint also offers an optional `contactPixelTrackingConsent` field. This
 candidate intentionally does not infer or configure that value: Marketing's
-consent and tracking policy remains governed by CLO-30. The Brevo factory enforces
+consent and tracking policy remains governed by the approved marketing policy. The Brevo factory enforces
 the independently established exact intended production destination
 `https://www.cloudcityfestival.com/newsletter/confirmation` in addition to the
 configured URL. Synthetic tests may inject a separate fixture destination; that
@@ -201,8 +201,9 @@ These are intent-level reconciliation notes, not effective settings: actual list
 template, sender, tracking and retention configuration remain activation gates, and
 no destructive retention change is made here.
 
-Activation remains separately governed by [CLO-217](https://linear.app/cloud-city-fest/issue/CLO-217)
-and the migration and consent responsibilities in [CLO-30](https://linear.app/cloud-city-fest/issue/CLO-30).
+Activation remains separately governed by the approved activation decision and
+the migration and consent responsibilities recorded in the external decision
+system.
 Before activation, Marketing must confirm the approved HTTPS redirect, list,
 DOI template and sender, S01–S12 evidence ownership, consent/tracking policy,
 legacy DOI/unsubscribe and welcome continuity, abuse and enumeration controls,

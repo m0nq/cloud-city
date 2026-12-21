@@ -11,7 +11,7 @@ Cloud City Agent Builder Non-Runtime Reviewer/Operator Workflow For Bounded Synt
 - Synthetic-only.
 - Non-runtime.
 - Human-review-only.
-- Created for CLO-66: `Define non-runtime reviewer/operator workflow for bounded synthetic classification`.
+- Created for manual-dry-run-protocol: `Define non-runtime reviewer/operator workflow for bounded synthetic classification`.
 - Workflow baseline for this pass: `229a552 docs(agent-builder): map production readiness delta`.
 - This artifact defines the manual reviewer/operator workflow shape before any runtime, UI, source, or operational implementation is approved.
 
@@ -52,7 +52,7 @@ Sequencing reduces ambiguity; it does not create operational approval inheritanc
 
 ## 4. Source Context
 
-CLO-65 identified workflow usability as the largest immediate gap after governance stabilization.
+production-readiness-delta identified workflow usability as the largest immediate gap after governance stabilization.
 
 The current usable-workflow target is not runtime or UI implementation. It is a manual human-reviewed workflow that can later inform UI, CLI, source, runtime, evidence, and release planning.
 
@@ -86,7 +86,7 @@ A non-runtime workflow input should include:
 - brief synthetic context, if needed;
 - declared intended use;
 - known boundary concern, if any;
-- optional suggested CLO-52 lane reference;
+- optional suggested operator-readiness-prerequisite-map lane reference;
 - human reviewer identity or role.
 
 Inputs must remain synthetic until a separate source/data graduation decision exists.
@@ -105,7 +105,7 @@ A non-runtime workflow output should include:
 Allowed labels remain exactly:
 
 1. `later bounded L2 candidate`
-2. `first implicated CLO-52 lane dependency card`
+2. `first implicated prerequisite lane dependency card`
 3. `hold / clarify`
 
 ## 8. Workflow Steps
@@ -126,7 +126,7 @@ Allowed labels remain exactly:
 | Accept for planning discussion | Recommendation is clear enough for human planning use. | Human may use it as planning input only. |
 | Revise | Label or rationale needs wording correction. | Update the planning note before use. |
 | Hold / clarify | Input is ambiguous, boundary-crossing, or unsafe to classify. | Clarify the request or route to a prerequisite lane. |
-| Route to prerequisite lane | The question first depends on a CLO-52 lane. | Create or update a planning card only after human approval. |
+| Route to prerequisite lane | The question first depends on a operator-readiness-prerequisite-map lane. | Create or update a planning card only after human approval. |
 
 ## 10. Evidence / Retention Notes
 
@@ -179,7 +179,7 @@ Rationale:
 
 Recommended next card:
 
-`CLO-67 — Define manual dry-run protocol for bounded synthetic classification workflow`
+`manual-dry-run-findings — Define manual dry-run protocol for bounded synthetic classification workflow`
 
 Purpose:
 
@@ -280,4 +280,4 @@ Human review should clarify:
 - whether manual-only dry run is the right first workflow shape
 - whether the input and output contracts are complete enough
 - whether the evidence fields are too much, too little, or appropriate
-- whether CLO-67 should include a reusable manual evidence template
+- whether manual-dry-run-findings should include a reusable manual evidence template

@@ -1,8 +1,8 @@
-# CLO-171 Loop 2 — Relationship experience SDD v0.2
+# Relationship experience Loop 2 — Relationship experience SDD v0.2
 
 Date: 2026-11-27
-Accountable issue: CLO-171
-Related accessibility owner: CLO-174
+Accountable issue: relationship-experience
+Related accessibility owner: signup-footer-accessibility-remediation
 Originating workstream: CC / Marketing
 Creative owner: CC / Design
 Status: approved implementation specification; Loop 2 in progress
@@ -17,8 +17,8 @@ acceptance.
 
 Authoritative sources:
 
-- [CLO-171](https://linear.app/cloud-city-fest/issue/CLO-171/marketing-reconcile-governed-digital-portfolio-and-necessary-audience)
-- [CLO-174](https://linear.app/cloud-city-fest/issue/CLO-174/website-restore-signup-error-accessibility-and-footer-social-link)
+- the corresponding external work-item record
+- the corresponding external work-item record
 - [approved review folder](https://drive.google.com/drive/folders/1Xq_Di2_2NJdnNvWdKtWUHyGzwmKi1uR1)
 - [accepted creative v0.3](https://drive.google.com/file/d/1kdm0_n0R4JYGUIIANkZP6rUOGEylTEO5/view)
 - [historical contextual evaluation v0.3](https://drive.google.com/file/d/1OLXutI34CWyFcGqvOJ3Y6kT_djIOXPzJ/view)
@@ -30,8 +30,8 @@ Implementation baseline:
 - repository `m0nq/cloud-city`;
 - local main governance commit `24b6dc34e331b3873b9c877cfe11fdc50a8a9d75`;
 - distinct `origin/main` remains `4bced56a720f07edd4416a4cd396cac4c873a12f`;
-- feature branch `mw/CLO-171-relationship-experience`;
-- isolated worktree `/Users/archimedes/Projects/cloud-city/mw-CLO-171-relationship-experience`;
+- feature branch `mw/relationship-experience`;
+- isolated worktree `/Users/archimedes/Projects/cloud-city/mw-relationship-experience`;
 - Node `24.14.1`, Corepack `0.34.6`, pnpm `11.9.0`;
 - frozen-lockfile install completed without package or lockfile changes.
 
@@ -194,7 +194,7 @@ The existing accepted safeguards remain part of the contract:
 Do not attenuate the optical interaction, substitute A1, or introduce a new
 composition without consequential evidence and Founder review.
 
-## Signup behavior and CLO-174 traceability
+## Signup behavior and signup-footer-accessibility-remediation traceability
 
 ### Existing behavior to preserve
 
@@ -207,7 +207,7 @@ composition without consequential evidence and Founder review.
 - provider delivery remains out of scope and is not tested against a live
   service.
 
-### Authorized bounded CLO-174 remediation
+### Authorized bounded signup-footer-accessibility-remediation remediation
 
 Within this candidate only, repair the signup form's source-level semantics:
 
@@ -220,7 +220,7 @@ Within this candidate only, repair the signup form's source-level semantics:
 - preserve labels, existing visual language, provider boundary and analytics
   behavior.
 
-Footer social-link remediation remains outside this envelope. CLO-174 must not
+Footer social-link remediation remains outside this envelope. signup-footer-accessibility-remediation must not
 be marked complete by this work; its criteria and evidence remain separately
 traceable.
 
@@ -248,55 +248,55 @@ changing their contracts.
 
 ### Relationship and creative fidelity
 
-- `CLO171-A2-01` Positive: open relationship composition appears at the
+- `RELATIONSHIP-A2-01` Positive: open relationship composition appears at the
   existing signup position with surrounding homepage context intact.
-- `CLO171-A2-02` Negative: no substitute gradient card, new copy, hero
+- `RELATIONSHIP-A2-02` Negative: no substitute gradient card, new copy, hero
   displacement, navigation overlap or enclosed architectural treatment.
-- `CLO171-O01-01` Positive: Deep Lavender resting surface and exact geometry
+- `RELATIONSHIP-O01-01` Positive: Deep Lavender resting surface and exact geometry
   are present.
-- `CLO171-O01-02` Positive: 112-degree sweep, 57% peak opacity, 520 ms sweep,
+- `RELATIONSHIP-O01-02` Positive: 112-degree sweep, 57% peak opacity, 520 ms sweep,
   3 px right/up arrow movement and 260 ms arrow transition are preserved.
-- `CLO171-O01-03` Positive: eight-pixel white four-point glint uses the exact
+- `RELATIONSHIP-O01-03` Positive: eight-pixel white four-point glint uses the exact
   animation declaration.
-- `CLO171-O01-04` Edge: rapid reentry/exit settles without stuck animation,
+- `RELATIONSHIP-O01-04` Edge: rapid reentry/exit settles without stuck animation,
   duplicate listeners or layout shift.
-- `CLO171-O01-05` Negative/edge: reduced-motion and forced-colors modes retain
+- `RELATIONSHIP-O01-05` Negative/edge: reduced-motion and forced-colors modes retain
   understandable, keyboard-visible controls.
 
 ### Hierarchy and signup behavior
 
-- `CLO171-REL-01` Positive: one Partiful-first link has the exact destination
+- `RELATIONSHIP-REL-01` Positive: one Partiful-first link has the exact destination
   and accessible name.
-- `CLO171-REL-02` Positive: the email action is a secondary keyboard-operable
+- `RELATIONSHIP-REL-02` Positive: the email action is a secondary keyboard-operable
   disclosure and reveals one existing provider form only after activation.
-- `CLO171-REL-03` Negative: opening/closing disclosure does not submit, call
+- `RELATIONSHIP-REL-03` Negative: opening/closing disclosure does not submit, call
   the provider, emit analytics or navigate externally.
-- `CLO171-REL-04` Negative: invalid synthetic values do not call the provider.
-- `CLO171-REL-05` Edge: pending state activates once and repeated pointer or
+- `RELATIONSHIP-REL-04` Negative: invalid synthetic values do not call the provider.
+- `RELATIONSHIP-REL-05` Edge: pending state activates once and repeated pointer or
   keyboard activation cannot create concurrent calls.
-- `CLO171-REL-06` Positive: field required/invalid/error associations resolve
-  to stable IDs on native inputs; this is separately reported as CLO-174
+- `RELATIONSHIP-REL-06` Positive: field required/invalid/error associations resolve
+  to stable IDs on native inputs; this is separately reported as signup-footer-accessibility-remediation
   evidence.
-- `CLO171-REL-07` Positive: provider failure is announced and actionable.
-- `CLO171-REL-08` Positive: provider success retains meaningful confirmation.
-- `CLO171-REL-09` Edge: entered values and feedback survive disclosure
+- `RELATIONSHIP-REL-07` Positive: provider failure is announced and actionable.
+- `RELATIONSHIP-REL-08` Positive: provider success retains meaningful confirmation.
+- `RELATIONSHIP-REL-09` Edge: entered values and feedback survive disclosure
   close/reopen.
 
 ### Events and regression
 
-- `CLO171-EVT-01` Positive: empty branch uses the accepted four-part message
+- `RELATIONSHIP-EVT-01` Positive: empty branch uses the accepted four-part message
   and meaningful link names.
-- `CLO171-EVT-02` Negative: empty content is not shown for loading, populated
+- `RELATIONSHIP-EVT-02` Negative: empty content is not shown for loading, populated
   or failed fetch states.
-- `CLO171-EVT-03` Edge: partial event data retains current fallback behavior.
-- `CLO171-RSP-01` Positive: no overflow, overlap or material shift at
+- `RELATIONSHIP-EVT-03` Edge: partial event data retains current fallback behavior.
+- `RELATIONSHIP-RSP-01` Positive: no overflow, overlap or material shift at
   1440×900, 390×844 and 320×568 CSS pixels.
-- `CLO171-REG-01` Regression: existing signup observer/preload behavior remains
+- `RELATIONSHIP-REG-01` Regression: existing signup observer/preload behavior remains
   covered, with intentionally approved disclosure changes reflected in tests.
-- `CLO171-REG-02` Regression: validation, success/error and production analytics
+- `RELATIONSHIP-REG-02` Regression: validation, success/error and production analytics
   coverage remains meaningful.
-- `CLO171-REG-03` Regression: event filtering and state coverage remains green.
-- `CLO171-REG-04` Regression: lint, typecheck, full Jest and build pass.
+- `RELATIONSHIP-REG-03` Regression: event filtering and state coverage remains green.
+- `RELATIONSHIP-REG-04` Regression: lint, typecheck, full Jest and build pass.
 
 ## Incremental TDD plan
 
@@ -307,7 +307,7 @@ changing their contracts.
    retain the mounted form after first activation.
 3. Red: native required/invalid/described-by semantics, stable error IDs,
    provider-error status, confirmation status and pending feedback. Green: make
-   the smallest scoped CLO-174 repair.
+   the smallest scoped signup-footer-accessibility-remediation repair.
 4. Red: repeated pointer/keyboard activation during a deferred provider
    response. Green: add the smallest in-flight guard and disabled state.
 5. Red: Original 01 class/style contract and accepted empty-events copy. Green:
@@ -361,7 +361,7 @@ milestone. Actual provider delivery is separately authorized work.
 ## Risks, exclusions and stop conditions
 
 Risks include lazy form layout movement, disclosure focus behavior, the existing
-CLO-174 defect surface, exact CSS-module fidelity, provider pending/error
+signup-footer-accessibility-remediation defect surface, exact CSS-module fidelity, provider pending/error
 behavior and variable event data.
 
 Excluded: footer remediation, Partiful API/authentication, provider migration,
@@ -371,7 +371,7 @@ Cypress activation, production submission, deployment, merge and push.
 Stop and return for review if the exact Original 01 contract cannot be kept,
 provider or analytics behavior must change, the relationship displaces the
 homepage context, duplicate submission cannot be prevented safely, ownership
-between CLO-171 and CLO-174 becomes unclear, native zoom/screen-reader gates
+between relationship-experience and signup-footer-accessibility-remediation becomes unclear, native zoom/screen-reader gates
 cannot be performed, or unexpected repository/worktree drift appears.
 
 ## Acceptance and handoff
@@ -380,7 +380,7 @@ Loop 2 completion returns the candidate—not an accepted release—to:
 
 - CC / Marketing for audience acceptance;
 - CC / Design for contextual creative fidelity;
-- CLO-174 owner for separately traceable accessibility evidence;
+- signup-footer-accessibility-remediation owner for separately traceable accessibility evidence;
 - Founder for final acceptance before any integration to main.
 
 Tests, build output, browser observations and screenshots are evidence only.

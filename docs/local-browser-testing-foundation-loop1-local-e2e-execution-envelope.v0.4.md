@@ -1,7 +1,7 @@
-# CLO-140 Loop 1 — Local E2E execution envelope v0.4 amendment
+# Local browser-testing foundation Loop 1 — Local E2E execution envelope v0.4 amendment
 
 Status: authorized narrow safeguard increment
-Controlling predecessor: [execution envelope v0.3](./CLO-140-loop1-local-e2e-execution-envelope.v0.3.md)
+Controlling predecessor: [execution envelope v0.3](./local-browser-testing-foundation-loop1-local-e2e-execution-envelope.v0.3.md)
 
 Only the following changes are authorized; all v0.3 boundaries remain in force:
 

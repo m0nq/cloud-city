@@ -1,14 +1,14 @@
-# CLO-214 — Continuous deployment SDD v0.2
+# continuous-deployment — Continuous deployment SDD v0.2
 
 Status: historical provenance; its two-workflow implementation path is
-superseded by [CLO-215 — Simplify CI/CD](./clo-215-simplify-ci.v0.2.md).
+superseded by [CI-simplification — Simplify CI/CD](./simplify-ci.v0.2.md).
 The former production-activation hold is closed by the accepted automatic
 release evidence in run [#263](https://github.com/m0nq/cloud-city/actions/runs/48403901360).
 This record is not an active release gate.
 
-Issue: [CLO-214](https://linear.app/cloud-city-fest/issue/CLO-214/web-restore-verified-continuous-deployment-to-vercel)
+Historical work-item context: maintained outside the repository
 
-Related authority: [CLO-140](https://linear.app/cloud-city-fest/issue/CLO-140/cicd-add-playwright-e2e-gates-around-vercel-deployment), [CLO-206](https://linear.app/cloud-city-fest/issue/CLO-206/engineering-evaluate-aix-through-practical-cloud-city-delivery), [CLO-207](https://linear.app/cloud-city-fest/issue/CLO-207/web-qualify-and-release-the-modernized-production-baseline), and the [CLO-214 refinement comment](https://linear.app/cloud-city-fest/issue/CLO-214#comment-5abf60f4-7972-4057-ba8b-137318e62fdd).
+Related authority: external decision records maintained outside the repository.
 
 > **Historical provenance only:** The decision and activation details below
 > preserve the superseded implementation path. The accepted current contract
@@ -48,7 +48,7 @@ The candidate workflow checks out the exact pushed SHA and runs the existing
 Node, pinned Corepack/pnpm, dependency, peer, lint, type, Jest, synthetic build,
 production-mode Playwright, and axe accessibility gates. The Playwright run
 reuses the build already produced in that verification run; its test command
-must execute the eight named CLO-140 tests and fail on skipped, unexecuted, or
+must execute the eight named browser-testing-foundation tests and fail on skipped, unexecuted, or
 failed tests. Synthetic browser reports, traces, and test results are retained
 as actionable evidence even when the gate fails.
 
@@ -121,10 +121,10 @@ prerequisites for code review or merge of an otherwise qualified PR.
 
 ## Dependency and activation hold
 
-CLO-140 remains the owner of the Playwright/axe foundation and requirements;
-CLO-214 wires that accepted implementation into the candidate gate without
-creating a second synthetic build path. CLO-206 evidence is retained for
-intervention, timing, rework, and authority observations. CLO-207 remains
+browser-testing-foundation remains the owner of the Playwright/axe foundation and requirements;
+continuous-deployment wires that accepted implementation into the candidate gate without
+creating a second synthetic build path. AIX-delivery-evaluation evidence is retained for
+intervention, timing, rework, and authority observations. release-qualification-baseline remains
 binding for Vercel bypass-secret containment, MOD-01/02 and runtime
 qualification, exact first-release qualification, and first-production evidence.
 

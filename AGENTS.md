@@ -170,8 +170,10 @@ Follow `docs/development/api-diagnostics.md` for operational procedures.
 
 - Use stable, descriptive names for implementation files, directories, symbols, tests, fixtures, configuration keys, scripts, CLI commands and runtime artifacts.
 - Use `CC_` for Cloud City environment variables, `cc-` for namespaced temporary directories and similar runtime artifacts, and `cc_` for internal route namespaces where appropriate. Use conventional language casing for symbols, descriptive filenames without redundant prefixes, and “Cloud City” in human-facing prose.
-- Do not encode issue or ticket identifiers in implementation names. Preserve work-item identifiers in Git history, branches, pull requests, issue relationships, historical records and intentional synthetic data.
-- Retain externally consumed names until an approved compatibility migration exists. Descriptive aliases must be primary, legacy aliases must preserve behavior until a later authorized maintenance review, and conflicting dual configuration must fail closed.
+- Do not retain external work-management or issue-tracking identifiers in any current tracked path or content, including source, documentation, tests, fixtures, configuration, scripts, comments, links, serialized values, generated artifacts and runtime identifiers. This prohibition applies to historical and synthetic repository data as well as implementation names.
+- Preserve work-item traceability externally through Git history, branches, commit messages, pull requests, issue relationships and external decision records; do not copy those identifiers into current repository contents.
+- Legitimate technical identifiers such as protocol labels, provider fields, dates, version numbers, SHAs and stable acceptance labels may remain when they are not derived from external work items.
+- Retire compatibility-sensitive names only after an evidence-backed migration confirms repository-local consumers, external consumers and persisted-state implications, with the required owner or Founder authority. Preserve supported behavior and fail closed before affected activity when ambiguity remains.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

@@ -4,7 +4,7 @@ import { deterministicOperationSlug, WordPressRestWriteTransport } from '@/wordp
 import { SyntheticCredentialProvider } from '@/wordpress-executor/testing';
 import { FIXED_TAXONOMY } from '@/wordpress-executor/types';
 
-const SYNTHETIC_SECRET = 'CLO149_SYNTHETIC_SECRET_DO_NOT_LOG_8b4d';
+const SYNTHETIC_SECRET = 'WORDPRESS_SYNTHETIC_SECRET_DO_NOT_LOG_8b4d';
 
 function response(body: unknown, init: ResponseInit = {}): Response {
     return new Response(JSON.stringify(body), {
@@ -21,7 +21,7 @@ function response(body: unknown, init: ResponseInit = {}): Response {
 function postPayload(id: number, overrides: Record<string, unknown> = {}): Record<string, unknown> {
     return {
         id,
-        slug: 'clo149-disposable-fixture',
+        slug: 'disposable-write-fixture',
         status: 'draft',
         author: 2,
         modified_gmt: '2026-09-08T18:00:00',
@@ -32,7 +32,7 @@ function postPayload(id: number, overrides: Record<string, unknown> = {}): Recor
         acf: {
             event_datetime: '2027-01-17 14:37:00',
             address: 'SYNTHETIC TEST ADDRESS — DO NOT PUBLISH',
-            ticket_link: 'https://example.com/cloud-city-clo-149-test'
+            ticket_link: 'https://example.com/cloud-city-disposable-write-test'
         },
         ...overrides
     };
@@ -56,40 +56,40 @@ function requestBody(init: RequestInit | undefined): Record<string, unknown> | u
 
 function createInput() {
     return {
-        operationId: 'clo149-test-operation',
+        operationId: 'disposable-write-test-operation',
         title: 'DISPOSABLE TEST — House in the Park #3 — DO NOT PUBLISH',
-        content: 'Synthetic CLO-149 fixture only. Do not publish.',
+        content: 'Synthetic disposable write fixture only. Do not publish.',
         event_datetime: '2027-01-17 14:37:00',
         address: 'SYNTHETIC TEST ADDRESS — DO NOT PUBLISH',
-        ticket_link: 'https://example.com/cloud-city-clo-149-test',
+        ticket_link: 'https://example.com/cloud-city-disposable-write-test',
         status: 'draft' as const,
         categories: [FIXED_TAXONOMY.categoryId] as const,
         tags: [FIXED_TAXONOMY.tagId] as const
     };
 }
 
-describe('CLO-149 bounded production REST write transport', () => {
+describe('Disposable bounded production REST write transport', () => {
     it('supports the separately bounded Music Block slug namespace without changing the disposable default', () => {
-        const operationId = 'clo117-music-block-20261017-draft';
+        const operationId = 'music-block-draft-20261017';
 
-        expect(deterministicOperationSlug(operationId)).toMatch(/^clo149-disposable-[a-f0-9]{20}$/);
-        expect(deterministicOperationSlug(operationId, 'clo117-music-block')).toMatch(
-            /^clo117-music-block-[a-f0-9]{20}$/
+        expect(deterministicOperationSlug(operationId)).toMatch(/^disposable-write-proof-[a-f0-9]{20}$/);
+        expect(deterministicOperationSlug(operationId, 'music-block-draft')).toMatch(
+            /^music-block-draft-[a-f0-9]{20}$/
         );
     });
 
     it('uses the bounded Music Block namespace for the real-event create preflight and base request', async () => {
         const requests: Array<{ method: string; url: string; init?: RequestInit }> = [];
-        const operationId = 'clo117-music-block-20261017-draft';
+        const operationId = 'music-block-draft-20261017';
         const transport = new WordPressRestWriteTransport({
             baseUrl: 'https://cirquitree.com',
             username: 'machine-user',
-            operationSlugNamespace: 'clo117-music-block',
+            operationSlugNamespace: 'music-block-draft',
             fetchImplementation: async (input, init) => {
                 requests.push({ method: init?.method ?? 'GET', url: String(input), init });
                 if (init?.method === 'OPTIONS') return schemaResponse();
                 if (init?.method === 'GET') return response([]);
-                return response({ id: 9030, slug: deterministicOperationSlug(operationId, 'clo117-music-block') });
+                return response({ id: 9030, slug: deterministicOperationSlug(operationId, 'music-block-draft') });
             }
         });
 
@@ -110,11 +110,11 @@ describe('CLO-149 bounded production REST write transport', () => {
 
         expect(result).toEqual({
             kind: 'success',
-            value: { postId: 9030, slug: deterministicOperationSlug(operationId, 'clo117-music-block') }
+            value: { postId: 9030, slug: deterministicOperationSlug(operationId, 'music-block-draft') }
         });
         expect(requestBody(requests[0].init)).toMatchObject({
             status: 'draft',
-            slug: expect.stringMatching(/^clo117-music-block-[a-f0-9]{20}$/)
+            slug: expect.stringMatching(/^music-block-draft-[a-f0-9]{20}$/)
         });
         expect(requestBody(requests[0].init)).not.toHaveProperty('status', 'publish');
         expect(transport.mutationTrace).toEqual(['create:base', 'create:schema:9030', 'create:acf:9030']);
@@ -171,7 +171,7 @@ describe('CLO-149 bounded production REST write transport', () => {
         expect(requests.map(request => request.method)).toEqual(['POST', 'OPTIONS', 'POST']);
         expect(requestBody(requests[0].init)).toEqual({
             status: 'draft',
-            slug: expect.stringMatching(/^clo149-disposable-[a-f0-9]{20}$/),
+            slug: expect.stringMatching(/^disposable-write-proof-[a-f0-9]{20}$/),
             title: createInput().title,
             content: createInput().content,
             categories: [210],
@@ -315,7 +315,7 @@ describe('CLO-149 bounded production REST write transport', () => {
         });
 
         const result = await new SyntheticCredentialProvider(SYNTHETIC_SECRET).withCredential(credential =>
-            transport.findDraftForOperation({ operationId: 'clo149-test-operation', authorId: 2 }, credential)
+            transport.findDraftForOperation({ operationId: 'disposable-write-test-operation', authorId: 2 }, credential)
         );
 
         expect(result.kind).toBe('error');
