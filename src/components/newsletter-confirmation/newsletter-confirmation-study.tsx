@@ -22,8 +22,8 @@ export const CONFIRMATION_FIXTURES: Record<ConfirmationFixtureKey, ConfirmationF
         primaryLabel: 'Return home'
     },
     unknown: {
-        body: "We can't verify your subscription status from this page. Check your inbox for a confirmation email. If you haven't received one, you can try signing up again.",
-        heading: 'Unverified',
+        body: "We can't verify your subscription status here. If you've already confirmed your subscription, you don't need to sign up again. Otherwise, check your inbox for a confirmation email.",
+        heading: 'Check your inbox',
         primaryHref: '/#sign-up',
         primaryLabel: 'Return to signup'
     },

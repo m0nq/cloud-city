@@ -2,7 +2,10 @@ import http from 'node:http';
 
 const port = Number(process.env.CLO140_FIXTURE_PORT || 4318);
 const allowedStates = new Set(['empty', 'populated', 'delayed', 'failed', 'graphql-error', 'partial-error', 'malformed', 'articles-paged']);
+const allowedSignupStates = new Set(['success', 'failure', 'delayed-success']);
 let state = 'populated';
+let signupState = 'success';
+const signupRequests = [];
 
 // The slug and content are synthetic. The database ID matches the designated article.
 const designatedArticle = {
@@ -208,6 +211,39 @@ const server = http.createServer(async (request, response) => {
 
         state = nextState;
         json(response, 200, { ok: true, state });
+        return;
+    }
+
+    if (requestURL.pathname.startsWith('/__clo140/signup-state/')) {
+        const nextSignupState = requestURL.pathname.split('/').at(-1);
+        if (!allowedSignupStates.has(nextSignupState)) {
+            json(response, 400, { ok: false, error: 'Unknown signup fixture state' });
+            return;
+        }
+
+        signupState = nextSignupState;
+        signupRequests.length = 0;
+        json(response, 200, { ok: true, signupState });
+        return;
+    }
+
+    if (requestURL.pathname === '/__clo140/signup-requests') {
+        json(response, 200, { signupState, requests: signupRequests });
+        return;
+    }
+
+    if (requestURL.pathname === '/api/subscribers') {
+        const payload = await parseRequestBody(request);
+        signupRequests.push(payload);
+        if (signupState === 'delayed-success') {
+            await new Promise(resolve => setTimeout(resolve, 900));
+        }
+        if (signupState === 'failure') {
+            json(response, 400, { error: 'Synthetic MailerLite rejection' });
+            return;
+        }
+
+        json(response, 201, { data: { id: 'synthetic-subscriber' } });
         return;
     }
 

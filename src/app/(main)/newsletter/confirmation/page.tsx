@@ -8,7 +8,7 @@ import {
 
 export const metadata: Metadata = {
     title: 'Newsletter confirmation | Cloud City',
-    description: 'Bounded local synthetic study for the Cloud City newsletter confirmation experience.'
+    description: 'Find information about confirming your Cloud City newsletter subscription.'
 };
 
 const NewsletterConfirmationPage = async ({

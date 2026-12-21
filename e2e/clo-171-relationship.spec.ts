@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { spawn } from 'node:child_process';
 
 const fixtureURL = process.env.CLO140_FIXTURE_URL || 'http://127.0.0.1:4318';
+const canonicalConfirmationURL = 'https://www.cloudcityfestival.com/newsletter/confirmation';
 
 const localHosts = new Set(['127.0.0.1', 'localhost']);
 
@@ -29,6 +30,20 @@ const isExternalRequest = (url: string) => {
 const setFixtureState = async (state: 'empty' | 'populated' | 'delayed' | 'failed') => {
     const response = await fetch(`${fixtureURL}/__clo140/state/${state}`);
     expect(response.ok).toBeTruthy();
+};
+
+const setSignupState = async (state: 'success' | 'failure' | 'delayed-success') => {
+    const response = await fetch(`${fixtureURL}/__clo140/signup-state/${state}`);
+    expect(response.ok).toBeTruthy();
+};
+
+const readSignupRequests = async () => {
+    const response = await fetch(`${fixtureURL}/__clo140/signup-requests`);
+    expect(response.ok).toBeTruthy();
+    return (await response.json()) as {
+        signupState: string;
+        requests: Record<string, unknown>[];
+    };
 };
 
 const launchStatePreview = async (state: 'empty' | 'populated' | 'delayed' | 'failed', port: number) => {
@@ -90,6 +105,73 @@ const launchStatePreview = async (state: 'empty' | 'populated' | 'delayed' | 'fa
 
     await stop();
     throw new Error(`Synthetic ${state} preview did not become ready.\n${output.join('')}`);
+};
+
+const launchConfiguredPreview = async (
+    port: number,
+    envOverrides: Record<string, string>
+) => {
+    const previewURL = `http://127.0.0.1:${port}`;
+    const output: string[] = [];
+    const preview = spawn(
+        process.execPath,
+        ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', String(port)],
+        {
+            cwd: process.cwd(),
+            env: {
+                PATH: process.env.PATH || '',
+                HOME: process.env.HOME || '',
+                TMPDIR: process.env.TMPDIR || '/tmp',
+                NODE_ENV: 'production',
+                NEXT_TELEMETRY_DISABLED: '1',
+                ...(process.env.COREPACK_HOME ? { COREPACK_HOME: process.env.COREPACK_HOME } : {}),
+                WORDPRESS_API_URL: `${fixtureURL}/graphql`,
+                CC_API_KEY: '',
+                CC_SYNTHETIC_MAILERLITE_BASE_PATH: fixtureURL,
+                CC_SYNTHETIC_PROVIDER_MODE: '1',
+                GA4_MEASUREMENT_ID: '',
+                ...envOverrides
+            },
+            stdio: ['ignore', 'pipe', 'pipe']
+        }
+    );
+    preview.stdout?.on('data', chunk => output.push(String(chunk)));
+    preview.stderr?.on('data', chunk => output.push(String(chunk)));
+
+    const stop = async () => {
+        if (preview.exitCode !== null) {
+            return;
+        }
+
+        await new Promise<void>(resolve => {
+            const timeout = setTimeout(() => {
+                preview.kill('SIGKILL');
+                resolve();
+            }, 5_000);
+            preview.once('exit', () => {
+                clearTimeout(timeout);
+                resolve();
+            });
+            preview.kill('SIGTERM');
+        });
+    };
+
+    const deadline = Date.now() + 30_000;
+    while (Date.now() < deadline) {
+        try {
+            const response = await fetch(previewURL);
+            if (response.status < 500) {
+                return { url: previewURL, stop };
+            }
+        } catch {
+            // The preview is still starting.
+        }
+
+        await new Promise(resolve => setTimeout(resolve, 250));
+    }
+
+    await stop();
+    throw new Error(`Synthetic configured preview did not become ready.\n${output.join('')}`);
 };
 
 const relationshipSection = (page: Page) => page.locator('section[aria-labelledby="join-title"]');
@@ -171,6 +253,7 @@ const inheritedAxeFindings = new Map([
 test.beforeEach(async ({ page }) => {
     await installBrowserDiagnostics(page);
     await setFixtureState('populated');
+    await setSignupState('success');
 });
 
 test.afterEach(async ({ page }, testInfo) => {
@@ -273,6 +356,12 @@ test('supports keyboard disclosure, focus visibility, persistence, and form vali
     await page.keyboard.press('Enter');
 
     await expect(details).toHaveAttribute('open', '');
+    await expect(
+        relationship.getByText(
+            "Sign up to receive Cloud City updates about future events. We'll email you to confirm. Unsubscribe at any time.",
+            { exact: true }
+        )
+    ).toBeVisible();
     const firstName = relationship.getByLabel('First Name');
     const email = relationship.getByLabel('Email');
     await expect(firstName).toHaveAttribute('aria-required', 'true');
@@ -297,6 +386,102 @@ test('supports keyboard disclosure, focus visibility, persistence, and form vali
     await expect(firstName).toHaveAttribute('aria-describedby', 'firstName-error');
     await expect(relationship.getByText("That email doesn't look quite right...")).toHaveAttribute('role', 'alert');
     await expect(email).toHaveAttribute('aria-describedby', 'email-error');
+});
+
+test('submits the rendered form through the loopback MailerLite boundary and reports accessible success', async ({ page }) => {
+    await page.goto('/');
+
+    const relationship = relationshipSection(page);
+    await relationship.getByText('Prefer email updates?', { exact: true }).click();
+    await relationship.getByLabel('First Name').fill('Ada');
+    await relationship.getByLabel('Last Name (Optional)').fill('Lovelace');
+    await relationship.getByLabel('Email').fill('ada@example.invalid');
+    await relationship.getByRole('button', { name: 'Subscribe' }).click();
+
+    await expect(relationship.getByRole('status')).toHaveText(/Check your email to confirm your subscription/i);
+    const signup = await readSignupRequests();
+    expect(signup.requests).toHaveLength(1);
+    expect(signup.requests[0]).toMatchObject({
+        email: 'ada@example.invalid',
+        fields: {
+            name: 'Ada',
+            last_name: 'Lovelace'
+        },
+        groups: ['125237533318579422'],
+        status: 'unconfirmed'
+    });
+});
+
+test('renders failure feedback and recovers on a later submission', async ({ page }) => {
+    await setSignupState('failure');
+    await page.goto('/');
+
+    const relationship = relationshipSection(page);
+    await relationship.getByText('Prefer email updates?', { exact: true }).click();
+    await relationship.getByLabel('First Name').fill('Ada');
+    await relationship.getByLabel('Email').fill('ada@example.invalid');
+    await relationship.getByRole('button', { name: 'Subscribe' }).click();
+
+    const alert = relationship.getByRole('alert');
+    await expect(alert).toHaveText("That didn't work for some reason. Try again.");
+    await expect(relationship.locator('form')).toHaveAttribute('aria-describedby', 'signup-form-error');
+
+    await setSignupState('success');
+    await relationship.getByRole('button', { name: 'Subscribe' }).click();
+    await expect(relationship.getByRole('status')).toHaveText(/Check your email to confirm your subscription/i);
+    expect((await readSignupRequests()).requests).toHaveLength(1);
+});
+
+test('prevents duplicate server-action submissions while the loopback provider is delayed', async ({ page }) => {
+    await setSignupState('delayed-success');
+    await page.goto('/');
+
+    const relationship = relationshipSection(page);
+    await relationship.getByText('Prefer email updates?', { exact: true }).click();
+    await relationship.getByLabel('First Name').fill('Ada');
+    await relationship.getByLabel('Email').fill('ada@example.invalid');
+    const submit = relationship.locator('button[type="submit"]');
+    await submit.click();
+    await expect(submit).toBeDisabled();
+    await expect(submit).toHaveAttribute('aria-busy', 'true');
+    await page.evaluate(() => document.querySelector('form')?.requestSubmit());
+
+    await expect(relationship.getByRole('status')).toHaveText(/Check your email to confirm your subscription/i);
+    expect((await readSignupRequests()).requests).toHaveLength(1);
+});
+
+test('keeps Brevo transport inactive in the rendered server-action journey', async ({ page }) => {
+    const preview = await launchConfiguredPreview(3424, {
+        CC_SIGNUP_PROVIDER: 'brevo',
+        CC_BREVO_API_KEY: 'synthetic-brevo-key',
+        CC_BREVO_SIGNUP_LIST_ID: '42',
+        CC_BREVO_DOI_TEMPLATE_ID: '7',
+        CC_BREVO_DOI_REDIRECT_URL: canonicalConfirmationURL
+    });
+
+    try {
+        await page.goto(`${preview.url}/`);
+        const relationship = relationshipSection(page);
+        await relationship.getByText('Prefer email updates?', { exact: true }).click();
+        await relationship.getByLabel('First Name').fill('Ada');
+        await relationship.getByLabel('Email').fill('ada@example.invalid');
+        await relationship.getByRole('button', { name: 'Subscribe' }).click();
+
+        await expect(relationship.getByRole('alert')).toHaveText("That didn't work for some reason. Try again.");
+        expect((await readSignupRequests()).requests).toHaveLength(0);
+    } finally {
+        await preview.stop();
+    }
+});
+
+test('keeps production confirmation semantics neutral for untrusted query state', async ({ page }) => {
+    await page.goto('/newsletter/confirmation?state=confirmed');
+    await expect(page.getByRole('heading', { name: 'Check your inbox' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Confirmed' })).toHaveCount(0);
+
+    await page.goto('/newsletter/confirmation?state=confirmed&state=invalid');
+    await expect(page.getByRole('heading', { name: 'Check your inbox' })).toBeVisible();
+    await expect(page.getByText(/If you've already confirmed your subscription/)).toBeVisible();
 });
 
 test('recovers Original 01 motion through rapid pointer re-entry and media safeguards', async ({ page }) => {
