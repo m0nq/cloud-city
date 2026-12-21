@@ -16,7 +16,12 @@ const resolveAliasedEnv = (environment, descriptiveName, legacyName, defaultValu
     return descriptiveValue;
 };
 
-const port = Number(resolveAliasedEnv(process.env, 'CC_FIXTURE_PORT', 'CLO140_FIXTURE_PORT', '4318'));
+const numericValuesEquivalent = (descriptiveValue, legacyValue) =>
+    descriptiveValue === legacyValue || Number(descriptiveValue) === Number(legacyValue);
+
+const port = Number(
+    resolveAliasedEnv(process.env, 'CC_FIXTURE_PORT', 'CLO140_FIXTURE_PORT', '4318', numericValuesEquivalent)
+);
 const allowedStates = new Set(['empty', 'populated', 'delayed', 'failed', 'graphql-error', 'partial-error', 'malformed', 'articles-paged']);
 const allowedSignupStates = new Set(['success', 'failure', 'delayed-success']);
 let state = 'populated';

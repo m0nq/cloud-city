@@ -4,6 +4,9 @@ type Equivalence = (descriptiveValue: string, legacyValue: string) => boolean;
 
 const exactEquivalence: Equivalence = (descriptiveValue, legacyValue) => descriptiveValue === legacyValue;
 
+export const numericValuesEquivalent: Equivalence = (descriptiveValue, legacyValue) =>
+    descriptiveValue === legacyValue || Number(descriptiveValue) === Number(legacyValue);
+
 /**
  * Resolves a descriptive environment variable while preserving a legacy alias.
  * Empty strings retain the repository's existing `value || default` semantics.

@@ -238,9 +238,9 @@ part of this repository's onboarding contract. If a helper or launcher is
 unavailable or fails, diagnose the specific prerequisite and stop rather than
 silently bypassing the supported workflow.
 
-For a credential-free browser check, use the existing
-[loopback execution envelope](docs/CLO-171-loop2-execution-envelope.v0.6.md)
-and its synthetic WordPress fixture. The essential shape is:
+For a credential-free browser check, use the current
+[local fixture guidance](docs/development/insomnia.md) and the synthetic
+WordPress fixture. The essential shape is:
 
 ```sh
 # Terminal A: keep the synthetic fixture running.
