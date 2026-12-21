@@ -243,6 +243,11 @@ It owns the loopback fixture and application processes, injects the synthetic
 WordPress and MailerLite boundaries, and runs the accessibility suite. Do not
 start parallel preview processes when using this command:
 
+The declared Node/Corepack/pnpm dependencies and the pinned Chromium browser
+must already be installed in the initialized worktree. This check does not
+install dependencies or browsers; use the supported synthetic runtime setup
+and stop if a prerequisite is unavailable.
+
 ```sh
 CC_E2E_BASE_URL=http://127.0.0.1:3417 \
 CC_FIXTURE_URL=http://127.0.0.1:4318 \

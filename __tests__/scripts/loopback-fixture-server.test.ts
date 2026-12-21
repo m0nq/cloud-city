@@ -46,25 +46,44 @@ const startFixture = (environment: Record<string, string>) => {
     return { child, output: () => output };
 };
 
+const waitForChildClose = (child: ChildProcess, timeoutMs: number) =>
+    new Promise<number | null | undefined>(resolve => {
+        const timer = setTimeout(() => {
+            child.removeListener('close', onClose);
+            resolve(undefined);
+        }, timeoutMs);
+
+        const onClose = (code: number | null) => {
+            clearTimeout(timer);
+            resolve(code);
+        };
+
+        child.once('close', onClose);
+    });
+
 const stopFixture = async (child: ChildProcess) => {
-    if (child.exitCode === null) {
-        child.kill('SIGTERM');
-        await new Promise<void>(resolve => child.once('close', () => resolve()));
+    if (child.exitCode !== null) return;
+
+    let closeCode = waitForChildClose(child, 1_000);
+    child.kill('SIGTERM');
+    let result = await closeCode;
+    if (result !== undefined) return;
+
+    closeCode = waitForChildClose(child, 1_000);
+    child.kill('SIGKILL');
+    result = await closeCode;
+    if (result === undefined) {
+        throw new Error('The fixture process did not stop after SIGKILL.');
     }
 };
 
-const waitForClose = (child: ChildProcess, timeoutMs = 5_000) =>
-    new Promise<number | null>((resolve, reject) => {
-        const timer = setTimeout(() => {
-            child.removeAllListeners('close');
-            reject(new Error('The conflicting fixture process did not exit; it may have bound a port.'));
-        }, timeoutMs);
-
-        child.once('close', code => {
-            clearTimeout(timer);
-            resolve(code);
-        });
-    });
+const waitForClose = async (child: ChildProcess, timeoutMs = 5_000) => {
+    const exitCode = await waitForChildClose(child, timeoutMs);
+    if (exitCode === undefined) {
+        throw new Error('The conflicting fixture process did not exit; it may have bound a port.');
+    }
+    return exitCode;
+};
 
 const waitForHealth = async (port: number, child: ChildProcess) => {
     for (let attempt = 0; attempt < 20; attempt += 1) {
