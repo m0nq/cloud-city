@@ -145,7 +145,7 @@ uses its supported Node.js 24 runtime.
    - `CC_API_KEY`: required for the default MailerLite newsletter signup
    - `CC_SIGNUP_PROVIDER`: optional server-only application selector; omit it for MailerLite, or set it to `brevo` only after the Brevo DOI activation decision is separately authorized. It is not a Brevo API input or an activation grant.
    - `CC_BREVO_API_KEY`: server-only Brevo authentication credential for the inactive qualification path.
-   - `CC_BREVO_SIGNUP_LIST_ID`, `CC_BREVO_DOI_TEMPLATE_ID`, `CC_BREVO_DOI_REDIRECT_URL`: independent, required Brevo DOI request settings; list/template IDs and the approved destination may vary by account or environment. Keep them out of browser-exposed or committed configuration.
+   - `CC_BREVO_SIGNUP_LIST_ID`, `CC_BREVO_DOI_TEMPLATE_ID`, `CC_BREVO_DOI_REDIRECT_URL`: independent, required Brevo DOI request settings; list/template IDs remain account-specific, while the redirect must be exactly `https://www.cloudcityfestival.com/newsletter/confirmation`. Keep them out of browser-exposed or committed configuration.
    - `GA4_MEASUREMENT_ID`: optional locally, used for Google Analytics when configured
    - `MAILERLITE_FROM_EMAIL`: optional for the email-platform scripts, required when drafting campaigns
    - `MAILERLITE_FROM_NAME`: optional display name for draft campaigns and provider fallbacks
@@ -178,10 +178,28 @@ the optional name attributes when present. See the [official Brevo DOI API
 reference](https://developers.brevo.com/reference/create-doi-contact). The
 endpoint also offers an optional `contactPixelTrackingConsent` field. This
 candidate intentionally does not infer or configure that value: Marketing's
-consent and tracking policy remains governed by CLO-30. The repository has no
-trusted confirmation-route constant, so the redirect remains an independently
-configured, activation-approved setting rather than being derived from request
-headers or `HOST_DOMAIN`.
+consent and tracking policy remains governed by CLO-30. The Brevo factory enforces
+the independently established exact intended production destination
+`https://www.cloudcityfestival.com/newsletter/confirmation` in addition to the
+configured URL. Synthetic tests may inject a separate fixture destination; that
+override is not used by the public action. The Playwright harness uses the
+test-only `CC_SYNTHETIC_PROVIDER_MODE=1` marker together with a loopback-only
+`CC_SYNTHETIC_MAILERLITE_BASE_PATH`; the provider rejects the base path without
+that marker or with a non-loopback URL. Do not set either value in a deployed
+environment. The public action supplies neither a live Brevo transport nor
+provider activation. Do not derive approval from the same
+environment value, request headers, or `HOST_DOMAIN`. Effective route binding and
+provider settings remain unverified. The confirmation page cannot establish
+subscription status from a redirect or query parameter and shows neutral guidance
+in production.
+
+Marketing's current production intent is Cloud City / `dreaming@cloudcityfestival.com`
+with monitored Reply-To `cloud.city.events@gmail.com`, a single future-event
+audience, native DOI, anonymous campaign and transactional tracking, one-month
+transactional log retention, and disabled future full-message preview storage.
+These are intent-level reconciliation notes, not effective settings: actual list,
+template, sender, tracking and retention configuration remain activation gates, and
+no destructive retention change is made here.
 
 Activation remains separately governed by [CLO-217](https://linear.app/cloud-city-fest/issue/CLO-217)
 and the migration and consent responsibilities in [CLO-30](https://linear.app/cloud-city-fest/issue/CLO-30).

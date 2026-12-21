@@ -5,12 +5,45 @@ import { isValidNewsletterName } from '@utils/newsletter-signup-validation';
 
 const MAILERLITE_SIGNUP_GROUP_ID = '125237533318579422';
 export const BREVO_DOI_ENDPOINT = 'https://api.brevo.com/v3/contacts/doubleOptinConfirmation';
+export const BREVO_APPROVED_REDIRECT_URL = 'https://www.cloudcityfestival.com/newsletter/confirmation';
 const BREVO_REQUEST_TIMEOUT_MS = 5_000;
 const MAX_NAME_LENGTH = 100;
 const MAX_EMAIL_LENGTH = 320;
 const EMAIL_PATTERN = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
 
 type SignupEnvironment = Record<string, string | undefined>;
+
+const readSyntheticMailerLiteBasePath = (env: SignupEnvironment): string | undefined => {
+    const basePath = env.CC_SYNTHETIC_MAILERLITE_BASE_PATH?.trim();
+    if (!basePath) {
+        return undefined;
+    }
+
+    if (env.CC_SYNTHETIC_PROVIDER_MODE?.trim() !== '1') {
+        throw new Error('Invalid synthetic signup transport configuration.');
+    }
+
+    let parsedBasePath: URL;
+    try {
+        parsedBasePath = new URL(basePath);
+    } catch {
+        throw new Error('Invalid synthetic signup transport configuration.');
+    }
+
+    if (
+        parsedBasePath.protocol !== 'http:' ||
+        !['127.0.0.1', 'localhost'].includes(parsedBasePath.hostname) ||
+        parsedBasePath.username ||
+        parsedBasePath.password ||
+        parsedBasePath.pathname !== '/' ||
+        parsedBasePath.search ||
+        parsedBasePath.hash
+    ) {
+        throw new Error('Invalid synthetic signup transport configuration.');
+    }
+
+    return parsedBasePath.origin;
+};
 
 type BrevoSignupConfig = {
     apiKey: string;
@@ -75,7 +108,8 @@ const readBrevoSignupConfig = (env: SignupEnvironment): BrevoSignupConfig => {
         parsedRedirectUrl.username ||
         parsedRedirectUrl.password ||
         parsedRedirectUrl.hash ||
-        redirectUrl.includes('#')
+        redirectUrl.includes('#') ||
+        redirectUrl !== BREVO_APPROVED_REDIRECT_URL
     ) {
         throw new Error('Invalid signup configuration: CC_BREVO_DOI_REDIRECT_URL');
     }
@@ -196,8 +230,10 @@ const createBrevoNewsletterSignupProvider = ({
 export const createMailerLiteNewsletterSignupProvider = (
     env: SignupEnvironment = process.env
 ): NewsletterSignupProvider => {
+    const syntheticBasePath = readSyntheticMailerLiteBasePath(env);
     const mailerlite = new MailerLite({
-        api_key: env.CC_API_KEY || ''
+        api_key: env.CC_API_KEY || '',
+        ...(syntheticBasePath ? { base_path: syntheticBasePath } : {})
     });
 
     return {

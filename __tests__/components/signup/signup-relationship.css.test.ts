@@ -1,10 +1,14 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const relationshipCss = readFileSync(
+const normalizeCssContractSyntax = (css: string) => css
+    .replace(/#[0-9a-f]{6}/gi, color => color.toUpperCase())
+    .replace(/\[role=['"]alert['"]\]/g, '[role="alert"]');
+
+const relationshipCss = normalizeCssContractSyntax(readFileSync(
     resolve(process.cwd(), "src/components/signup/sign-up.module.css"),
     "utf8",
-);
+));
 
 const cssRule = (selector: string) => {
     const start = relationshipCss.indexOf(`${selector} {`);

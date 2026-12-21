@@ -165,3 +165,13 @@ Follow `docs/development/api-diagnostics.md` for operational procedures.
 - On success, return one consolidated completion report containing the pushed commit/range, CI/CD result, deployment result or expected skip, smoke result, and remaining residuals.
 - Browser smoke must be minimal and non-destructive: do not submit forms, subscribe users, send messages or emails, make purchases, authenticate or mutate accounts, alter production data, or invoke outbound/state-changing actions merely for smoke verification.
 - Production readiness and exceptional operations require explicit human approval and the relevant readiness, execution, release, and rollback gates. For the accepted routine website release, the protected PR merge is that human authorization; it does not authorize provider-setting or credential changes, manual deployment, rollback, or City Center operational activation. Readiness is never implied by tests, deterministic checks, design completion, or implementation completion alone.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

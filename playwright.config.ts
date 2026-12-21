@@ -83,6 +83,9 @@ export default defineConfig({
                 NODE_ENV: e2eMode,
                 WORDPRESS_API_URL: `${fixtureURL}/graphql`,
                 CC_API_KEY: '',
+                CC_SIGNUP_PROVIDER: 'mailerlite',
+                CC_SYNTHETIC_MAILERLITE_BASE_PATH: fixtureURL,
+                CC_SYNTHETIC_PROVIDER_MODE: '1',
                 GA4_MEASUREMENT_ID: ''
             }
         }

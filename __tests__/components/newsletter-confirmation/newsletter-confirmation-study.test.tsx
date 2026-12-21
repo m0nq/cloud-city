@@ -11,7 +11,7 @@ import { resolveConfirmationFixture } from '@components/newsletter-confirmation/
 describe('NewsletterConfirmationStudy', () => {
     it.each([
         ['confirmed', 'Confirmed', "You're on the list! You'll receive emails about future Cloud City events.", 'Return home', '/'],
-        ['unknown', 'Unverified', "We can't verify your subscription status from this page. Check your inbox for a confirmation email. If you haven't received one, you can try signing up again.", 'Return to signup', '/#sign-up'],
+        ['unknown', 'Check your inbox', "We can't verify your subscription status here. If you've already confirmed your subscription, you don't need to sign up again. Otherwise, check your inbox for a confirmation email.", 'Return to signup', '/#sign-up'],
         ['invalid', 'Invalid', 'This confirmation link is invalid or has expired. You can try signing up again.', 'Return to signup', '/#sign-up']
     ] as const)('renders the %s synthetic fixture without provider work', (fixture, heading, body, primaryAction, href) => {
         render(<NewsletterConfirmationStudy fixture={fixture} />);
