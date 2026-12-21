@@ -1,121 +1,63 @@
-// __tests__/app/blog/blog-article-page.test.tsx
 import { render, screen } from '@testing-library/react';
 import BlogArticlePage, { generateStaticParams } from '@/app/blog/[article]/page';
-import { getPost, getPosts } from '@/utils/api/wp-actions';
+import { getPublishedArticle, getPublishedArticles } from '@/utils/api/published-articles';
 
-jest.mock('@/utils/api/wp-actions', () => ({
-    getPosts: jest.fn(),
-    getPost: jest.fn()
+jest.mock('@/utils/api/published-articles', () => ({ getPublishedArticle: jest.fn(), getPublishedArticles: jest.fn() }));
+jest.mock('next/navigation', () => ({
+    notFound: () => { throw new Error('NEXT_NOT_FOUND'); }
 }));
 
-const mockGetPosts = getPosts as jest.Mock;
-const mockGetPost = getPost as jest.Mock;
+const article = {
+    databaseId: 2179, slug: 'after-the-last-call', title: 'After the Last Call',
+    date: '2026-12-10T00:00:00Z', content: '<p>Celebrating together.</p><script>alert(1)</script>'
+};
+const renderArticle = (slug = article.slug) => BlogArticlePage({ params: Promise.resolve({ article: slug }) });
 
 describe('blog/[article]/page', () => {
-    beforeEach(() => {
-        jest.clearAllMocks();
-    });
+    beforeEach(() => jest.clearAllMocks());
+    afterEach(() => jest.restoreAllMocks());
 
-    it('generateStaticParams extracts article slug from post URI', async () => {
-        mockGetPosts.mockResolvedValueOnce({
-            posts: [
-                { post: { uri: '/blog/testing-best-practices/' } },
-                { post: { uri: 'blog/incident-review' } },
-                { post: { uri: '/' } }
-            ]
+    it('generates routes for each eligible article on the first page', async () => {
+        (getPublishedArticles as jest.Mock).mockResolvedValueOnce({
+            articles: [article, { ...article, slug: 'another-article' }]
         });
-
-        const params = await generateStaticParams();
-
-        expect(mockGetPosts).toHaveBeenCalledWith({ category: 'Blog', tag: 'Cloud City' }, 100);
-        expect(params).toEqual([
-            { article: 'testing-best-practices' },
-            { article: 'incident-review' },
-            { article: '' }
-        ]);
+        await expect(generateStaticParams()).resolves.toEqual([{ article: article.slug }, { article: 'another-article' }]);
     });
 
-    it('generateStaticParams returns empty array when post lookup fails', async () => {
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
-        mockGetPosts.mockRejectedValueOnce(new Error('wp-timeout'));
+    it('continues the build when the provider is unavailable', async () => {
+        (getPublishedArticles as jest.Mock).mockRejectedValueOnce(new Error('provider failure'));
+        const error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+        await expect(generateStaticParams()).resolves.toEqual([]);
+        expect(error).toHaveBeenCalledWith('[blog/static-params] Article load failed (Error)');
+    });
 
-        try {
-            const params = await generateStaticParams();
-            expect(params).toEqual([]);
-            expect(consoleErrorSpy).toHaveBeenCalledWith(
-                '[blog/[article]] Failed to generate static params:',
-                expect.any(Error)
-            );
-        } finally {
-            consoleErrorSpy.mockRestore();
+    it('returns not found for a missing or ineligible article', async () => {
+        (getPublishedArticle as jest.Mock).mockResolvedValueOnce(null);
+        await expect(renderArticle('another-article')).rejects.toThrow('NEXT_NOT_FOUND');
+        expect(getPublishedArticle).toHaveBeenCalledWith('another-article');
+    });
+
+    it.each(['%61fter-the-last-call', 'party-%25F0%259F%258E%2589', 'a%2fb'])(
+        'rejects unsafe or double-encoded route parameter %s', async slug => {
+            await expect(renderArticle(slug)).rejects.toThrow('NEXT_NOT_FOUND');
+            expect(getPublishedArticle).not.toHaveBeenCalled();
         }
+    );
+
+    it('opens a canonical encoded Unicode route', async () => {
+        (getPublishedArticle as jest.Mock).mockResolvedValueOnce({ ...article, slug: 'party-🎉' });
+        render(<>{await renderArticle('party-%F0%9F%8E%89')}</>);
+        expect(getPublishedArticle).toHaveBeenCalledWith('party-🎉');
+        expect(screen.getByText('Celebrating together.')).toBeInTheDocument();
+        expect(screen.queryByText('alert(1)')).not.toBeInTheDocument();
     });
 
-    it('renders not-found UI when getPost returns an empty object', async () => {
-        mockGetPost.mockResolvedValueOnce({});
-
-        const node = await BlogArticlePage({ params: Promise.resolve({ article: 'missing-article' }) });
-        render(<>{node}</>);
-
-        expect(mockGetPost).toHaveBeenCalledWith('/missing-article');
-        expect(screen.getByText('Article not found')).toBeInTheDocument();
-    });
-
-    it('renders article content, metadata, and decorative featured image on happy path', async () => {
-        mockGetPost.mockResolvedValueOnce({
-            title: 'Testing Best Practices',
-            date: '2026-01-10T00:00:00Z',
-            content: '<p>Ship with confidence.</p>',
-            featuredImage: {
-                node: {
-                    sourceUrl: 'https://cdn.example.com/blog-banner.jpg'
-                }
-            }
-        });
-
-        const node = await BlogArticlePage({ params: Promise.resolve({ article: 'testing-best-practices' }) });
-        const { container } = render(<>{node}</>);
-
-        expect(mockGetPost).toHaveBeenCalledWith('/testing-best-practices');
-        expect(screen.getByRole('heading', { name: 'Testing Best Practices' })).toBeInTheDocument();
-        expect(screen.getByText('Ship with confidence.')).toBeInTheDocument();
-        expect(screen.getByText(/Posted on/i)).toBeInTheDocument();
-
-        expect(container.querySelector('.featuredImageWrapper')).toBeInTheDocument();
-
-        const featuredImage = container.querySelector('img.featuredImage');
-
-        expect(featuredImage).toBeInTheDocument();
-        expect(featuredImage).toHaveAttribute('src', 'https://cdn.example.com/blog-banner.jpg');
-        expect(featuredImage).toHaveAttribute('alt', '');
-        expect(featuredImage).toHaveAttribute('loading', 'eager');
-        expect(featuredImage).toHaveAttribute('sizes', '(max-width: 768px) 100vw, 896px');
-        expect(screen.queryByRole('img', { name: 'https://cdn.example.com/blog-banner.jpg' })).not.toBeInTheDocument();
-    });
-
-    it('renders without optional image/date metadata when missing', async () => {
-        mockGetPost.mockResolvedValueOnce({
-            title: 'No Media Article',
-            content: '<p>Text-only content.</p>'
-        });
-
-        const node = await BlogArticlePage({ params: Promise.resolve({ article: 'no-media-article' }) });
-        render(<>{node}</>);
-
-        expect(screen.getByRole('heading', { name: 'No Media Article' })).toBeInTheDocument();
-        expect(screen.getByText('Text-only content.')).toBeInTheDocument();
-        expect(screen.queryByRole('img')).not.toBeInTheDocument();
-        expect(screen.queryByText(/Posted on/i)).not.toBeInTheDocument();
-    });
-
-    it('renders with empty content fallback when content is undefined', async () => {
-        mockGetPost.mockResolvedValueOnce({
-            title: 'Untitled Draft'
-        });
-
-        const node = await BlogArticlePage({ params: Promise.resolve({ article: 'untitled-draft' }) });
-        render(<>{node}</>);
-
-        expect(screen.getByRole('heading', { name: 'Untitled Draft' })).toBeInTheDocument();
+    it('shows a safe error when the lookup fails', async () => {
+        (getPublishedArticle as jest.Mock).mockRejectedValueOnce(new Error('private provider detail'));
+        const error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+        render(<>{await renderArticle()}</>);
+        expect(screen.getByRole('alert')).toHaveTextContent('Article is temporarily unavailable.');
+        expect(screen.queryByText(/private provider detail/)).not.toBeInTheDocument();
+        expect(error).toHaveBeenCalledWith('[blog/detail] Article load failed (Error)');
     });
 });

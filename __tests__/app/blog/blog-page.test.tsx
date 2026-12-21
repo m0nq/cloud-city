@@ -1,137 +1,52 @@
-import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { render, screen, within } from '@testing-library/react';
 import BlogPage from '@/app/blog/page';
-import { getPosts } from '@/utils/api/wp-actions';
+import { getPublishedArticles } from '@/utils/api/published-articles';
 
-jest.mock('@/utils/api/wp-actions', () => ({
-    getPosts: jest.fn()
-}));
-
+jest.mock('@/utils/api/published-articles', () => ({ getPublishedArticles: jest.fn() }));
 jest.mock('next/link', () => ({
     __esModule: true,
-    default: ({ href, children, ...props }: any) => (
-        <a href={typeof href === 'string' ? href : String(href)} {...props}>
-            {children}
-        </a>
-    )
+    default: ({ href, children }: any) => <a href={href}>{children}</a>
 }));
 
-const mockGetPosts = getPosts as jest.Mock;
+const article = {
+    databaseId: 2179, slug: 'after-the-last-call', title: 'After the Last Call',
+    displayDate: 'December 10th, 2026',
+    featuredImage: { node: { sourceUrl: 'https://example.com/article.jpg', altText: 'Article image' } },
+    excerpt: '<p>Read <a href="https://example.com">the source</a>.</p>'
+};
+const pageInfo = { hasNextPage: true, endCursor: 'end', hasPreviousPage: false, startCursor: 'start' };
 
 describe('blog/page', () => {
-    beforeEach(() => {
-        jest.clearAllMocks();
+    beforeEach(() => jest.clearAllMocks());
+    afterEach(() => jest.restoreAllMocks());
+
+    it('links each published article and offers the next page', async () => {
+        (getPublishedArticles as jest.Mock).mockResolvedValueOnce({
+            articles: [article, { ...article, databaseId: 2180, slug: 'another-article', title: 'Another Article' }], pageInfo
+        });
+        const { container } = render(<>{await BlogPage()}</>);
+        const firstCard = within(container.querySelector('article') as HTMLElement);
+        expect(screen.getByRole('link', { name: 'After the Last Call' })).toHaveAttribute('href', '/blog/after-the-last-call');
+        expect(firstCard.getByRole('link', { name: 'Article image' })).toHaveAttribute('href', '/blog/after-the-last-call');
+        expect(firstCard.getByRole('link', { name: /December 10th, 2026/ })).toHaveAttribute('href', '/blog/after-the-last-call');
+        expect(screen.getByRole('link', { name: 'Another Article' })).toHaveAttribute('href', '/blog/another-article');
+        expect(screen.getByRole('link', { name: 'Older articles' })).toHaveAttribute('href', '/blog/page/next?after=end');
+        expect(container.querySelector('a a')).toBeNull();
+        expect(screen.getAllByRole('link', { name: 'the source' })).toHaveLength(2);
     });
 
-    it('renders empty fallback when no posts are returned', async () => {
-        mockGetPosts.mockResolvedValueOnce({
-            posts: [],
-            pageInfo: {
-                hasPreviousPage: false,
-                hasNextPage: false,
-                startCursor: null,
-                endCursor: null
-            }
-        });
-
-        const node = await BlogPage();
-        render(<>{node}</>);
-
-        expect(mockGetPosts).toHaveBeenCalledWith({ tag: 'Cloud City', category: 'Blog' }, 100);
+    it('shows an empty state for an empty feed', async () => {
+        (getPublishedArticles as jest.Mock).mockResolvedValueOnce({ articles: [], pageInfo });
+        render(<>{await BlogPage()}</>);
         expect(screen.getByText('Soon...')).toBeInTheDocument();
     });
 
-    it('renders a distinct error state when the CMS request fails', async () => {
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-        mockGetPosts.mockRejectedValueOnce(new Error('ETIMEDOUT'));
-
-        const node = await BlogPage();
-        render(<>{node}</>);
-
-        expect(mockGetPosts).toHaveBeenCalledWith({ tag: 'Cloud City', category: 'Blog' }, 100);
-        expect(screen.getByText('Articles are temporarily unavailable.')).toBeInTheDocument();
-        expect(screen.getByText('ETIMEDOUT')).toBeInTheDocument();
-        expect(consoleErrorSpy).toHaveBeenCalledWith(
-            '[blog] Failed to fetch posts during prerender:',
-            expect.any(Error)
-        );
-    });
-
-    it('normalizes article links for URIs with and without leading slash', async () => {
-        mockGetPosts.mockResolvedValueOnce({
-            posts: [
-                {
-                    post: {
-                        databaseId: 1,
-                        uri: '/with-leading/',
-                        title: 'With Leading',
-                        date: '2026-01-10T00:00:00Z',
-                        excerpt: '<p>one</p>'
-                    }
-                },
-                {
-                    post: {
-                        databaseId: 2,
-                        uri: 'without-leading/',
-                        title: 'Without Leading',
-                        date: '2026-01-11T00:00:00Z',
-                        excerpt: '<p>two</p>'
-                    }
-                }
-            ],
-            pageInfo: {
-                hasPreviousPage: false,
-                hasNextPage: false,
-                startCursor: null,
-                endCursor: null
-            }
-        });
-
-        const node = await BlogPage();
-        render(<>{node}</>);
-
-        const links = screen.getAllByRole('link');
-        expect(links.some(link => link.getAttribute('href') === '/blog/with-leading/')).toBe(true);
-        expect(links.some(link => link.getAttribute('href') === '/blog/without-leading/')).toBe(true);
-    });
-
-    it('renders pagination buttons from pageInfo and calls getPosts with cursor values', async () => {
-        const user = userEvent.setup();
-
-        mockGetPosts.mockResolvedValue({
-            posts: [
-                {
-                    post: {
-                        databaseId: 1,
-                        uri: '/sample/',
-                        title: 'Sample',
-                        date: '2026-01-10T00:00:00Z',
-                        excerpt: '<p>sample</p>'
-                    }
-                }
-            ],
-            pageInfo: {
-                hasPreviousPage: true,
-                hasNextPage: true,
-                startCursor: 'cursor-start',
-                endCursor: 'cursor-end'
-            }
-        });
-
-        const node = await BlogPage();
-        render(<>{node}</>);
-
-        const newerButton = screen.getByRole('button', { name: /Newer Posts/i });
-        const olderButton = screen.getByRole('button', { name: /Older Posts/i });
-
-        await user.click(newerButton);
-        await user.click(olderButton);
-
-        expect(mockGetPosts).toHaveBeenCalledWith({ tag: 'Cloud City', category: 'Blog' }, 10, {
-            before: 'cursor-start'
-        });
-        expect(mockGetPosts).toHaveBeenCalledWith({ tag: 'Cloud City', category: 'Blog' }, 10, {
-            after: 'cursor-start'
-        });
+    it('shows an accessible error without provider details', async () => {
+        (getPublishedArticles as jest.Mock).mockRejectedValueOnce(new Error('private provider detail'));
+        const error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+        render(<>{await BlogPage()}</>);
+        expect(screen.getByRole('alert')).toHaveTextContent('Articles are temporarily unavailable.');
+        expect(screen.queryByText(/private provider detail/)).not.toBeInTheDocument();
+        expect(error).toHaveBeenCalledWith('[blog/list] Article load failed (Error)');
     });
 });

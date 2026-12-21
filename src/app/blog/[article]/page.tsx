@@ -1,56 +1,43 @@
 import { ReactNode } from 'react';
-import Image from 'next/image';
+import { notFound } from 'next/navigation';
 
-import { Post } from '@data-types/types';
-import { getPost } from '@utils/api/wp-actions';
-import { getPosts } from '@utils/api/wp-actions';
+import { getPublishedArticle, getPublishedArticles } from '@utils/api/published-articles';
+import { articleSlug } from '@utils/published-articles';
+import { logPublishedArticleFailure } from '@utils/published-article-failures';
 import { Article } from '@components/post/article';
-import { Section } from '@components/utils/section';
 import { sanitizeContent } from '@utils/html-sanitizer';
 
 export const generateStaticParams = async (): Promise<{ article: string }[]> => {
     try {
-        const { posts } = await getPosts({ category: 'Blog', tag: 'Cloud City' }, 100);
-
-        return posts.map(({ post }) => ({
-            // Remove leading and trailing slashes and get the last segment
-            article: post.uri.split('/').filter(Boolean).pop() || ''
-        }));
+        const { articles } = await getPublishedArticles();
+        return articles.flatMap(article => {
+            const slug = articleSlug(article.slug);
+            return slug ? [{ article: slug }] : [];
+        });
     } catch (error) {
-        console.error('[blog/[article]] Failed to generate static params:', error);
+        logPublishedArticleFailure('static-params', error);
         return [];
     }
 };
 
 const BlogArticle = async ({ params }: { params: Promise<{ article: string }> }): Promise<ReactNode> => {
     const { article } = await params;
-    // Reconstruct the URI with leading slash
-    const articleData: Post = await getPost(`/${article}`);
+    const slug = articleSlug(article);
+    if (!slug || (article !== slug && article !== encodeURIComponent(slug))) notFound();
 
-    if (!articleData?.title) {
-        return <div>Article not found</div>;
+    let post;
+    try {
+        post = await getPublishedArticle(slug);
+    } catch (error) {
+        logPublishedArticleFailure('detail', error);
+        return <div role="alert">Article is temporarily unavailable. Please try again later.</div>;
     }
+    if (!post || articleSlug(post.slug) !== slug) notFound();
 
     return (
-        <>
-            {/*{articleData.featuredImage && (*/}
-            {/*    <Section className="relative p-0 h-[421px] w-full">*/}
-            {/*        <Image src={articleData.featuredImage.node.sourceUrl}*/}
-            {/*            alt={articleData.featuredImage.node.altText}*/}
-            {/*            width={1920}*/}
-            {/*            height={280}*/}
-            {/*            quality={85}*/}
-            {/*            sizes="100vw"*/}
-            {/*            priority*/}
-            {/*            className="w-full h-full object-cover blur-[10px]" />*/}
-            {/*    </Section>*/}
-            {/*)}*/}
-            <Article title={articleData.title}
-                date={articleData.date}
-                featuredImage={articleData.featuredImage?.node.sourceUrl}>
-                <div dangerouslySetInnerHTML={{ __html: sanitizeContent(articleData.content || '') }}></div>
-            </Article>
-        </>
+        <Article title={post.title} date={post.date} featuredImage={post.featuredImage?.node?.sourceUrl}>
+            <div dangerouslySetInnerHTML={{ __html: sanitizeContent(post.content || '') }} />
+        </Article>
     );
 };
 

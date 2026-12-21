@@ -25,7 +25,7 @@ const runtimeEnv = {
 
 export default defineConfig({
     testDir: './e2e',
-    testMatch: 'clo-171-relationship.spec.ts',
+    testMatch: ['clo-171-relationship.spec.ts', 'published-articles.spec.ts'],
     testIgnore: 'clo-214-production-smoke.spec.ts',
     timeout: 30_000,
     expect: {

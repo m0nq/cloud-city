@@ -36,6 +36,10 @@
         @apply w-[280px] h-[170px] rounded-3xl overflow-hidden flex-shrink-0 hidden
         md:block;
 
+        .imageLink {
+          @apply block h-full w-full;
+        }
+
         .featuredImage {
           @apply w-full h-full rounded-3xl object-cover;
         }
@@ -46,20 +50,21 @@
 
         .h2 {
           @apply text-4xl font-normal font-subheading text-white/60 transition-colors duration-300;
+
+          &:hover, &:focus-within {
+            @apply text-white;
+          }
         }
 
         .blogDate {
           @apply text-base text-pale-pink;
-        }
-      }
 
-      &:hover {
-        .blogCardContent {
-          .h2 {
-            @apply text-white;
+          .dateLink {
+            @apply block;
           }
         }
       }
+
     }
   }
 }

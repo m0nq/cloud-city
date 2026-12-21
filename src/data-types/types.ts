@@ -65,9 +65,19 @@ export type Post = {
     };
     uri: string;
     title: string;
+    slug?: string | null;
+    status?: string | null;
+    hasPassword?: boolean;
     categories?: {
         nodes: {
             name: string;
+            slug?: string | null;
+        }[];
+    };
+    tags?: {
+        nodes: {
+            name: string;
+            slug?: string | null;
         }[];
     };
     eventsFields?: {
@@ -77,6 +87,8 @@ export type Post = {
         heroBackgroundTone?: HeroToneSetting | HeroToneSetting[] | null;
     };
 };
+
+export type ArticlePost = Omit<Post, 'title'> & { title: string | null };
 
 // export interface Props {
 //     params?: { id: string };
