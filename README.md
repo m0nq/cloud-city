@@ -15,7 +15,6 @@
 [//]: # '[![Forks][forks-shield]][forks-url]'
 [//]: # '[![Stargazers][stars-shield]][stars-url]'
 
-[![Issues][issues-shield]][issues-url]
 [![MIT License][license-shield]][license-url]
 
 [//]: # '[![LinkedIn][linkedin-shield]][linkedin-url]'
@@ -38,9 +37,7 @@
 [//]: # '    <br />'
 [//]: # '    <a href="https://github.com/othneildrew/Best-README-Template">View Demo</a>'
 [//]: # '    ·'
-[//]: # '    <a href="https://github.com/othneildrew/Best-README-Template/issues">Report Bug</a>'
-[//]: # '    ·'
-[//]: # '    <a href="https://github.com/othneildrew/Best-README-Template/issues">Request Feature</a>'
+[//]: # '    Report bugs and request features through the project planning records.'
 [//]: # '  </p>'
 [//]: # '</div>'
 
@@ -326,7 +323,7 @@ not a substitute for a developer-provided CMS configuration.
 - [ ] Multi-language Support
   - [ ] Spanish
 
-[//]: # 'See the [open issues](https://github.com/othneildrew/Best-README-Template/issues) for a full list of proposed features ('
+[//]: # 'See the project planning records for a full list of proposed features ('
 [//]: # 'and known issues).'
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -409,8 +406,6 @@ Project Link: [https://github.com/m0nq/cloud-city](https://github.com/m0nq/cloud
 [forks-url]: https://github.com/m0nq/cloud-city/forks
 [stars-shield]: https://img.shields.io/github/stars/othneildrew/Best-README-Template.svg?style=for-the-badge
 [stars-url]: https://github.com/m0nq/cloud-city/graphs/stargazers
-[issues-shield]: https://img.shields.io/github/issues/m0nq/cloud-city.svg?style=for-the-badge
-[issues-url]: https://github.com/m0nq/cloud-city/issues
 [license-shield]: https://img.shields.io/github/license/othneildrew/Best-README-Template.svg?style=for-the-badge
 [license-url]: https://github.com/m0nq/cloud-city/blob/master/LICENSE
 [linkedin-shield]: https://img.shields.io/badge/-LinkedIn-black.svg?style=for-the-badge&logo=linkedin&colorB=555
