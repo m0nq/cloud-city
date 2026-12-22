@@ -11,7 +11,7 @@ Cloud City Agent Builder Production-Readiness Gap Crosswalk v0.1.
 - Draft for human review only.
 - Crosswalk artifact only.
 - Created for readiness-cross-domain-crosswalk: `Reconcile Agent Builder production-readiness gap after UI approval gate.`
-- Repo baseline for this drafting pass: `cf485b2 docs(agent-builder): add UI implementation approval gate (#58)`.
+- Repo baseline for this drafting pass: `cf485b2 docs(agent-builder): add UI implementation approval gate`.
 
 This artifact maps what is complete now, what remains blocked, and what must be true before later bounded branches may advance.
 
@@ -34,7 +34,7 @@ This artifact preserves standing boundary language and does not create a new aut
 
 ## 3. Verified Repo Baseline After repository-baseline-after-UI-gate
 
-- `cf485b2 docs(agent-builder): add UI implementation approval gate (#58)` is the current baseline for this readiness-cross-domain-crosswalk drafting pass.
+- `cf485b2 docs(agent-builder): add UI implementation approval gate` is the current baseline for this readiness-cross-domain-crosswalk drafting pass.
 - `docs/agent-builder/decision-records/city-center-ui-implementation-approval-gate.v0.1.md` is now present as the explicit gate required before future UI implementation may begin.
 - The UI implementation gate is a planning checkpoint only. It does not start implementation and does not approve UI-5 by default.
 - The existing current-state reconciliation artifact records earlier readiness anchors through the prior stabilization chain.

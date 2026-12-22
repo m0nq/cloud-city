@@ -151,7 +151,7 @@ fabric.properties
 .idea/caches/build_file_checksums.ser
 
 ### WebStorm Patch ###
-# Comment Reason: https://github.com/joeblau/gitignore.io/issues/186#issuecomment-215987721
+# Comment Reason: retain the upstream WebStorm Patch ignore section for editor compatibility.
 
 # *.iml
 # modules.xml

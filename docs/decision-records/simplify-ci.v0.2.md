@@ -11,7 +11,7 @@ separate post-merge deployment approval are not required.
 
 Provenance: Founder-approved SDD v0.2 and implementation envelope in
 the corresponding external work-item record,
-with candidate base `a9f68870ae34e0fc1270e400d818c17e9e174b4e` in PR #73.
+with candidate base `a9f68870ae34e0fc1270e400d818c17e9e174b4e` in the historical review record.
 The exact candidate HEAD is intentionally resolved from the PR at review and
 handoff time so later amendments cannot leave a stale self-reference in this
 record; the superseded pre-v0.2 candidate was `712dca127fcebbe5e9eca20492629e62d06242fc`.
@@ -87,7 +87,7 @@ of human-owned settings changes. The accepted current sequence is protected
 human merge → automatic exact-revision verification → automatic deployment →
 mandatory production verification.
 
-1. Founder/CC Web accepts PR #73's exact candidate and the hosted `verify`
+1. Founder/CC Web accepts the historical exact candidate and the hosted `verify`
    result; this is review readiness, not production acceptance.
 2. Read-only verify that no legacy release workflow is pending or active, and
    reconcile historical reruns, skipped-smoke evidence and any uncertain
