@@ -5,7 +5,7 @@
 - Docs-only.
 - Planning-only.
 - Synthetic-first.
-- Created for CLO-78.
+- Created for access-roles-authority-boundary.
 - Baseline: `b3d7457 docs(agent-builder): define first slice data boundary`.
 
 This decision record does not approve implementation, authentication changes, UI work, runtime behavior, deployment exposure, external communication, autonomous action, or authority to act.
@@ -102,7 +102,7 @@ It may not:
 The only reviewer decisions in the first slice are:
 
 1. `later bounded L2 candidate`
-2. `first implicated CLO-52 lane dependency card`
+2. `first implicated prerequisite lane dependency card`
 3. `hold / clarify`
 
 These are planning classifications only.
@@ -172,7 +172,7 @@ Every authority-bearing approval must be recorded repo-first in a human-reviewed
 
 The minimum approval record must identify:
 
-- related CLO issue;
+- related work item;
 - approving role;
 - repository baseline;
 - approved goal and bounded scope;
@@ -254,7 +254,7 @@ Still unresolved:
 
 ## Acceptance Criteria
 
-CLO-78 passes for human review when:
+access-roles-authority-boundary passes for human review when:
 
 - current access posture is explicit;
 - roles and permitted decisions are explicit;
@@ -272,7 +272,7 @@ Stop if future work attempts to grant access, add authentication or authorizatio
 
 ## Recommended Next Branch
 
-`CLO-79 — Define first-slice test, evaluation, release, and rollback boundary`
+`test-evaluation-release-rollback-boundary — Define first-slice test, evaluation, release, and rollback boundary`
 
 Static IA/UX work remains deferred until those validation and exposure gates are explicit.
 

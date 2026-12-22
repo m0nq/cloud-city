@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-tool_dir="${RUNNER_TEMP}/clo204-tools"
+tool_dir="${RUNNER_TEMP}/cc-vercel-tools"
 mkdir -p "${tool_dir}"
 vercel_tarball="$(npm pack --silent --ignore-scripts --pack-destination "${tool_dir}" --registry=https://registry.npmjs.org "vercel@${VERCEL_CLI_VERSION}")"
 vercel_tarball="${tool_dir}/${vercel_tarball}"

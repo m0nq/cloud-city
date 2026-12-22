@@ -1,6 +1,6 @@
 import http from 'node:http';
 
-const port = Number(process.env.CLO140_FIXTURE_PORT || 4318);
+const port = Number(process.env.CC_FIXTURE_PORT || '4318');
 const allowedStates = new Set(['empty', 'populated', 'delayed', 'failed', 'graphql-error', 'partial-error', 'malformed', 'articles-paged']);
 const allowedSignupStates = new Set(['success', 'failure', 'delayed-success']);
 let state = 'populated';
@@ -96,7 +96,7 @@ const articlePage = (currentState, variables) => {
 
 const eventPosts = [
     {
-        databaseId: 140171,
+        databaseId: 7001,
         date: '2099-01-03T12:00:00-08:00',
         content: '<p>Gathering-specific detail content.</p>',
         excerpt: '<p>A deterministic loopback gathering.</p>',
@@ -112,7 +112,7 @@ const eventPosts = [
         tags: { nodes: [{ name: 'Cloud City' }] }
     },
     {
-        databaseId: 140172,
+        databaseId: 7002,
         date: '2099-01-02T12:00:00-08:00',
         content: '<p>Earlier-specific detail content.</p>',
         excerpt: '<p>A deterministic earlier event.</p>',
@@ -202,7 +202,7 @@ const server = http.createServer(async (request, response) => {
         return;
     }
 
-    if (requestURL.pathname.startsWith('/__clo140/state/')) {
+    if (requestURL.pathname.startsWith('/__cc_fixture/state/')) {
         const nextState = requestURL.pathname.split('/').at(-1);
         if (!allowedStates.has(nextState)) {
             json(response, 400, { ok: false, error: 'Unknown fixture state' });
@@ -214,7 +214,7 @@ const server = http.createServer(async (request, response) => {
         return;
     }
 
-    if (requestURL.pathname.startsWith('/__clo140/signup-state/')) {
+    if (requestURL.pathname.startsWith('/__cc_fixture/signup-state/')) {
         const nextSignupState = requestURL.pathname.split('/').at(-1);
         if (!allowedSignupStates.has(nextSignupState)) {
             json(response, 400, { ok: false, error: 'Unknown signup fixture state' });
@@ -227,7 +227,7 @@ const server = http.createServer(async (request, response) => {
         return;
     }
 
-    if (requestURL.pathname === '/__clo140/signup-requests') {
+    if (requestURL.pathname === '/__cc_fixture/signup-requests') {
         json(response, 200, { signupState, requests: signupRequests });
         return;
     }
@@ -298,7 +298,7 @@ const server = http.createServer(async (request, response) => {
 });
 
 server.listen(port, '127.0.0.1', () => {
-    console.log(`CLO-140 loopback WordPress fixture listening on http://127.0.0.1:${port}`);
+    console.log(`Cloud City loopback fixture listening on http://127.0.0.1:${port}`);
 });
 
 const shutdown = () => server.close(() => process.exit(0));

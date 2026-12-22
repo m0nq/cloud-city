@@ -2,8 +2,8 @@
 
 ## Status
 
-- Docs-only governance clarification for CLO-85.
-- Related to CLO-83 and CLO-84.
+- Docs-only governance clarification for process-termination-clarification.
+- Related to stage-1-implementation-authorization and loopback-local-reviewer-surface.
 - Synthetic-only, local-only, non-persistent, and non-operational.
 - For human and SEP review; Founder, merge, release, and operational decisions remain separate.
 - Effective Founder-approved baseline reviewed: `7ca14243e6dc68b3b8c9bc5743c725ffed751fb0`.
@@ -87,16 +87,16 @@ The narrower interpretation preserves the existing boundary: the stopped CLI has
 already-loaded document has no outbound or retained-data capability. It does not introduce a shared URL, shared access,
 or deployment path.
 
-## Effect On CLO-84
+## Effect On loopback-local-reviewer-surface
 
-- CLO-84 Pass 1 remains consumed.
-- Two CLO-84 implementation and validation passes remain.
-- This CLO-85 clarification does not consume either remaining CLO-84 pass.
-- Before CLO-84 may resume, its preserved code, tests, reviewer copy, and architecture text must be aligned with this
-  finalized interpretation in the preserved CLO-84 Pass 2, only after separate human authorization to resume that pass.
+- loopback-local-reviewer-surface Pass 1 remains consumed.
+- Two loopback-local-reviewer-surface implementation and validation passes remain.
+- This process-termination-clarification clarification does not consume either remaining loopback-local-reviewer-surface pass.
+- Before loopback-local-reviewer-surface may resume, its preserved code, tests, reviewer copy, and architecture text must be aligned with this
+  finalized interpretation in the preserved loopback-local-reviewer-surface Pass 2, only after separate human authorization to resume that pass.
 - That alignment must preserve server closure and loopback unavailability without introducing any mechanism by which an
   already-loaded document learns that the CLI has stopped.
-- CLO-84 remains blocked during this clarification review. This artifact does not resume implementation.
+- loopback-local-reviewer-surface remains blocked during this clarification review. This artifact does not resume implementation.
 
 ## Explicit Non-Approvals
 
@@ -111,7 +111,7 @@ Stop and reassess if:
 - implementation would require a rejected liveness mechanism;
 - the clarification cannot remain inside the two authorized documents;
 - any governing artifact materially contradicts this interpretation; or
-- work would expand Founder authority or CLO-84 pass accounting.
+- work would expand Founder authority or loopback-local-reviewer-surface pass accounting.
 
 ## Proof And Non-Proof
 
@@ -119,12 +119,12 @@ This clarification establishes the intended distinction between loopback server 
 clearing for already-loaded documents. It also preserves the non-communication and non-persistence boundary.
 
 It does not prove an implementation, tests, accessibility QA, human visual QA, merge, release, deployment, production
-readiness, operational readiness, or authority to act. It does not close CLO-85 or resume CLO-84 by itself.
+readiness, operational readiness, or authority to act. It does not close process-termination-clarification or resume loopback-local-reviewer-surface by itself.
 
 ## Validation And Next Step
 
 Validate this docs-only clarification with exact-file diff review, `git diff --check`, and terminology searches. A later
 main-branch push must be observed with Deploy skipped before its evidence is reviewed.
 
-CLO-85 may close, and CLO-84 may resume, only after that validation and main-push evidence are separately reviewed by
-the authorized humans. Until then, the preserved CLO-84 worktree remains unchanged.
+process-termination-clarification may close, and loopback-local-reviewer-surface may resume, only after that validation and main-push evidence are separately reviewed by
+the authorized humans. Until then, the preserved loopback-local-reviewer-surface worktree remains unchanged.

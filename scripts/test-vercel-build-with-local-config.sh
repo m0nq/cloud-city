@@ -11,17 +11,17 @@ if [[ ! -x "${vercel_bin}" ]]; then
     exit 1
 fi
 
-fixture_dir="$(mktemp -d "${TMPDIR:-/tmp}/clo214-vercel-build.XXXXXX")"
-cache_dir="$(mktemp -d "${TMPDIR:-/tmp}/clo214-vercel-cache.XXXXXX")"
+fixture_dir="$(mktemp -d "${TMPDIR:-/tmp}/cc-vercel-build.XXXXXX")"
+cache_dir="$(mktemp -d "${TMPDIR:-/tmp}/cc-vercel-cache.XXXXXX")"
 trap 'rm -rf -- "${fixture_dir}" "${cache_dir}"' EXIT
 
 mkdir -p "${fixture_dir}/.vercel"
-printf '%s\n' '<!doctype html><html><body><h1>CLO-214 synthetic build</h1></body></html>' > "${fixture_dir}/index.html"
+printf '%s\n' '<!doctype html><html><body><h1>Cloud City synthetic build</h1></body></html>' > "${fixture_dir}/index.html"
 printf '%s\n' '{"cleanUrls":true}' > "${fixture_dir}/vercel.json"
 printf '%s\n' \
     '{' \
-    '  "projectId": "prj_clo214_synthetic",' \
-    '  "orgId": "team_clo214_synthetic",' \
+    '  "projectId": "prj_cc_synthetic",' \
+    '  "orgId": "team_cc_synthetic",' \
     '  "settings": {' \
     '    "framework": null,' \
     '    "devCommand": null,' \

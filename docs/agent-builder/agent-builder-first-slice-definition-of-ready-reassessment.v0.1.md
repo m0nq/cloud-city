@@ -5,7 +5,7 @@
 - Docs-only.
 - Planning-only.
 - Synthetic-first.
-- Created for CLO-81.
+- Created for definition-of-ready-reassessment.
 - Baseline: `9a062d4 docs(agent-builder): clarify first slice accessibility acceptance`.
 
 This reassessment does not approve implementation, repository changes beyond this document, a route, screen, component, state mechanism, executable tests, authentication changes, source retrieval, persistence, logging, shared access, deployment, release, rollback execution, production readiness, external communication, autonomous action, or authority to act.
@@ -16,7 +16,7 @@ This reassessment does not approve implementation, repository changes beyond thi
 
 ## Purpose
 
-This record consolidates CLO-76 through CLO-80 and reassesses the candidate slice against its planning-only Definition of Ready.
+This record consolidates candidate-vertical-slice through IA-UX-accessibility-acceptance and reassesses the candidate slice against its planning-only Definition of Ready.
 
 It determines:
 
@@ -30,11 +30,11 @@ It determines:
 
 This reassessment uses:
 
-- CLO-76: candidate slice and initial Definition of Ready;
-- CLO-77: data, source, temporary-state, evidence, persistence, and logging boundary;
-- CLO-78: access, roles, authority, approval checkpoints, and approval-record contract;
-- CLO-79: test, evaluation, environment, CI/CD, release, disable, and rollback boundary;
-- CLO-80: task flow, interaction states, language, WCAG 2.2 Level AA target, and accessibility acceptance.
+- candidate-vertical-slice: candidate slice and initial Definition of Ready;
+- data-source-persistence-boundary: data, source, temporary-state, evidence, persistence, and logging boundary;
+- access-roles-authority-boundary: access, roles, authority, approval checkpoints, and approval-record contract;
+- test-evaluation-release-rollback-boundary: test, evaluation, environment, CI/CD, release, disable, and rollback boundary;
+- IA-UX-accessibility-acceptance: task flow, interaction states, language, WCAG 2.2 Level AA target, and accessibility acceptance.
 
 Later records narrow earlier open questions. They do not retroactively convert planning evidence into implementation approval.
 
@@ -95,7 +95,7 @@ Out of scope and unapproved.
 - The human reviewer role is explicit.
 - The three planning outcomes are explicit:
   - `later bounded L2 candidate`;
-  - `first implicated CLO-52 lane dependency card`;
+  - `first implicated prerequisite lane dependency card`;
   - `hold / clarify`.
 - In-scope and out-of-scope boundaries are explicit.
 - Hold, blocked, error, reset, exit, and completion behavior are explicit.
@@ -161,7 +161,7 @@ The safest default transfer posture is:
 - no automatic clipboard write;
 - no clipboard API requirement.
 
-A user-initiated copy control may be considered only if the implementation contract explicitly includes it and preserves CLO-80 clipboard acceptance.
+A user-initiated copy control may be considered only if the implementation contract explicitly includes it and preserves IA-UX-accessibility-acceptance clipboard acceptance.
 
 #### Bounded But Unselected
 
@@ -381,9 +381,9 @@ The planning boundaries are mature enough for repository inspection and exact co
 
 ## Recommended Next Sequence
 
-### CLO-82 — Define first-slice local implementation contract and validation plan
+### local-implementation-contract-validation-plan — Define first-slice local implementation contract and validation plan
 
-CLO-82 should remain docs-only and planning-only while inspecting the repository to identify:
+local-implementation-contract-validation-plan should remain docs-only and planning-only while inspecting the repository to identify:
 
 - verified repository/worktree location, branch, status, and baseline;
 - actual app root and nearest `package.json`;
@@ -396,9 +396,9 @@ CLO-82 should remain docs-only and planning-only while inspecting the repository
 - exact disable/removal/revert path;
 - explicit scope-expansion stop conditions.
 
-CLO-82 must not implement code, add dependencies, change packages, create a route, modify runtime behavior, create a worktree or branch, open a PR, deploy, or make external writes beyond the approved docs-only artifact.
+local-implementation-contract-validation-plan must not implement code, add dependencies, change packages, create a route, modify runtime behavior, create a worktree or branch, open a PR, deploy, or make external writes beyond the approved docs-only artifact.
 
-CLO-82 must stop and report rather than infer when inspection reveals:
+local-implementation-contract-validation-plan must stop and report rather than infer when inspection reveals:
 
 - package installation or dependency changes;
 - out-of-scope files or architecture expansion;
@@ -407,17 +407,17 @@ CLO-82 must stop and report rather than infer when inspection reveals:
 - deployment or external-write requirements;
 - validation commands that cannot be established from repository evidence.
 
-### Later CLO-83 — Founder implementation authorization decision
+### Later stage-1-implementation-authorization — Founder implementation authorization decision
 
-Only after CLO-82 is reviewed and validated should a separate repo-first decision record ask the Founder to approve, reject, narrow, or hold the exact Stage 1 implementation proposal.
+Only after local-implementation-contract-validation-plan is reviewed and validated should a separate repo-first decision record ask the Founder to approve, reject, narrow, or hold the exact Stage 1 implementation proposal.
 
-CLO-83 must distinguish implementation authorization from merge, release, deployment, production-readiness, or operational approval.
+stage-1-implementation-authorization must distinguish implementation authorization from merge, release, deployment, production-readiness, or operational approval.
 
 ## Acceptance Criteria
 
-CLO-81 passes for human review when:
+definition-of-ready-reassessment passes for human review when:
 
-- CLO-76 through CLO-80 are reconciled without rewriting their historical decisions;
+- candidate-vertical-slice through IA-UX-accessibility-acceptance are reconciled without rewriting their historical decisions;
 - every original readiness category is reassessed;
 - resolved, bounded-but-unselected, blocking, and stage-deferred items are distinct;
 - Stage 1, Stage 2, and Stage 3 requirements are not conflated;

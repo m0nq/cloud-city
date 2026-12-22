@@ -9,7 +9,7 @@
   "forbidden_uses": ["Retained reviewer state", "Operational use", "External action"],
   "permitted_decisions": [
     "later bounded L2 candidate",
-    "first implicated CLO-52 lane dependency card",
+    "first implicated prerequisite lane dependency card",
     "hold / clarify"
   ],
   "evidence_guidance": "repo-first human placement",

@@ -3,7 +3,7 @@
 Decision record status: direction accepted for future implementation. Implementation remains separately proposed and is not approved by this record.
 
 Date: 2026-06-27
-Tracking issue: CLO-6 - Quality Gate Stabilization Before Agent Builder Implementation Readiness
+Tracking issue: quality-gate-stabilization - Quality Gate Stabilization Before Agent Builder Implementation Readiness
 Repo baseline: `bf82205` (`fix: use public path for footer logo image`)
 
 This is a docs-only repo-level decision record. It records future E2E tooling direction for this repository. It does not approve installing `@playwright/test`, adding Playwright configuration, adding tests, changing CI, removing Cypress, changing dependencies, or implementing E2E coverage in this package.
@@ -72,7 +72,7 @@ Not selected as the preferred future direction. Cypress is already present, but 
 
 ### No E2E Tooling Yet
 
-Not selected as the decision outcome because CLO-6 needs a future direction recorded now. The current implementation state still remains no active E2E program in this package.
+Not selected as the decision outcome because quality-gate-stabilization needs a future direction recorded now. The current implementation state still remains no active E2E program in this package.
 
 ## Consequences
 

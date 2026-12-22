@@ -300,7 +300,7 @@ describe('first-slice reviewer surface', () => {
         const user = userEvent.setup();
         const reason = document.getElementById('reason') as HTMLTextAreaElement;
 
-        await user.click(getByRole(document.body, 'radio', { name: 'first implicated CLO-52 lane dependency card' }));
+        await user.click(getByRole(document.body, 'radio', { name: 'first implicated prerequisite lane dependency card' }));
         await user.type(reason, 'Temporary lifecycle reason');
         await user.click(
             getByRole(document.body, 'checkbox', { name: /acknowledge the planning-only boundary/i })
@@ -308,7 +308,7 @@ describe('first-slice reviewer surface', () => {
 
         window.dispatchEvent(new Event('pagehide'));
         expect(reason).toHaveValue('');
-        expect(getByRole(document.body, 'radio', { name: 'first implicated CLO-52 lane dependency card' })).not.toBeChecked();
+        expect(getByRole(document.body, 'radio', { name: 'first implicated prerequisite lane dependency card' })).not.toBeChecked();
 
         await user.type(reason, 'State restored by a browser would be cleared');
         const pageshow = new Event('pageshow');

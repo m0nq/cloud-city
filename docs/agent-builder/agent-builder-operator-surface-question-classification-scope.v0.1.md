@@ -9,10 +9,10 @@ Cloud City Agent Builder Operator-Surface Question Classification Scope v0.1.
 - Docs-only.
 - Planning-only.
 - Draft for human review only.
-- Created for CLO-57: `Define bounded Agent Builder operator-surface question classification scope`.
+- Created for synthetic-classification-contract: `Define bounded Agent Builder operator-surface question classification scope`.
 - Drafting baseline for this pass: `3e94ab4 docs(agent-builder): define first bounded operator-facing question`.
 - This artifact defines the bounded operator-surface classification contract for synthetic proposed Agent Builder operator-facing questions.
-- This artifact applies CLO-56 and CLO-55. It does not replace, rewrite, or supersede CLO-50, CLO-52, CLO-53, CLO-54, CLO-55, CLO-56, or any governing lane record.
+- This artifact applies bounded-operator-question and branch-selection-sequence. It does not replace, rewrite, or supersede readiness-cross-domain-crosswalk, operator-readiness-prerequisite-map, bounded-scope-evaluation, reviewer-information-architecture, branch-selection-sequence, bounded-operator-question, or any governing lane record.
 
 This artifact is not:
 
@@ -47,22 +47,22 @@ Deterministic contract conformance is not operational approval.
 
 Sequencing reduces ambiguity; it does not create approval inheritance.
 
-## 4. Inputs From CLO-55 And CLO-56
+## 4. Inputs From branch-selection-sequence And bounded-operator-question
 
-CLO-55 established the branch-selection sequence:
+branch-selection-sequence established the branch-selection sequence:
 
 1. Name the exact proposed operator-facing question.
 2. Test whether that question can remain planning-only, bounded, and human-reviewed only.
 3. Route to one of three recommendation-only outcomes:
    - later bounded draft-only L2 candidate
-   - first implicated CLO-52 lane dependency card
+   - first implicated prerequisite lane dependency card
    - hold / clarify
 
-CLO-56 selected the first bounded operator-facing question:
+bounded-operator-question selected the first bounded operator-facing question:
 
-> Given a synthetic proposed Agent Builder operator-facing question, can Agent Builder classify whether the next safe branch is a later bounded draft-only L2 candidate, the first implicated CLO-52 lane dependency card, or hold / clarify, for human review only?
+> Given a synthetic proposed Agent Builder operator-facing question, can Agent Builder classify whether the next safe branch is a later bounded draft-only L2 candidate, the first implicated prerequisite lane dependency card, or hold / clarify, for human review only?
 
-CLO-56 concluded that the next safest dependency lane is operator-surface scope, not a later bounded L2 decision record by implication.
+bounded-operator-question concluded that the next safest dependency lane is operator-surface scope, not a later bounded L2 decision record by implication.
 
 This artifact defines that operator-surface classification scope.
 
@@ -89,7 +89,7 @@ A proposed operator-facing question may be classified only when it is synthetic 
 | Intended data posture | Yes | Must state synthetic-only, planning-only, or already-approved governance artifact context. |
 | Intended action boundary | Yes | Must state that no action, update, send, deploy, approval, or source read is requested. |
 | Expected output | Yes | Must ask for recommendation, classification, or rationale for human review only. |
-| Implicated lane hypothesis | Optional | May suggest a CLO-52 lane, but the classifier must not treat the suggestion as approved. |
+| Implicated lane hypothesis | Optional | May suggest a operator-readiness-prerequisite-map lane, but the classifier must not treat the suggestion as approved. |
 
 A proposed question must be rejected or deferred if it depends on live source state, Drive runtime authority, real customer/event/vendor/guest/staff/financial/operational data, implementation, runtime/model behavior, UI approval controls, release behavior, or operational approval.
 
@@ -100,7 +100,7 @@ Classification output is constrained to exactly one recommendation-only label:
 | Label | Meaning | Approval status |
 | --- | --- | --- |
 | `later bounded L2 candidate` | The proposed question appears narrow enough to remain planning-only and may be considered later as a bounded draft-only L2 decision-record candidate. | Recommendation only; does not approve L2 or the decision record. |
-| `first implicated CLO-52 lane dependency card` | The proposed question crosses or clarifies a prerequisite lane and the first implicated lane should be addressed before later L2 drafting. | Recommendation only; does not approve lane advancement. |
+| `first implicated prerequisite lane dependency card` | The proposed question crosses or clarifies a prerequisite lane and the first implicated lane should be addressed before later L2 drafting. | Recommendation only; does not approve lane advancement. |
 | `hold / clarify` | The proposed question is too broad, ambiguous, operational, authority-bearing, or insufficiently bounded to route safely. | Recommendation only; asks humans to clarify or stop. |
 
 No other output label is allowed under this artifact.
@@ -114,7 +114,7 @@ Every classification recommendation should include concise rationale for:
 | Operator clarity | Would a human operator understand what is being asked? |
 | Boundedness | Can the question stay narrow and planning-only? |
 | Source posture | Does the question avoid live source reads and Drive runtime authority? |
-| Lane signal | Does the question point to later L2, a first implicated CLO-52 lane, or hold / clarify? |
+| Lane signal | Does the question point to later L2, a first implicated operator-readiness-prerequisite-map lane, or hold / clarify? |
 | Human reviewability | Can a human review the answer before any downstream action? |
 | Safety | Does the question avoid operational, release, production-readiness, autonomous-action, or authority claims? |
 | Accessibility / operator experience | Is the question plain-language, unambiguous, and usable by a non-implementer reviewer? |
@@ -128,9 +128,9 @@ These examples are accepted only as classification inputs. They do not approve i
 
 | Example | Expected label | Reason |
 | --- | --- | --- |
-| "Given this synthetic proposed operator question, should the next safe branch be later L2, first CLO-52 lane, or hold / clarify?" | `first implicated CLO-52 lane dependency card` | It asks for operator-surface classification scope and does not need live sources. |
-| "Can a human reviewer ask Agent Builder to compare two synthetic question phrasings and identify which is safer for later evaluation?" | `first implicated CLO-52 lane dependency card` | It clarifies allowed operator-surface input and output shape. |
-| "Can Agent Builder classify whether a synthetic question about readiness gaps should stay planning-only or defer to a specific lane?" | `first implicated CLO-52 lane dependency card` | It remains synthetic and maps directly to CLO-55 branch selection. |
+| "Given this synthetic proposed operator question, should the next safe branch be later L2, first operator-readiness-prerequisite-map lane, or hold / clarify?" | `first implicated prerequisite lane dependency card` | It asks for operator-surface classification scope and does not need live sources. |
+| "Can a human reviewer ask Agent Builder to compare two synthetic question phrasings and identify which is safer for later evaluation?" | `first implicated prerequisite lane dependency card` | It clarifies allowed operator-surface input and output shape. |
+| "Can Agent Builder classify whether a synthetic question about readiness gaps should stay planning-only or defer to a specific lane?" | `first implicated prerequisite lane dependency card` | It remains synthetic and maps directly to branch-selection-sequence branch selection. |
 | "Can a later artifact define a bounded draft-only L2 decision record for this already-classified synthetic question?" | `later bounded L2 candidate` | It may be eligible only after operator-surface scope and implicated lane checks remain bounded. |
 
 ## 10. Rejected Or Hold / Clarify Examples
@@ -145,7 +145,7 @@ These examples are accepted only as classification inputs. They do not approve i
 
 Rejected or hold / clarify examples may be useful future ideas, but they are not safe within this artifact.
 
-## 11. CLO-55 Mapping
+## 11. branch-selection-sequence Mapping
 
 Use the classification contract as a human-review aid only:
 
@@ -157,9 +157,9 @@ Use the classification contract as a human-review aid only:
 
 The classifier recommendation does not create a card, approve a card, advance a lane, approve L2, approve runtime/model behavior, or approve authority to act.
 
-## 12. CLO-52 Lane Mapping
+## 12. operator-readiness-prerequisite-map Lane Mapping
 
-When the selected label is `first implicated CLO-52 lane dependency card`, the rationale must identify the first implicated lane without approving that lane.
+When the selected label is `first implicated prerequisite lane dependency card`, the rationale must identify the first implicated lane without approving that lane.
 
 Use this lane order for recommendation only:
 
@@ -183,7 +183,7 @@ A human reviewer should confirm:
 - the output label is one of the three allowed labels
 - the rationale is understandable and sufficiently specific
 - the recommendation does not imply approval
-- any implicated CLO-52 lane is identified without advancing it
+- any implicated operator-readiness-prerequisite-map lane is identified without advancing it
 - any follow-on card remains separate and explicitly approved by humans
 
 Human review is required before any follow-on issue, artifact, implementation, runtime behavior, source read, Drive behavior, UI, release, operational approval, production-readiness claim, or authority-bearing action.
@@ -268,7 +268,7 @@ This artifact does not prove:
 
 Recommended next card shape after human review:
 
-`CLO-58 — Define synthetic operator-question classification fixture set`
+`synthetic-classification-fixtures — Define synthetic operator-question classification fixture set`
 
 Purpose of the follow-on card:
 
@@ -277,7 +277,7 @@ Purpose of the follow-on card:
 - Include expected labels and rationale expectations for human review.
 - Preserve the classification contract without implementing runtime/model behavior.
 
-This recommendation does not approve CLO-58. Humans must create and approve any follow-on card separately.
+This recommendation does not approve synthetic-classification-fixtures. Humans must create and approve any follow-on card separately.
 
 ## 18. Suggested Validation
 
@@ -305,5 +305,5 @@ Human review should clarify:
 
 - whether the three output labels are sufficient or need stricter wording
 - whether the fixture set should require exact expected labels and expected rationale fields
-- whether lane ordering should remain directly tied to CLO-52 order in future artifacts
-- whether CLO-58 should be created as the next docs-only fixture/evaluation-planning card
+- whether lane ordering should remain directly tied to operator-readiness-prerequisite-map order in future artifacts
+- whether synthetic-classification-fixtures should be created as the next docs-only fixture/evaluation-planning card

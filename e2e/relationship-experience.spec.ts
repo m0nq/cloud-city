@@ -2,7 +2,7 @@ import { expect, Page, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { spawn } from 'node:child_process';
 
-const fixtureURL = process.env.CLO140_FIXTURE_URL || 'http://127.0.0.1:4318';
+const fixtureURL = process.env.CC_FIXTURE_URL || 'http://127.0.0.1:4318';
 const canonicalConfirmationURL = 'https://www.cloudcityfestival.com/newsletter/confirmation';
 
 const localHosts = new Set(['127.0.0.1', 'localhost']);
@@ -28,17 +28,17 @@ const isExternalRequest = (url: string) => {
 };
 
 const setFixtureState = async (state: 'empty' | 'populated' | 'delayed' | 'failed') => {
-    const response = await fetch(`${fixtureURL}/__clo140/state/${state}`);
+    const response = await fetch(`${fixtureURL}/__cc_fixture/state/${state}`);
     expect(response.ok).toBeTruthy();
 };
 
 const setSignupState = async (state: 'success' | 'failure' | 'delayed-success') => {
-    const response = await fetch(`${fixtureURL}/__clo140/signup-state/${state}`);
+    const response = await fetch(`${fixtureURL}/__cc_fixture/signup-state/${state}`);
     expect(response.ok).toBeTruthy();
 };
 
 const readSignupRequests = async () => {
-    const response = await fetch(`${fixtureURL}/__clo140/signup-requests`);
+    const response = await fetch(`${fixtureURL}/__cc_fixture/signup-requests`);
     expect(response.ok).toBeTruthy();
     return (await response.json()) as {
         signupState: string;
@@ -246,8 +246,8 @@ const axeFingerprint = (ruleId: string, node: { html: string; target: unknown })
 };
 
 const inheritedAxeFindings = new Map([
-    ['link-name|https://www.instagram.com/cloudcityfestival', 'CLO-174: footer Instagram icon accessible name'],
-    ['link-name|https://www.facebook.com/cloudcityfestival/', 'CLO-174: footer Facebook icon accessible name']
+    ['link-name|https://www.instagram.com/cloudcityfestival', 'signup-footer-accessibility-remediation: footer Instagram icon accessible name'],
+    ['link-name|https://www.facebook.com/cloudcityfestival/', 'signup-footer-accessibility-remediation: footer Facebook icon accessible name']
 ]);
 
 test.beforeEach(async ({ page }) => {
@@ -773,14 +773,14 @@ test('reports applicable A/AA axe findings in collapsed and expanded states', as
 
 test('proves the browser interception boundary without external completion or navigation', async ({ page }) => {
     await page.goto('/');
-    await page.evaluate(() => fetch('https://example.invalid/clo140-interception-probe').catch(() => undefined));
+    await page.evaluate(() => fetch('https://example.invalid/cloud-city-interception-probe').catch(() => undefined));
 
     const diagnostics = diagnosticsByPage.get(page);
     await expect
-        .poll(() => diagnostics?.externalAttempts.some(url => url.includes('clo140-interception-probe')))
+        .poll(() => diagnostics?.externalAttempts.some(url => url.includes('cloud-city-interception-probe')))
         .toBeTruthy();
     await expect
-        .poll(() => diagnostics?.externalAborts.some(item => item.url.includes('clo140-interception-probe')))
+        .poll(() => diagnostics?.externalAborts.some(item => item.url.includes('cloud-city-interception-probe')))
         .toBeTruthy();
     expect(diagnostics?.externalResponses).toEqual([]);
     expect(diagnostics?.externalNavigations).toEqual([]);

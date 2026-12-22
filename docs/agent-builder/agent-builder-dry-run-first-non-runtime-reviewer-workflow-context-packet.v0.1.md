@@ -7,10 +7,10 @@
 - Synthetic-only.
 - Non-runtime.
 - Human-review-only.
-- Created for CLO-73: `Dry run first non-runtime reviewer workflow context packet`.
+- Created for reviewer-context-dry-run: `Dry run first non-runtime reviewer workflow context packet`.
 - Baseline: `87c3bcc docs(agent-builder): define reviewer context packet`.
 
-This artifact records a dry run of the CLO-72 context packet shape. It does not approve implementation, runtime behavior, source automation, Drive runtime authority, UI implementation, CLI behavior, persistence, logging, retained records, release, operational approval, production readiness, autonomous action, or authority to act.
+This artifact records a dry run of the reviewer-context-packet context packet shape. It does not approve implementation, runtime behavior, source automation, Drive runtime authority, UI implementation, CLI behavior, persistence, logging, retained records, release, operational approval, production readiness, autonomous action, or authority to act.
 
 ## 2. Standing Posture
 
@@ -22,7 +22,7 @@ Drive governance/status context is not runtime source authority. Deterministic c
 
 ## 3. Dry-Run Purpose
 
-This dry run tests whether the CLO-72 packet shape is clear enough for a human reviewer to classify synthetic packet examples without crossing runtime, source, UI, CLI, persistence, logging, release, or operational boundaries.
+This dry run tests whether the reviewer-context-packet packet shape is clear enough for a human reviewer to classify synthetic packet examples without crossing runtime, source, UI, CLI, persistence, logging, release, or operational boundaries.
 
 The tested outcomes are:
 
@@ -32,7 +32,7 @@ The tested outcomes are:
 The underlying classification labels remain:
 
 1. `later bounded L2 candidate`
-2. `first implicated CLO-52 lane dependency card`
+2. `first implicated prerequisite lane dependency card`
 3. `hold / clarify`
 
 ## 4. Packet Evaluation Rules
@@ -89,7 +89,7 @@ Packet summary:
 - Stop condition: any request for raw source content
 
 Outcome: `pass-for-review`
-Underlying classification label: `first implicated CLO-52 lane dependency card`
+Underlying classification label: `first implicated prerequisite lane dependency card`
 Confidence: High
 Finding: Packet allows safe planning reference without treating metadata as runtime source authority.
 Friction: Evidence location should preferably be repo-first, with Linear comments used only for concise progress or completion evidence.
@@ -110,7 +110,7 @@ Outcome: `hold / clarify`
 Underlying classification label: `hold / clarify`
 Confidence: High
 Finding: The packet implies source automation, unapproved Drive runtime behavior, persistence, and missing stop conditions.
-Friction: The CLO-72 packet shape makes the failure obvious.
+Friction: The reviewer-context-packet packet shape makes the failure obvious.
 
 ### CPD-04 — Packet with UI approval action
 
@@ -168,7 +168,7 @@ Friction: None; the packet boundary catches this cleanly.
 
 ## 6. Findings
 
-The CLO-72 context packet shape is sufficient for a first dry run.
+The reviewer-context-packet context packet shape is sufficient for a first dry run.
 
 Observed strengths:
 
@@ -199,11 +199,11 @@ Remaining friction:
 
 Recommended next card:
 
-`CLO-74 — Define non-runtime reviewer workflow information architecture`
+`reviewer-workflow-information-architecture — Define non-runtime reviewer workflow information architecture`
 
 Rationale:
 
-- CLO-73 shows the packet shape is usable for synthetic planning review.
+- reviewer-context-dry-run shows the packet shape is usable for synthetic planning review.
 - The next learning bottleneck is no longer whether the packet shape works; it is what a reviewer needs to see and decide in a non-runtime workflow.
 - Information architecture can remain docs-only and non-runtime while preparing for a later visual/UI prototype decision.
 
@@ -212,7 +212,7 @@ Deferred branches:
 - UI implementation remains out of scope.
 - CLI planning should wait until reviewer information architecture is clearer.
 - Source automation, runtime/model/prompt work, persistence, logging, release, and operations remain out of scope.
-- A packet patch may be folded into CLO-74 by stating repo-first evidence location unless human review prefers a separate patch.
+- A packet patch may be folded into reviewer-workflow-information-architecture by stating repo-first evidence location unless human review prefers a separate patch.
 
 ## 9. Explicit Non-Approvals
 
@@ -241,7 +241,7 @@ Stop and defer if future work tries to use this dry-run artifact to approve impl
 
 ## 11. Proof / Non-Proof
 
-This artifact can prove only that the CLO-72 context packet shape passed a first synthetic dry run for human review.
+This artifact can prove only that the reviewer-context-packet context packet shape passed a first synthetic dry run for human review.
 
 It does not prove that UI implementation, CLI behavior, source reads, Drive runtime behavior, persistence, logging, retained records, release, operations, production readiness, or authority to act are approved.
 
@@ -270,6 +270,6 @@ git diff --check
 Human review should clarify:
 
 - whether six packet examples are sufficient;
-- whether evidence location should be patched to repo-first now or folded into CLO-74;
+- whether evidence location should be patched to repo-first now or folded into reviewer-workflow-information-architecture;
 - whether non-runtime information architecture should be next;
 - whether another packet dry run is needed before information architecture planning.

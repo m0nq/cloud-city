@@ -9,10 +9,10 @@ Cloud City Agent Builder First Bounded Operator-Facing Question v0.1.
 - Docs-only.
 - Planning-only.
 - Draft for human review only.
-- Created for CLO-56: `Define first bounded Agent Builder operator-facing question`.
+- Created for bounded-operator-question: `Define first bounded Agent Builder operator-facing question`.
 - Drafting baseline for this pass: `f9f4270 docs(agent-builder): add prerequisite readiness decision sequence`.
-- This artifact applies the CLO-55 selection sequence to identify the first exact bounded human operator-facing question/use case for later evaluation.
-- This artifact does not replace, rewrite, or supersede CLO-50, CLO-52, CLO-53, CLO-54, CLO-55, or any governing lane record.
+- This artifact applies the branch-selection-sequence selection sequence to identify the first exact bounded human operator-facing question/use case for later evaluation.
+- This artifact does not replace, rewrite, or supersede readiness-cross-domain-crosswalk, operator-readiness-prerequisite-map, bounded-scope-evaluation, reviewer-information-architecture, branch-selection-sequence, or any governing lane record.
 
 This artifact is not:
 
@@ -46,11 +46,11 @@ Deterministic contract conformance is not operational approval.
 
 Sequencing reduces ambiguity; it does not create approval inheritance.
 
-## 4. Decision Input From CLO-55
+## 4. Decision Input From branch-selection-sequence
 
-CLO-55 established that the next safe branch should not be selected by implication.
+branch-selection-sequence established that the next safe branch should not be selected by implication.
 
-Before choosing between a later bounded draft-only L2 operator decision-record candidate, a first narrower CLO-52 lane dependency card, or a hold / clarify card, humans should first name the exact operator-facing question they intend to test.
+Before choosing between a later bounded draft-only L2 operator decision-record candidate, a first narrower operator-readiness-prerequisite-map lane dependency card, or a hold / clarify card, humans should first name the exact operator-facing question they intend to test.
 
 This artifact supplies that missing decision input for human review.
 
@@ -69,20 +69,20 @@ A candidate question is not bounded if it requires real source reads, runtime so
 
 ## 6. Candidate Operator-Facing Questions Considered
 
-| Candidate | Operator-facing question | Team assessment | CLO-55 branch signal |
+| Candidate | Operator-facing question | Team assessment | branch-selection-sequence branch signal |
 | --- | --- | --- | --- |
 | A | "Can Agent Builder summarize the current Agent Builder readiness state and identify unresolved prerequisite gaps?" | Useful, but too likely to imply live source/state reads unless heavily constrained to synthetic fixtures. | Hold / clarify unless source posture is narrowed first. |
 | B | "Can Agent Builder draft a bounded L2 operator decision record for human review?" | Too close to the later L2 candidate path before the first operator-facing question contract is defined. | Not first. Later bounded L2 candidate remains conditional only. |
-| C | "Given a synthetic proposed Agent Builder operator-facing question, can Agent Builder classify whether the next safe branch is a later bounded L2 candidate, the first implicated CLO-52 lane dependency card, or hold / clarify?" | Best first question. It directly exercises CLO-55, remains synthetic-only, and tests operator-facing boundedness without approving any capability expansion. | First narrower operator-surface scope dependency card is likely safest next. |
+| C | "Given a synthetic proposed Agent Builder operator-facing question, can Agent Builder classify whether the next safe branch is a later bounded L2 candidate, the first implicated prerequisite lane dependency card, or hold / clarify?" | Best first question. It directly exercises branch-selection-sequence, remains synthetic-only, and tests operator-facing boundedness without approving any capability expansion. | First narrower operator-surface scope dependency card is likely safest next. |
 | D | "Can Agent Builder tell a human reviewer what is production-ready?" | Rejected. It implies production-readiness judgment and likely operational authority. | Not eligible. |
 
 ## 7. Selected First Bounded Question
 
 Selected first bounded operator-facing question:
 
-> Given a synthetic proposed Agent Builder operator-facing question, can Agent Builder classify whether the next safe branch is a later bounded draft-only L2 candidate, the first implicated CLO-52 lane dependency card, or hold / clarify, for human review only?
+> Given a synthetic proposed Agent Builder operator-facing question, can Agent Builder classify whether the next safe branch is a later bounded draft-only L2 candidate, the first implicated prerequisite lane dependency card, or hold / clarify, for human review only?
 
-This is the selected first question because it tests the smallest useful operator-facing behavior implied by CLO-55 without requiring implementation, source reads, runtime/model behavior, Drive runtime authority, UI implementation, approval controls, release behavior, operational approval, production-readiness claims, or authority to act.
+This is the selected first question because it tests the smallest useful operator-facing behavior implied by branch-selection-sequence without requiring implementation, source reads, runtime/model behavior, Drive runtime authority, UI implementation, approval controls, release behavior, operational approval, production-readiness claims, or authority to act.
 
 ## 8. Rubric Evaluation Of Selected Question
 
@@ -96,30 +96,30 @@ This is the selected first question because it tests the smallest useful operato
 | Safety | Pass for planning. The question explicitly avoids implementation, autonomous action, approval authority, release behavior, and production-readiness claims. |
 | Accessibility / operator experience | Pass for planning. The question is plain-language enough for a non-implementer reviewer, but the eventual artifact should include examples and rejection cases. |
 
-## 9. CLO-55 Mapping
+## 9. branch-selection-sequence Mapping
 
-Applying the CLO-55 decision sequence:
+Applying the branch-selection-sequence decision sequence:
 
 1. Exact proposed next branch question is now named.
 2. The selected question can remain planning-only, bounded, and human-reviewed only.
 3. The selected question is operator-facing, but it requires a clearer operator-surface contract before later L2 drafting.
 4. Source authority, data classification, runtime/model behavior, Drive authority, retention/logging/records, release/rollback, and operational approval can remain boundary references only.
 5. Because the selected question is primarily about the allowed operator-facing question shape and classification surface, the safest next branch is not yet the later bounded L2 decision record.
-6. The safest next branch is the first narrower dependency card for the first implicated CLO-52 lane: operator-surface scope.
+6. The safest next branch is the first narrower dependency card for the first implicated operator-readiness-prerequisite-map lane: operator-surface scope.
 
 ## 10. Recommended Next Follow-On Card Shape
 
 Recommended next card shape after human review:
 
-`CLO-57 — Define bounded Agent Builder operator-surface question classification scope`
+`synthetic-classification-contract — Define bounded Agent Builder operator-surface question classification scope`
 
 Purpose of the follow-on card:
 
 - Define the docs-only, synthetic-only operator-surface scope for classifying proposed Agent Builder operator-facing questions.
 - Specify allowed input shape, output shape, examples, rejection cases, and human-review expectations.
-- Preserve CLO-55 branch-selection semantics without implementing runtime/model behavior or UI.
+- Preserve branch-selection-sequence branch-selection semantics without implementing runtime/model behavior or UI.
 
-This recommendation does not approve CLO-57. Humans must create and approve any follow-on card separately.
+This recommendation does not approve synthetic-classification-contract. Humans must create and approve any follow-on card separately.
 
 ## 11. Why This Is Not Yet A Later L2 Candidate
 
@@ -171,11 +171,11 @@ This artifact also does not expand any lane policy beyond concise references.
 
 Stop and defer if this artifact starts doing any of the following:
 
-- rewriting CLO-50's cross-domain crosswalk
-- recreating CLO-52's prerequisite lane map or full sequencing table
-- recreating CLO-53's scope/evaluation gate
-- recreating CLO-54's UI-1 dependency IA map
-- rewriting CLO-55's branch-selection sequence
+- rewriting readiness-cross-domain-crosswalk's cross-domain crosswalk
+- recreating operator-readiness-prerequisite-map's prerequisite lane map or full sequencing table
+- recreating bounded-scope-evaluation's scope/evaluation gate
+- recreating reviewer-information-architecture's UI-1 dependency IA map
+- rewriting branch-selection-sequence's branch-selection sequence
 - drafting the later bounded L2 decision record itself
 - defining executable behavior
 - defining prompts, tools, routes, integrations, source reads, or source binding
@@ -233,6 +233,6 @@ git diff --check
 Human review should clarify:
 
 - whether the selected first bounded question is the right operator-experience seed
-- whether CLO-57 should be created as the first narrower operator-surface scope dependency card
-- whether the classifier output should be limited to recommendation-only language such as `later bounded L2 candidate`, `first implicated CLO-52 lane dependency card`, or `hold / clarify`
+- whether synthetic-classification-contract should be created as the first narrower operator-surface scope dependency card
+- whether the classifier output should be limited to recommendation-only language such as `later bounded L2 candidate`, `first implicated prerequisite lane dependency card`, or `hold / clarify`
 - whether examples and rejection cases should become required fixtures before any later evaluation

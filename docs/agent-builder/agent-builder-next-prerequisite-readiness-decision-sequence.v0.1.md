@@ -9,20 +9,20 @@ Cloud City Agent Builder Next Prerequisite-Readiness Decision Sequence v0.1.
 - Docs-only.
 - Planning-only.
 - Draft for human review only.
-- Created for CLO-55: `Define Agent Builder next prerequisite-readiness decision sequence`.
+- Created for branch-selection-sequence: `Define Agent Builder next prerequisite-readiness decision sequence`.
 - Drafting baseline for this pass: `680fe48 docs(agent-builder): add review operator UX IA map`.
-- This artifact defines how humans select the next non-UI prerequisite-readiness branch after CLO-54.
-- This artifact composes CLO-50, CLO-52, CLO-53, CLO-54, and the current lane records. It does not replace, rewrite, or supersede them.
+- This artifact defines how humans select the next non-UI prerequisite-readiness branch after reviewer-information-architecture.
+- This artifact composes readiness-cross-domain-crosswalk, operator-readiness-prerequisite-map, bounded-scope-evaluation, reviewer-information-architecture, and the current lane records. It does not replace, rewrite, or supersede them.
 
 This artifact is not:
 
 - L2 approval
 - the later L2 decision record
 - a new prerequisite lane map
-- a replacement for CLO-50
-- a replacement for CLO-52
-- a replacement for CLO-53
-- a replacement for CLO-54
+- a replacement for readiness-cross-domain-crosswalk
+- a replacement for operator-readiness-prerequisite-map
+- a replacement for bounded-scope-evaluation
+- a replacement for reviewer-information-architecture
 - implementation approval
 - runtime approval
 - source approval
@@ -49,27 +49,27 @@ Deterministic contract conformance is not operational approval.
 
 Sequencing reduces ambiguity; it does not create approval inheritance.
 
-## 4. What CLO-50, CLO-52, CLO-53, And CLO-54 Already Established
+## 4. What readiness-cross-domain-crosswalk, operator-readiness-prerequisite-map, bounded-scope-evaluation, And reviewer-information-architecture Already Established
 
-CLO-50 already established:
+readiness-cross-domain-crosswalk already established:
 
 - the current cross-domain production-readiness gap view
 - the current verified complete-vs-blocked framing
 - the highest-leverage next-card direction: a new non-UI readiness card for bounded L2/operator/runtime/source-data/Drive/release-operational prerequisites
 
-CLO-52 already established:
+operator-readiness-prerequisite-map already established:
 
 - the prerequisite lane inventory across operator-surface scope, source authority, data classification, runtime/model behavior, Drive necessity and authority, retention/logging/records, release/rollback, operational approval, and downstream UI dependency
 - the ordering, required evidence, human checkpoints, blocked implications, and stop conditions for those lanes
 - the safest downstream card shapes after the prerequisite map
 
-CLO-53 already established:
+bounded-scope-evaluation already established:
 
 - the decision rule for when a later bounded draft-only L2 operator decision-record candidate may still be drafted for human review only
 - the counter-rule for when the first narrower dependency card must come first
 - the requirement that any future UX workflow planning remain below UI-4 and dependent on the relevant non-UI lanes
 
-CLO-54 already established:
+reviewer-information-architecture already established:
 
 - that review/operator UX planning remains UI-1 only
 - that UI planning stays downstream of prerequisite governance lanes
@@ -86,7 +86,7 @@ The current planning layer already says:
 - when a narrower dependency card must come first
 - how UI planning stays downstream
 
-What it does not yet centralize in one place is the next-step selection sequence for human review after CLO-54:
+What it does not yet centralize in one place is the next-step selection sequence for human review after reviewer-information-architecture:
 
 - whether the proposed next branch is still narrow enough to remain on the later bounded L2 candidate path
 - whether one specific prerequisite lane has become the first implicated lane beyond planning-only boundary language
@@ -94,8 +94,8 @@ What it does not yet centralize in one place is the next-step selection sequence
 
 Without that selection sequence, humans could:
 
-- duplicate the CLO-52 lane map
-- duplicate the CLO-53 scope gate
+- duplicate the operator-readiness-prerequisite-map lane map
+- duplicate the bounded-scope-evaluation scope gate
 - jump prematurely into a later bounded L2 candidate
 - jump prematurely into a specific lane artifact without clear evidence that it is the first implicated lane
 
@@ -111,7 +111,7 @@ This artifact answers that question at a planning level only. It does not approv
 
 Only the following next-branch shapes are eligible under this decision sequence:
 
-- a later bounded draft-only L2 operator decision-record candidate, if the intended scope can remain within the CLO-53 boundary
+- a later bounded draft-only L2 operator decision-record candidate, if the intended scope can remain within the bounded-scope-evaluation boundary
 - the first narrower dependency card for operator-surface scope clarification
 - the first narrower dependency card for source authority
 - the first narrower dependency card for data classification
@@ -133,7 +133,7 @@ Use this decision sequence in order:
 4. Test whether source authority, data classification, runtime/model behavior, Drive necessity/authority, retention/logging/records, release/rollback, and operational approval can each remain boundary references only or explicitly deferred and out of scope.
 5. If every touched lane can remain within that bounded planning-only state, a later bounded L2 candidate is still allowed.
 6. If any touched lane can no longer stay within planning-only boundary language, stop the later bounded L2 path and select the first narrower dependency card for the first implicated lane.
-7. If more than one lane becomes implicated at once, choose the first implicated lane in the CLO-52 prerequisite order rather than selecting a later lane out of convenience.
+7. If more than one lane becomes implicated at once, choose the first implicated lane in the operator-readiness-prerequisite-map prerequisite order rather than selecting a later lane out of convenience.
 8. Keep any UI implication downstream only. UI implications do not change the next branch into a UI proposal.
 
 This sequence selects the next branch shape only. It does not approve the selected branch.
@@ -177,15 +177,15 @@ This summary does not restate lane policy. It identifies only the trigger that m
 
 | Lane | Trigger that makes this lane first | Governing reference |
 | --- | --- | --- |
-| Operator-surface scope | The exact operator-facing question cannot yet stay narrow, bounded, and planning-only. | `docs/agent-builder/decision-records/agent-builder-cli-operator-planning-governance.v0.1.md`; CLO-52; CLO-53 |
-| Source authority | The next branch would need stronger source authority or source-read semantics than current boundary references allow. | `docs/agent-builder/decision-records/agent-builder-source-boundary-approval-authority.v0.1.md`; `docs/agent-builder/decision-records/agent-builder-source-data-boundary-governance.v0.1.md`; CLO-52; CLO-53 |
-| Data classification | The next branch would need movement beyond synthetic-only data posture. | `docs/agent-builder/decision-records/agent-builder-privacy-data-boundary-governance.v0.1.md`; `docs/agent-builder/decision-records/agent-builder-source-data-boundary-governance.v0.1.md`; CLO-52; CLO-53 |
-| Runtime/model behavior | The next branch would need runtime/model behavior definition rather than reference-only deferral. | `docs/agent-builder/decision-records/agent-builder-runtime-model-call-governance.v0.1.md`; CLO-52; CLO-53 |
-| Drive necessity and authority | The next branch would need Drive necessity or Drive authority definition rather than reference-only deferral. | `docs/agent-builder/decision-records/agent-builder-drive-behavior-governance.v0.1.md`; `docs/agent-builder/decision-records/agent-builder-source-data-boundary-governance.v0.1.md`; CLO-52; CLO-53 |
-| Retention/logging/records | The next branch would need retention/logging/records treatment beyond current planning-only boundary references. | `docs/agent-builder/decision-records/agent-builder-audit-log-records-retention-governance.v0.1.md`; CLO-52; CLO-53 |
-| Release/rollback evidence | The next branch would need release/rollback evidence treatment beyond explicit deferral. | `docs/agent-builder/decision-records/agent-builder-release-rollback-governance.v0.1.md`; CLO-52 |
-| Operational approval separation | The next branch would need to say more than explicit separation and deferral on operational approval. | `docs/agent-builder/decision-records/agent-builder-operational-approval-governance.v0.1.md`; CLO-52; CLO-53 |
-| Downstream UI gates | A UI implication appears. This does not make UI the next branch; it means the selected non-UI lane must keep UI downstream and blocked. | `docs/agent-builder/decision-records/city-center-ui-implementation-approval-gate.v0.1.md`; CLO-52; CLO-54 |
+| Operator-surface scope | The exact operator-facing question cannot yet stay narrow, bounded, and planning-only. | `docs/agent-builder/decision-records/agent-builder-cli-operator-planning-governance.v0.1.md`; operator-readiness-prerequisite-map; bounded-scope-evaluation |
+| Source authority | The next branch would need stronger source authority or source-read semantics than current boundary references allow. | `docs/agent-builder/decision-records/agent-builder-source-boundary-approval-authority.v0.1.md`; `docs/agent-builder/decision-records/agent-builder-source-data-boundary-governance.v0.1.md`; operator-readiness-prerequisite-map; bounded-scope-evaluation |
+| Data classification | The next branch would need movement beyond synthetic-only data posture. | `docs/agent-builder/decision-records/agent-builder-privacy-data-boundary-governance.v0.1.md`; `docs/agent-builder/decision-records/agent-builder-source-data-boundary-governance.v0.1.md`; operator-readiness-prerequisite-map; bounded-scope-evaluation |
+| Runtime/model behavior | The next branch would need runtime/model behavior definition rather than reference-only deferral. | `docs/agent-builder/decision-records/agent-builder-runtime-model-call-governance.v0.1.md`; operator-readiness-prerequisite-map; bounded-scope-evaluation |
+| Drive necessity and authority | The next branch would need Drive necessity or Drive authority definition rather than reference-only deferral. | `docs/agent-builder/decision-records/agent-builder-drive-behavior-governance.v0.1.md`; `docs/agent-builder/decision-records/agent-builder-source-data-boundary-governance.v0.1.md`; operator-readiness-prerequisite-map; bounded-scope-evaluation |
+| Retention/logging/records | The next branch would need retention/logging/records treatment beyond current planning-only boundary references. | `docs/agent-builder/decision-records/agent-builder-audit-log-records-retention-governance.v0.1.md`; operator-readiness-prerequisite-map; bounded-scope-evaluation |
+| Release/rollback evidence | The next branch would need release/rollback evidence treatment beyond explicit deferral. | `docs/agent-builder/decision-records/agent-builder-release-rollback-governance.v0.1.md`; operator-readiness-prerequisite-map |
+| Operational approval separation | The next branch would need to say more than explicit separation and deferral on operational approval. | `docs/agent-builder/decision-records/agent-builder-operational-approval-governance.v0.1.md`; operator-readiness-prerequisite-map; bounded-scope-evaluation |
+| Downstream UI gates | A UI implication appears. This does not make UI the next branch; it means the selected non-UI lane must keep UI downstream and blocked. | `docs/agent-builder/decision-records/city-center-ui-implementation-approval-gate.v0.1.md`; operator-readiness-prerequisite-map; reviewer-information-architecture |
 
 ## 12. Explicit Non-Approvals
 
@@ -225,10 +225,10 @@ This artifact also does not expand any lane policy beyond concise references.
 
 Stop and defer if this artifact starts doing any of the following:
 
-- rewriting CLO-50's cross-domain crosswalk
-- recreating CLO-52's prerequisite lane map or full sequencing table
-- recreating CLO-53's scope/evaluation gate
-- recreating CLO-54's UI-1 dependency IA map
+- rewriting readiness-cross-domain-crosswalk's cross-domain crosswalk
+- recreating operator-readiness-prerequisite-map's prerequisite lane map or full sequencing table
+- recreating bounded-scope-evaluation's scope/evaluation gate
+- recreating reviewer-information-architecture's UI-1 dependency IA map
 - restating lane policy beyond concise references
 - drafting the later bounded L2 decision record itself
 - selecting a specific lane without evidence that it is the first implicated lane
@@ -266,9 +266,9 @@ Current decision framework for human review:
 
 - First apply this decision sequence to the exact proposed next branch question.
 - Do not treat the later bounded L2 candidate as the default next branch by implication.
-- If the exact proposed next branch question is not yet narrow enough to pass the CLO-53 bounded-scope test, the first narrower dependency card must come first.
+- If the exact proposed next branch question is not yet narrow enough to pass the bounded-scope-evaluation bounded-scope test, the first narrower dependency card must come first.
 - If the exact proposed next branch question does pass that bounded-scope test, a later bounded L2 candidate remains conditionally eligible.
-- If more than one lane appears implicated, choose the first implicated lane in the CLO-52 prerequisite order rather than selecting a later lane for convenience.
+- If more than one lane appears implicated, choose the first implicated lane in the operator-readiness-prerequisite-map prerequisite order rather than selecting a later lane for convenience.
 
 Current safe default:
 
@@ -280,8 +280,8 @@ Current safe default:
 
 After this selection sequence is accepted, the safest follow-on card shapes are:
 
-1. A later bounded draft-only L2 operator decision-record candidate, only if humans name an exact operator-facing question that passes the CLO-53 bounded-scope test.
-2. The first narrower dependency card for the first implicated CLO-52 lane, if the proposed next branch cannot stay planning-only, bounded, and human-reviewed only.
+1. A later bounded draft-only L2 operator decision-record candidate, only if humans name an exact operator-facing question that passes the bounded-scope-evaluation bounded-scope test.
+2. The first narrower dependency card for the first implicated operator-readiness-prerequisite-map lane, if the proposed next branch cannot stay planning-only, bounded, and human-reviewed only.
 3. A hold / clarify card, if humans cannot yet name the exact operator-facing question or identify whether one lane is first implicated.
 
 These are candidate card shapes only. This shortlist does not approve any follow-on card, lane advancement, L2 decision record, implementation, runtime/model behavior, source reads, Drive runtime behavior, release, operational approval, production readiness, or authority to act.

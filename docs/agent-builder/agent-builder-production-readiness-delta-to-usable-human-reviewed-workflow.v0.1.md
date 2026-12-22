@@ -10,7 +10,7 @@ Cloud City Agent Builder Production-Readiness Delta To Usable Human-Reviewed Wor
 - Planning-only.
 - Synthetic-only.
 - Human-review-only.
-- Created for CLO-65: `Define production-readiness delta from current Agent Builder state to usable human-reviewed workflow`.
+- Created for production-readiness-delta: `Define production-readiness delta from current Agent Builder state to usable human-reviewed workflow`.
 - Delta baseline for this pass: `aae4df9 docs(agent-builder): select next planning branch`.
 - This artifact maps the gap between the current Agent Builder state and a usable human-reviewed workflow.
 
@@ -51,13 +51,13 @@ Sequencing reduces ambiguity; it does not create operational approval inheritanc
 
 ## 4. Current State Summary
 
-Current verified state entering CLO-65:
+Current verified state entering production-readiness-delta:
 
 - The synthetic operator-question classification contract has been drafted and bounded.
 - Synthetic fixtures and sufficiency review exist.
 - The bounded decision record was adopted as docs-only governance.
 - A post-adoption boundary map exists for safe future citation.
-- CLO-64 selected this production-readiness delta map as the next branch.
+- next-planning-branch selected this production-readiness delta map as the next branch.
 
 What this means:
 
@@ -148,7 +148,7 @@ Open questions:
 
 Recommended next card:
 
-`CLO-66 — Define non-runtime reviewer/operator workflow for bounded synthetic classification`
+`manual-dry-run-protocol — Define non-runtime reviewer/operator workflow for bounded synthetic classification`
 
 Rationale:
 
@@ -249,5 +249,5 @@ Human review should clarify:
 
 - whether the constraint-transition analysis is correct
 - whether human-reviewed and approval-gated should remain permanent product principles
-- whether CLO-66 should be manual-only workflow planning or include UI/CLI comparison
+- whether manual-dry-run-protocol should be manual-only workflow planning or include UI/CLI comparison
 - whether any source/data boundary card should precede workflow planning

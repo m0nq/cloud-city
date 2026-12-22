@@ -169,7 +169,7 @@ function mapSchemaResponse(response: JsonResponse, scope: SchemaScope): Transpor
 
 /**
  * Production-shaped read-only transport. Its public methods map only to the
- * bounded WordPress reads required by CLO-135; mutation methods are absent.
+ * bounded WordPress reads required by the public WordPress read contract; mutation methods are absent.
  */
 export class WordPressRestReadTransport implements WordPressReadTransport {
     #baseUrl: URL;
@@ -371,7 +371,7 @@ export class WordPressRestReadTransport implements WordPressReadTransport {
     }
 }
 
-export type OperationSlugNamespace = 'clo149-disposable' | 'clo117-music-block';
+export type OperationSlugNamespace = 'disposable-write-proof' | 'music-block-draft';
 
 export interface WordPressRestWriteTransportOptions extends WordPressRestReadTransportOptions {
     operationSlugNamespace?: OperationSlugNamespace;
@@ -389,7 +389,7 @@ function postSlugForOperation(operationId: string, namespace: OperationSlugNames
 
 export function deterministicOperationSlug(
     operationId: string,
-    namespace: OperationSlugNamespace = 'clo149-disposable'
+    namespace: OperationSlugNamespace = 'disposable-write-proof'
 ): string {
     if (operationId.trim() === '') throw new Error('Operation ID is required.');
     return postSlugForOperation(operationId, namespace);
@@ -416,7 +416,7 @@ export class WordPressRestWriteTransport extends WordPressRestReadTransport impl
         this.#username = options.username;
         this.#fetch = options.fetchImplementation ?? fetch;
         this.#timeoutMs = options.timeoutMs ?? 10_000;
-        this.#operationSlugNamespace = options.operationSlugNamespace ?? 'clo149-disposable';
+        this.#operationSlugNamespace = options.operationSlugNamespace ?? 'disposable-write-proof';
     }
 
     async #requestMutationJson(

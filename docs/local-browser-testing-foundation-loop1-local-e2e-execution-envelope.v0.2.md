@@ -1,15 +1,15 @@
-# CLO-140 Loop 1 — Local E2E execution envelope v0.2
+# Local browser-testing foundation Loop 1 — Local E2E execution envelope v0.2
 
 Status: authorized bounded local implementation
-Owner boundary: CLO-140 browser foundation; CLO-171 feature behavior; CLO-174 signup/footer accessibility remediation
+Owner boundary: browser-testing foundation; relationship-experience feature behavior; signup/footer accessibility remediation
 
 ## Repository and Git boundary
 
-- Worktree: `/Users/archimedes/Projects/cloud-city/mw-CLO-140-playwright-foundation`
-- Branch: `mw/CLO-140-playwright-foundation`
+- Worktree: `/Users/archimedes/Projects/cloud-city/mw-browser-testing-foundation-playwright-foundation`
+- Branch: `mw/browser-testing-foundation`
 - Base: `0909036c2096e4b6ef9d864ff9fd93b73e6f904c`
 - Source candidate consumed: `be46530e5fe374d02e8875a865b550672e076cf4`
-- No edits to main, the CLO-171 worktree, unrelated worktrees, or Git configuration.
+- No edits to main, the relationship-experience worktree, unrelated worktrees, or Git configuration.
 - One local delivery commit is authorized after the scoped diff and gates are reviewed. No push, merge, deploy, CI change, or release approval.
 
 ## Runtime and dependencies
@@ -47,17 +47,17 @@ The fixture supports `empty`, `populated`, `delayed`, and `failed` states throug
 2. Add the deterministic fixture and preview configuration.
 3. Add focused browser assertions for relationship behavior and event states.
 4. Run the browser slice, then lint, typecheck, Jest, and exact build under Node 24.14.1.
-5. Review the diff and evidence; commit only the approved local CLO-140 delivery.
+5. Review the diff and evidence; commit only the approved local browser-testing-foundation delivery.
 6. Stop before CI, Vercel, production smoke, valid provider delivery, or expanded browser matrix.
 
 ## Commands
 
 ```sh
-cd /Users/archimedes/Projects/cloud-city/mw-CLO-140-playwright-foundation
+cd /Users/archimedes/Projects/cloud-city/mw-browser-testing-foundation-playwright-foundation
 export PATH=/Users/archimedes/.nvm/versions/node/v24.14.1/bin:$PATH
 export COREPACK_HOME=/Users/archimedes/.cache/node/corepack
 corepack pnpm install --frozen-lockfile
-corepack pnpm e2e:clo-171
+corepack pnpm e2e:playwright
 corepack pnpm lint
 corepack pnpm typecheck
 corepack pnpm test:runInBand
@@ -66,4 +66,4 @@ corepack pnpm build
 
 ## Stop conditions and ownership
 
-Stop if the pinned runtime is unavailable, a browser download or registry action exceeds the approved local scope, a fixture contacts production, a test requires valid external submission, or the work expands into CI, production, or creative redesign. Native zoom, VoiceOver, physical-device behavior, animated-background contrast, provider delivery, and final experiential acceptance remain explicit Unknowns or human-owned checks. CLO-174 remains the owner of its signup/footer remediation; CLO-48 remains the reusable quality-tooling planning owner.
+Stop if the pinned runtime is unavailable, a browser download or registry action exceeds the approved local scope, a fixture contacts production, a test requires valid external submission, or the work expands into CI, production, or creative redesign. Native zoom, VoiceOver, physical-device behavior, animated-background contrast, provider delivery, and final experiential acceptance remain explicit Unknowns or human-owned checks. signup-footer-accessibility-remediation remains the owner of its signup/footer remediation; UI-quality-tooling-direction remains the reusable quality-tooling planning owner.

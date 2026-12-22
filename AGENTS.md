@@ -166,6 +166,15 @@ Follow `docs/development/api-diagnostics.md` for operational procedures.
 - Browser smoke must be minimal and non-destructive: do not submit forms, subscribe users, send messages or emails, make purchases, authenticate or mutate accounts, alter production data, or invoke outbound/state-changing actions merely for smoke verification.
 - Production readiness and exceptional operations require explicit human approval and the relevant readiness, execution, release, and rollback gates. For the accepted routine website release, the protected PR merge is that human authorization; it does not authorize provider-setting or credential changes, manual deployment, rollback, or City Center operational activation. Readiness is never implied by tests, deterministic checks, design completion, or implementation completion alone.
 
+## Semantic Implementation Naming
+
+- Use stable, descriptive names for implementation files, directories, symbols, tests, fixtures, configuration keys, scripts, CLI commands and runtime artifacts.
+- Use `CC_` for Cloud City environment variables, `cc-` for namespaced temporary directories and similar runtime artifacts, and `cc_` for internal route namespaces where appropriate. Use conventional language casing for symbols, descriptive filenames without redundant prefixes, and “Cloud City” in human-facing prose.
+- Do not retain external work-management or issue-tracking identifiers in any current tracked path or content, including source, documentation, tests, fixtures, configuration, scripts, comments, links, serialized values, generated artifacts and runtime identifiers. This prohibition applies to historical and synthetic repository data as well as implementation names.
+- Preserve work-item traceability externally through Git history, branches, commit messages, pull requests, issue relationships and external decision records; do not copy those identifiers into current repository contents.
+- Legitimate technical identifiers such as protocol labels, provider fields, dates, version numbers, SHAs and stable acceptance labels may remain when they are not derived from external work items.
+- Retire compatibility-sensitive names only after an evidence-backed migration confirms repository-local consumers, external consumers and persisted-state implications, with the required owner or Founder authority. Preserve supported behavior and fail closed before affected activity when ambiguity remains.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

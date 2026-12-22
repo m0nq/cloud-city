@@ -12,10 +12,10 @@ Cloud City Agent Builder Bounded L2 Operator Decision-Record Candidate For Synth
 - Draft-only.
 - Candidate-only.
 - Human-review-only.
-- Created for CLO-60: `Draft bounded L2 operator decision-record candidate for synthetic question classification`.
+- Created for bounded-decision-record-candidate: `Draft bounded L2 operator decision-record candidate for synthetic question classification`.
 - Drafting baseline for this pass: `3c65f15 docs(agent-builder): review operator question fixture sufficiency`.
 - This artifact drafts a candidate bounded L2 operator decision record for synthetic proposed operator-facing question classification.
-- This artifact applies CLO-57, CLO-58, and CLO-59 as planning inputs. It does not replace, rewrite, or supersede CLO-50, CLO-52, CLO-53, CLO-54, CLO-55, CLO-56, CLO-57, CLO-58, CLO-59, or any governing lane record.
+- This artifact applies synthetic-classification-contract, synthetic-classification-fixtures, and fixture-sufficiency-review as planning inputs. It does not replace, rewrite, or supersede readiness-cross-domain-crosswalk, operator-readiness-prerequisite-map, bounded-scope-evaluation, reviewer-information-architecture, branch-selection-sequence, bounded-operator-question, synthetic-classification-contract, synthetic-classification-fixtures, fixture-sufficiency-review, or any governing lane record.
 
 This artifact is not:
 
@@ -57,9 +57,9 @@ This candidate draft uses the following planning inputs:
 
 | Input | Role in this candidate draft |
 | --- | --- |
-| CLO-57 | Defines the operator-surface classification contract, including allowed synthetic input shape, exactly three recommendation-only output labels, required rationale fields, accepted examples, rejected examples, CLO-55 mapping, and CLO-52 lane mapping. |
-| CLO-58 | Defines the synthetic fixture set for human review of the CLO-57 classification contract. |
-| CLO-59 | Reviews CLO-58 and concludes the fixture set is sufficient for first-pass human review, with no CLO-58 patch required before the next planning branch. |
+| synthetic-classification-contract | Defines the operator-surface classification contract, including allowed synthetic input shape, exactly three recommendation-only output labels, required rationale fields, accepted examples, rejected examples, branch-selection-sequence mapping, and operator-readiness-prerequisite-map lane mapping. |
+| synthetic-classification-fixtures | Defines the synthetic fixture set for human review of the synthetic-classification-contract classification contract. |
+| fixture-sufficiency-review | Reviews synthetic-classification-fixtures and concludes the fixture set is sufficient for first-pass human review, with no synthetic-classification-fixtures patch required before the next planning branch. |
 
 These inputs support candidate drafting only. They do not approve L2.
 
@@ -67,7 +67,7 @@ These inputs support candidate drafting only. They do not approve L2.
 
 Candidate decision for human review:
 
-> Cloud City may treat synthetic proposed operator-facing question classification as a bounded draft-only L2 operator candidate, limited to human-reviewed classification recommendations using the CLO-57 output labels, provided all outputs remain non-operational, non-executable, non-authority-bearing, and subject to human approval before any follow-on work.
+> Cloud City may treat synthetic proposed operator-facing question classification as a bounded draft-only L2 operator candidate, limited to human-reviewed classification recommendations using the synthetic-classification-contract output labels, provided all outputs remain non-operational, non-executable, non-authority-bearing, and subject to human approval before any follow-on work.
 
 This is a candidate decision statement only.
 
@@ -78,16 +78,16 @@ It does not approve L2. It does not approve runtime/model behavior. It does not 
 If humans later approve a bounded L2 operator decision record, the allowed scope would remain limited to:
 
 - classifying a synthetic proposed operator-facing question
-- using only the three CLO-57 recommendation labels
+- using only the three synthetic-classification-contract recommendation labels
 - producing a short rationale for human review
-- identifying the first implicated CLO-52 lane when applicable
+- identifying the first implicated operator-readiness-prerequisite-map lane when applicable
 - recommending hold / clarify when input is ambiguous or boundary-crossing
 - preserving explicit non-approval language in every output
 
 The allowed labels would remain exactly:
 
 1. `later bounded L2 candidate`
-2. `first implicated CLO-52 lane dependency card`
+2. `first implicated prerequisite lane dependency card`
 3. `hold / clarify`
 
 No other labels are proposed by this candidate.
@@ -128,9 +128,9 @@ The evidence supporting this candidate draft is limited and planning-only:
 
 | Evidence | Planning relevance | Limitation |
 | --- | --- | --- |
-| CLO-57 classification contract | Defines allowed input, output labels, rationale, examples, and boundaries. | Contract definition is not approval. |
-| CLO-58 fixture set | Supplies 10 synthetic fixture cases covering all three labels. | Fixtures are not executable tests/evals. |
-| CLO-59 sufficiency review | Finds the fixture set sufficient for first-pass human review. | Sufficiency is not runtime/model readiness. |
+| synthetic-classification-contract classification contract | Defines allowed input, output labels, rationale, examples, and boundaries. | Contract definition is not approval. |
+| synthetic-classification-fixtures fixture set | Supplies 10 synthetic fixture cases covering all three labels. | Fixtures are not executable tests/evals. |
+| fixture-sufficiency-review sufficiency review | Finds the fixture set sufficient for first-pass human review. | Sufficiency is not runtime/model readiness. |
 | Current CI/CD evidence through main@3c65f15 | Shows prior docs-only artifacts passed repository validation. | CI success for docs does not approve capability. |
 
 ## 9. Candidate Guardrails
@@ -140,7 +140,7 @@ Any future approved version of this decision record would need these guardrails:
 - Inputs must be synthetic proposed operator-facing questions.
 - Outputs must be recommendation-only.
 - Outputs must be human-review-only.
-- Outputs must use only the three CLO-57 labels.
+- Outputs must use only the three synthetic-classification-contract labels.
 - Outputs must include concise rationale.
 - Outputs must include explicit non-approval language.
 - Any source, Drive, runtime, UI, release, production-readiness, operational, or authority-bearing request must route to `hold / clarify`.
@@ -152,7 +152,7 @@ Human review would be required before:
 
 - treating this candidate as an accepted decision record
 - creating any follow-on card from a classification recommendation
-- advancing any CLO-52 lane
+- advancing any operator-readiness-prerequisite-map lane
 - drafting or approving any implementation
 - creating executable evals/tests
 - defining prompts or model behavior
@@ -166,7 +166,7 @@ Human review would be required before:
 | Risk | Severity | Mitigation |
 | --- | --- | --- |
 | Candidate language is mistaken for L2 approval | High | Repeat candidate-only / not approval language; require human approval before any adoption. |
-| Fixture sufficiency is mistaken for executable eval readiness | High | State that CLO-58 fixtures are docs-only and non-executable. |
+| Fixture sufficiency is mistaken for executable eval readiness | High | State that synthetic-classification-fixtures fixtures are docs-only and non-executable. |
 | Classification output is mistaken for permission to act | High | Require explicit non-approval language and human approval separation. |
 | Source/Drive references are mistaken for runtime authority | High | Keep source and Drive references conceptual only and route boundary-crossing requests to hold / clarify. |
 | UI/reviewer cockpit implications are advanced too early | Medium | Keep UI downstream and out of scope. |
@@ -248,7 +248,7 @@ Stop and defer if this artifact starts doing any of the following:
 This artifact can prove only the following modest conclusions:
 
 - Cloud City has drafted a bounded L2 operator decision-record candidate for synthetic question classification.
-- The candidate is based on CLO-57, CLO-58, and CLO-59 planning inputs.
+- The candidate is based on synthetic-classification-contract, synthetic-classification-fixtures, and fixture-sufficiency-review planning inputs.
 - The candidate preserves the current governance posture and non-approvals.
 - The candidate is ready for human review as a draft candidate only.
 
@@ -271,7 +271,7 @@ This artifact does not prove:
 
 Recommended next card shape after human review:
 
-`CLO-61 — Review bounded L2 operator decision-record candidate for adoption readiness`
+`adoption-readiness-review — Review bounded L2 operator decision-record candidate for adoption readiness`
 
 Purpose of the follow-on card:
 
@@ -279,7 +279,7 @@ Purpose of the follow-on card:
 - Decide whether it should remain a candidate, be patched, or be prepared for a separate human adoption decision.
 - Preserve the distinction between candidate review and L2 approval.
 
-This recommendation does not approve CLO-61. Humans must create and approve any follow-on card separately.
+This recommendation does not approve adoption-readiness-review. Humans must create and approve any follow-on card separately.
 
 ## 17. Suggested Validation
 
@@ -306,6 +306,6 @@ git diff --check
 Human review should clarify:
 
 - whether this candidate is sufficiently clear that it is not L2 approval
-- whether candidate adoption should require a separate CLO-61 review before any approval decision
+- whether candidate adoption should require a separate adoption-readiness-review review before any approval decision
 - whether more later-L2 candidate fixtures are needed before adoption readiness review
-- whether any remaining CLO-52 lane should block the candidate from moving beyond draft status
+- whether any remaining operator-readiness-prerequisite-map lane should block the candidate from moving beyond draft status

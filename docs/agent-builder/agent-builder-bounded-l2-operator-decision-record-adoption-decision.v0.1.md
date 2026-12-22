@@ -10,9 +10,9 @@ Cloud City Agent Builder Bounded L2 Operator Decision-Record Adoption Decision v
 - Planning-only.
 - Synthetic-only.
 - Human-reviewed decision record.
-- Created for CLO-62: `Decide whether to adopt, patch, or hold bounded L2 operator decision-record candidate`.
+- Created for adoption-decision: `Decide whether to adopt, patch, or hold bounded L2 operator decision-record candidate`.
 - Decision baseline for this pass: `b2bc1f4 docs(agent-builder): review bounded L2 candidate readiness`.
-- This artifact decides whether to adopt, patch, or hold the CLO-60 candidate after the CLO-61 adoption-readiness review.
+- This artifact decides whether to adopt, patch, or hold the bounded-decision-record-candidate candidate after the adoption-readiness-review adoption-readiness review.
 
 This artifact is not:
 
@@ -51,30 +51,30 @@ Sequencing reduces ambiguity; it does not create operational approval inheritanc
 
 ## 4. Decision Under Review
 
-The decision under review is whether to adopt, patch, or hold the CLO-60 candidate:
+The decision under review is whether to adopt, patch, or hold the bounded-decision-record-candidate candidate:
 
 `docs/agent-builder/agent-builder-bounded-l2-operator-decision-record-candidate-synthetic-question-classification.v0.1.md`
 
-CLO-61 reviewed the candidate and found it adoption-ready for a separate human adopt / patch / hold decision, with no CLO-60 patch required before that decision pass.
+adoption-readiness-review reviewed the candidate and found it adoption-ready for a separate human adopt / patch / hold decision, with no bounded-decision-record-candidate patch required before that decision pass.
 
 ## 5. Evidence Considered
 
 | Evidence | Decision relevance | Limitation |
 | --- | --- | --- |
-| CLO-57 classification contract | Defines the synthetic question classification contract and three allowed labels. | Contract definition is not runtime behavior. |
-| CLO-58 fixture set | Provides synthetic cases that exercise the contract for human review. | Fixtures are not executable evals/tests. |
-| CLO-59 sufficiency review | Finds the fixture set sufficient for first-pass human review. | Sufficiency is not production or operational readiness. |
-| CLO-60 candidate | Drafts the bounded L2 operator decision-record candidate. | Candidate status was not adoption. |
-| CLO-61 readiness review | Finds the candidate ready for a separate adopt / patch / hold decision. | Readiness review was not adoption. |
+| synthetic-classification-contract classification contract | Defines the synthetic question classification contract and three allowed labels. | Contract definition is not runtime behavior. |
+| synthetic-classification-fixtures fixture set | Provides synthetic cases that exercise the contract for human review. | Fixtures are not executable evals/tests. |
+| fixture-sufficiency-review sufficiency review | Finds the fixture set sufficient for first-pass human review. | Sufficiency is not production or operational readiness. |
+| bounded-decision-record-candidate candidate | Drafts the bounded L2 operator decision-record candidate. | Candidate status was not adoption. |
+| adoption-readiness-review readiness review | Finds the candidate ready for a separate adopt / patch / hold decision. | Readiness review was not adoption. |
 | CI/CD through main@b2bc1f4 | Shows docs-only changes passed repository validation. | CI success for docs does not approve capability. |
 
 ## 6. Decision Outcome
 
-Decision: adopt the CLO-60 candidate as a docs-only bounded L2 operator decision record for synthetic proposed operator-facing question classification.
+Decision: adopt the bounded-decision-record-candidate candidate as a docs-only bounded L2 operator decision record for synthetic proposed operator-facing question classification.
 
 This adoption is narrow and non-operational.
 
-It adopts only the governance decision that synthetic proposed operator-facing questions may be classified for human review using the CLO-57 labels, subject to the boundaries below.
+It adopts only the governance decision that synthetic proposed operator-facing questions may be classified for human review using the synthetic-classification-contract labels, subject to the boundaries below.
 
 It does not approve implementation, executable evals/tests, prompts, tools, model behavior, runtime behavior, source reads, Drive runtime authority, UI implementation, release, production readiness, operational approval, autonomous action, external communication, or authority to act.
 
@@ -85,16 +85,16 @@ The adopted scope is limited to docs-only governance for synthetic proposed oper
 Allowed within this adopted scope:
 
 - classify a synthetic proposed operator-facing question for human review
-- use only the three CLO-57 labels
+- use only the three synthetic-classification-contract labels
 - include concise rationale for human review
-- identify the first implicated CLO-52 lane when applicable
+- identify the first implicated operator-readiness-prerequisite-map lane when applicable
 - recommend `hold / clarify` when a request is ambiguous or boundary-crossing
 - preserve explicit non-approval language in any future output specification
 
 The allowed labels remain exactly:
 
 1. `later bounded L2 candidate`
-2. `first implicated CLO-52 lane dependency card`
+2. `first implicated prerequisite lane dependency card`
 3. `hold / clarify`
 
 No new labels, capabilities, prompts, tools, routes, source behaviors, UI behaviors, or runtime behaviors are adopted.
@@ -118,16 +118,16 @@ Any request that crosses these boundaries must be treated as out of scope or rou
 
 ## 9. Patch / Hold Decision
 
-Patch decision: no patch is required before adopting the CLO-60 candidate as a docs-only bounded decision record.
+Patch decision: no patch is required before adopting the bounded-decision-record-candidate candidate as a docs-only bounded decision record.
 
 Hold decision: no hold is required for the adopted docs-only scope.
 
 Rationale:
 
-- CLO-60 is clearly candidate-only before adoption.
-- CLO-61 found no blocking ambiguity.
-- CLO-60 preserves the three CLO-57 labels.
-- CLO-60 preserves explicit non-approval boundaries.
+- bounded-decision-record-candidate is clearly candidate-only before adoption.
+- adoption-readiness-review found no blocking ambiguity.
+- bounded-decision-record-candidate preserves the three synthetic-classification-contract labels.
+- bounded-decision-record-candidate preserves explicit non-approval boundaries.
 - Adoption here is narrow and does not create implementation, runtime, source, Drive, UI, release, operational, production-readiness, autonomous-action, or authority-to-act approval.
 
 ## 10. Explicit Non-Approvals
@@ -161,7 +161,7 @@ This artifact does not approve:
 - UI-4
 - UI-5
 
-This artifact also does not expand any CLO-52 prerequisite lane beyond the adopted docs-only synthetic classification decision.
+This artifact also does not expand any operator-readiness-prerequisite-map prerequisite lane beyond the adopted docs-only synthetic classification decision.
 
 ## 11. Stop Conditions
 
@@ -182,7 +182,7 @@ Stop and defer if future work tries to use this adoption to do any of the follow
 
 This artifact can prove only the following modest conclusions:
 
-- Cloud City made a docs-only adopt / patch / hold decision for the CLO-60 candidate.
+- Cloud City made a docs-only adopt / patch / hold decision for the bounded-decision-record-candidate candidate.
 - The decision outcome is adoption for a bounded docs-only synthetic classification governance record.
 - No patch or hold is required before this adopted docs-only decision record is used as a planning input.
 
@@ -203,7 +203,7 @@ This artifact does not prove:
 
 Recommended next card shape after human review:
 
-`CLO-63 — Define post-adoption boundaries for bounded L2 synthetic question classification`
+`post-adoption-boundaries — Define post-adoption boundaries for bounded L2 synthetic question classification`
 
 Purpose of the follow-on card:
 
@@ -211,7 +211,7 @@ Purpose of the follow-on card:
 - Clarify how future planning cards may cite the adopted decision record.
 - Preserve all runtime, source, Drive, UI, release, operational, production-readiness, autonomous-action, and authority boundaries.
 
-This recommendation does not approve CLO-63. Humans must create and approve any follow-on card separately.
+This recommendation does not approve post-adoption-boundaries. Humans must create and approve any follow-on card separately.
 
 ## 14. Suggested Validation
 
@@ -238,6 +238,6 @@ git diff --check
 Human review should clarify:
 
 - whether the adopted docs-only scope is narrow enough
-- whether CLO-63 should define post-adoption citation and boundary rules
+- whether post-adoption-boundaries should define post-adoption citation and boundary rules
 - whether any downstream lane should be prioritized before additional L2 planning
 - whether this adopted decision record should update any broader roadmap language after validation

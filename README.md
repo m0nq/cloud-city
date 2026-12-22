@@ -15,7 +15,6 @@
 [//]: # '[![Forks][forks-shield]][forks-url]'
 [//]: # '[![Stargazers][stars-shield]][stars-url]'
 
-[![Issues][issues-shield]][issues-url]
 [![MIT License][license-shield]][license-url]
 
 [//]: # '[![LinkedIn][linkedin-shield]][linkedin-url]'
@@ -38,9 +37,7 @@
 [//]: # '    <br />'
 [//]: # '    <a href="https://github.com/othneildrew/Best-README-Template">View Demo</a>'
 [//]: # '    ·'
-[//]: # '    <a href="https://github.com/othneildrew/Best-README-Template/issues">Report Bug</a>'
-[//]: # '    ·'
-[//]: # '    <a href="https://github.com/othneildrew/Best-README-Template/issues">Request Feature</a>'
+[//]: # '    Report bugs and request features through the project planning records.'
 [//]: # '  </p>'
 [//]: # '</div>'
 
@@ -178,7 +175,7 @@ the optional name attributes when present. See the [official Brevo DOI API
 reference](https://developers.brevo.com/reference/create-doi-contact). The
 endpoint also offers an optional `contactPixelTrackingConsent` field. This
 candidate intentionally does not infer or configure that value: Marketing's
-consent and tracking policy remains governed by CLO-30. The Brevo factory enforces
+consent and tracking policy remains governed by the approved marketing policy. The Brevo factory enforces
 the independently established exact intended production destination
 `https://www.cloudcityfestival.com/newsletter/confirmation` in addition to the
 configured URL. Synthetic tests may inject a separate fixture destination; that
@@ -201,8 +198,9 @@ These are intent-level reconciliation notes, not effective settings: actual list
 template, sender, tracking and retention configuration remain activation gates, and
 no destructive retention change is made here.
 
-Activation remains separately governed by [CLO-217](https://linear.app/cloud-city-fest/issue/CLO-217)
-and the migration and consent responsibilities in [CLO-30](https://linear.app/cloud-city-fest/issue/CLO-30).
+Activation remains separately governed by the approved activation decision and
+the migration and consent responsibilities recorded in the external decision
+system.
 Before activation, Marketing must confirm the approved HTTPS redirect, list,
 DOI template and sender, S01–S12 evidence ownership, consent/tracking policy,
 legacy DOI/unsubscribe and welcome continuity, abuse and enumeration controls,
@@ -238,21 +236,22 @@ part of this repository's onboarding contract. If a helper or launcher is
 unavailable or fails, diagnose the specific prerequisite and stop rather than
 silently bypassing the supported workflow.
 
-For a credential-free browser check, use the existing
-[loopback execution envelope](docs/CLO-171-loop2-execution-envelope.v0.6.md)
-and its synthetic WordPress fixture. The essential shape is:
+For a credential-free browser check, use the current Playwright configuration.
+It owns the loopback fixture and application processes, injects the synthetic
+WordPress and MailerLite boundaries, and runs the accessibility suite. Do not
+start parallel preview processes when using this command:
+
+The declared Node/Corepack/pnpm dependencies and the pinned Chromium browser
+must already be installed in the initialized worktree. This check does not
+install dependencies or browsers; use the supported synthetic runtime setup
+and stop if a prerequisite is unavailable.
 
 ```sh
-# Terminal A: keep the synthetic fixture running.
-CLO140_FIXTURE_PORT=4318 corepack pnpm exec node scripts/clo-140-wordpress-fixture.mjs
-
-# Terminal B: build and serve against loopback only.
-WORDPRESS_API_URL=http://127.0.0.1:4318/graphql \
-CC_API_KEY= GA4_MEASUREMENT_ID= NEXT_TELEMETRY_DISABLED=1 \
-corepack pnpm build
-WORDPRESS_API_URL=http://127.0.0.1:4318/graphql \
-CC_API_KEY= GA4_MEASUREMENT_ID= NEXT_TELEMETRY_DISABLED=1 \
-corepack pnpm exec next start --hostname 127.0.0.1 --port 3417
+CC_E2E_BASE_URL=http://127.0.0.1:3417 \
+CC_FIXTURE_URL=http://127.0.0.1:4318 \
+CC_E2E_MODE=production \
+CC_E2E_USE_EXISTING_BUILD=0 \
+corepack pnpm exec playwright test --config=playwright.config.ts
 ```
 
 Use only loopback data and stop the processes you start. This is synthetic QA,
@@ -324,7 +323,7 @@ not a substitute for a developer-provided CMS configuration.
 - [ ] Multi-language Support
   - [ ] Spanish
 
-[//]: # 'See the [open issues](https://github.com/othneildrew/Best-README-Template/issues) for a full list of proposed features ('
+[//]: # 'See the project planning records for a full list of proposed features ('
 [//]: # 'and known issues).'
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -407,8 +406,6 @@ Project Link: [https://github.com/m0nq/cloud-city](https://github.com/m0nq/cloud
 [forks-url]: https://github.com/m0nq/cloud-city/forks
 [stars-shield]: https://img.shields.io/github/stars/othneildrew/Best-README-Template.svg?style=for-the-badge
 [stars-url]: https://github.com/m0nq/cloud-city/graphs/stargazers
-[issues-shield]: https://img.shields.io/github/issues/m0nq/cloud-city.svg?style=for-the-badge
-[issues-url]: https://github.com/m0nq/cloud-city/issues
 [license-shield]: https://img.shields.io/github/license/othneildrew/Best-README-Template.svg?style=for-the-badge
 [license-url]: https://github.com/m0nq/cloud-city/blob/master/LICENSE
 [linkedin-shield]: https://img.shields.io/badge/-LinkedIn-black.svg?style=for-the-badge&logo=linkedin&colorB=555

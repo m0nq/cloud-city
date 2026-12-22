@@ -1,4 +1,4 @@
-import { verifyAgentsSnapshot } from './clo-140-agents-guard';
+import { verifyAgentsSnapshot } from './agents-file-guard';
 
 export default async function globalTeardown() {
     verifyAgentsSnapshot();

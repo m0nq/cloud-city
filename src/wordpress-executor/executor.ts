@@ -106,7 +106,7 @@ export class WordPressDraftCrudExecutor {
             approvedRole: 'contributor',
             prohibitedCapabilities: DEFAULT_PROHIBITED_CAPABILITIES
         };
-        this.#invokingClient = dependencies.invokingClient ?? 'clo-131-test-client';
+        this.#invokingClient = dependencies.invokingClient ?? 'cloud-city-wordpress-test-client';
     }
 
     async readMarketingPost(input: unknown): Promise<ExecutorResult<CanonicalPost>> {

@@ -11,7 +11,7 @@ Cloud City Agent Builder Evidence And Retention Policy For Manual Synthetic Clas
 - Synthetic-only.
 - Non-runtime.
 - Human-review-only.
-- Created for CLO-69: `Define evidence and retention policy for manual synthetic classification dry runs`.
+- Created for second-dry-run-plan: `Define evidence and retention policy for manual synthetic classification dry runs`.
 - Policy baseline for this pass: `4f514ea docs(agent-builder): record manual dry-run findings`.
 - This artifact defines planning-only evidence handling for manual synthetic classification dry runs.
 
@@ -55,11 +55,11 @@ Sequencing reduces ambiguity; it does not create operational approval inheritanc
 
 ## 4. Source Context
 
-CLO-68 recorded an eight-case manual synthetic dry run.
+evidence-retention-policy recorded an eight-case manual synthetic dry run.
 
 The dry run showed that the adopted labels were sufficient for the first synthetic case set, but evidence and retention language became the highest-friction governance area before repeated dry runs, UI prototype planning, CLI planning, or source/data graduation.
 
-CLO-69 responds by defining what evidence may be recorded during planning and what boundaries prevent that evidence from becoming runtime persistence, logging, retained records, Drive runtime authority, operational approval, or authority to act.
+second-dry-run-plan responds by defining what evidence may be recorded during planning and what boundaries prevent that evidence from becoming runtime persistence, logging, retained records, Drive runtime authority, operational approval, or authority to act.
 
 ## 5. Policy Purpose
 
@@ -79,7 +79,7 @@ The policy should support:
 For manual synthetic dry runs, planning evidence may include:
 
 - planning artifact title;
-- related CLO issue ID;
+- related work item ID;
 - baseline commit;
 - synthetic case ID;
 - synthetic proposed operator-facing question;
@@ -205,11 +205,11 @@ After a future manual dry run, confirm:
 
 Recommended next card:
 
-`CLO-70 — Conduct second manual synthetic classification dry run using evidence policy`
+`second-manual-dry-run — Conduct second manual synthetic classification dry run using evidence policy`
 
 Rationale:
 
-- CLO-69 turns the CLO-68 evidence friction into a planning-only policy.
+- second-dry-run-plan turns the evidence-retention-policy evidence friction into a planning-only policy.
 - The safest next learning step is to test whether the evidence policy improves repeatability in a second manual synthetic dry run.
 - A second dry run can reveal whether source/data boundary work, UI prototype planning, CLI planning, or evidence-policy patching is the highest-leverage next move.
 
@@ -315,4 +315,4 @@ Human review should clarify:
 - whether the allowed evidence fields are too broad, too narrow, or appropriate;
 - whether planning evidence may live in Linear comments or should remain repo-only;
 - whether the policy should require a one-line non-approval reminder on every case;
-- whether CLO-70 should be a second dry run or a policy patch.
+- whether second-manual-dry-run should be a second dry run or a policy patch.

@@ -1,19 +1,19 @@
-# CLO-140 Loop 1 — Local E2E execution envelope v0.1
+# Local browser-testing foundation Loop 1 — Local E2E execution envelope v0.1
 
 Status: proposed boundary only; no execution authorized by this document
-Consumer: CLO-171 relationship experience
-Owner boundary: CLO-140 browser foundation; CLO-171 feature behavior; CLO-174 signup/footer accessibility remediation
+Consumer: relationship experience
+Owner boundary: browser-testing foundation; relationship-experience feature behavior; signup/footer accessibility remediation
 
 ## Proposed repository isolation
 
-Do not add the foundation to the CLO-171 feature branch during this investigation. After separate approval, create a fresh sibling worktree from the then-confirmed Cloud City `main` baseline, for example:
+Do not add the foundation to the relationship-experience feature branch during this investigation. After separate approval, create a fresh sibling worktree from the then-confirmed Cloud City `main` baseline, for example:
 
 ```text
-/Users/archimedes/Projects/cloud-city/mw-CLO-140-playwright-foundation
-branch: mw/CLO-140-playwright-foundation
+/Users/archimedes/Projects/cloud-city/mw-browser-testing-foundation-playwright-foundation
+branch: mw/browser-testing-foundation
 ```
 
-The exact base SHA must be recorded at execution start. CLO-171 may be the first consumer fixture, but its source branch and worktree remain independently governed. No branch/worktree is created by this proposal.
+The exact base SHA must be recorded at execution start. relationship-experience may be the first consumer fixture, but its source branch and worktree remain independently governed. No branch/worktree is created by this proposal.
 
 ## Required authorization before implementation
 
@@ -65,7 +65,7 @@ corepack pnpm build
 corepack pnpm exec playwright test
 ```
 
-The first four gates remain the existing Cloud City repository gates. The Playwright gate is proposed and cannot be run until its package and browsers are separately approved. CC / Web owns technical verification; CC / Design and Marketing evaluate contextual experience; CLO-174 owns its bounded accessibility remediation; the Founder retains final experiential acceptance and release/integration authority.
+The first four gates remain the existing Cloud City repository gates. The Playwright gate is proposed and cannot be run until its package and browsers are separately approved. CC / Web owns technical verification; CC / Design and Marketing evaluate contextual experience; signup-footer-accessibility-remediation owns its bounded accessibility remediation; the Founder retains final experiential acceptance and release/integration authority.
 
 ## Stop conditions
 
