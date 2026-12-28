@@ -1,9 +1,10 @@
 // src/data-types/types.ts
 export type FormValues = {
-    firstName: string;
-    lastName: string;
+    firstName?: string;
+    /** Accepted for legacy server requests; it is never mapped to a provider. */
+    lastName?: string;
     email: string;
-    other: string;
+    other?: string;
 };
 
 export type QueryString = string;

@@ -15,20 +15,14 @@ import { isValidNewsletterName } from '@utils/newsletter-signup-validation';
 const initialValues: FormValues = {
     email: '',
     firstName: '',
-    lastName: '',
     other: ''
 };
 
 const validate = (values: FormValues): FormValues => {
     const errors = {} as FormValues;
-    if (!values.firstName.trim()) {
-        errors.firstName = 'Gotta name...?';
-    } else if (!isValidNewsletterName(values.firstName.trim())) {
+    const firstName = values.firstName?.trim() || '';
+    if (firstName && !isValidNewsletterName(firstName)) {
         errors.firstName = 'Only letters, spaces, apostrophes, or hyphens please';
-    }
-
-    if (values.lastName.trim() && !isValidNewsletterName(values.lastName.trim())) {
-        errors.lastName = 'Only letters, spaces, apostrophes, or hyphens please';
     }
 
     if (!values.email) {
@@ -165,23 +159,12 @@ const CallToActionForm = memo(() => {
                         id="firstName"
                         name="firstName"
                         placeholder="First name"
-                        value={values.firstName}
+                        value={values.firstName || ''}
                         onChange={handleChange}
                         className={styles.input}
-                        label="First Name"
+                        label="First Name (Optional)"
                         error={errors.firstName}
-                        required
-                        ariaRequired
                         ariaDescribedBy={errors.firstName ? 'firstName-error' : undefined} />
-                    <MemoizedInput
-                        id="lastName"
-                        name="lastName"
-                        placeholder="Last name"
-                        value={values.lastName}
-                        onChange={handleChange}
-                        className={styles.input}
-                        label="Last Name (Optional)"
-                        error={errors.lastName} />
                     <MemoizedInput
                         id="email"
                         name="email"

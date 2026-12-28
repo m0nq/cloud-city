@@ -32,13 +32,12 @@ describe("CallToActionForm", () => {
         jest.restoreAllMocks();
     });
 
-    it("shows validation errors and blocks submit when required fields are missing", async () => {
+    it("shows an email validation error and blocks submit when the required field is missing", async () => {
         const user = userEvent.setup();
         render(<CallToActionForm />);
 
         await user.click(screen.getByRole("button", { name: "Subscribe" }));
 
-        expect(await screen.findByText("Gotta name...?")).toBeInTheDocument();
         expect(await screen.findByText("We'll need a valid email")).toBeInTheDocument();
         expect(mockSubscribeMember).not.toHaveBeenCalled();
     });
@@ -47,44 +46,40 @@ describe("CallToActionForm", () => {
         const user = userEvent.setup();
         render(<CallToActionForm />);
 
-        const firstName = screen.getByLabelText("First Name");
+        const firstName = screen.getByLabelText("First Name (Optional)");
         const email = screen.getByLabelText("Email");
 
-        expect(firstName).toBeRequired();
-        expect(firstName).toHaveAttribute("aria-required", "true");
+        expect(firstName).not.toBeRequired();
+        expect(firstName).not.toHaveAttribute("aria-required");
         expect(email).toBeRequired();
         expect(email).toHaveAttribute("aria-required", "true");
 
         await user.click(screen.getByRole("button", { name: "Subscribe" }));
 
-        expect(firstName).toHaveAttribute("aria-invalid", "true");
-        expect(firstName).toHaveAttribute("aria-describedby", "firstName-error");
-        expect(document.getElementById("firstName-error")).toHaveTextContent("Gotta name...?");
+        expect(firstName).toHaveAttribute("aria-invalid", "false");
         expect(email).toHaveAttribute("aria-invalid", "true");
         expect(email).toHaveAttribute("aria-describedby", "email-error");
         expect(document.getElementById("email-error")).toHaveTextContent("We'll need a valid email");
     });
 
-    it("shows validation errors for invalid first and last names", async () => {
+    it("shows a validation error for an invalid first name", async () => {
         const user = userEvent.setup();
         render(<CallToActionForm />);
 
-        await user.type(screen.getByLabelText("First Name"), "Ada1");
-        await user.type(screen.getByLabelText("Last Name (Optional)"), "Lovelace!");
+        await user.type(screen.getByLabelText("First Name (Optional)"), "Ada1");
         await user.type(screen.getByLabelText("Email"), "ada@example.com");
         await user.click(screen.getByRole("button", { name: "Subscribe" }));
 
-        expect(await screen.findAllByText("Only letters, spaces, apostrophes, or hyphens please")).toHaveLength(2);
+        expect(await screen.findByText("Only letters, spaces, apostrophes, or hyphens please")).toBeInTheDocument();
         expect(mockSubscribeMember).not.toHaveBeenCalled();
     });
 
-    it.each(inclusiveNameCases)("accepts %s without client-side rejection", async (_label, firstName, lastName) => {
+    it.each(inclusiveNameCases)("accepts %s without client-side rejection", async (_label, firstName) => {
         const user = userEvent.setup();
         mockSubscribeMember.mockResolvedValueOnce({ ok: true });
         render(<CallToActionForm />);
 
-        await user.type(screen.getByLabelText("First Name"), firstName);
-        await user.type(screen.getByLabelText("Last Name (Optional)"), lastName);
+        await user.type(screen.getByLabelText("First Name (Optional)"), firstName);
         await user.type(screen.getByLabelText("Email"), "jose@example.com");
         await user.click(screen.getByRole("button", { name: "Subscribe" }));
 
@@ -101,8 +96,23 @@ describe("CallToActionForm", () => {
 
         expect(mockSubscribeMember).toHaveBeenCalledWith({
             firstName,
-            lastName,
             email: "jose@example.com",
+            other: "",
+        });
+        expect(await screen.findByRole("status")).toBeInTheDocument();
+    });
+
+    it("submits with only email when first name is blank", async () => {
+        const user = userEvent.setup();
+        mockSubscribeMember.mockResolvedValueOnce({ ok: true });
+        render(<CallToActionForm />);
+
+        await user.type(screen.getByLabelText("Email"), "ada@example.com");
+        await user.click(screen.getByRole("button", { name: "Subscribe" }));
+
+        expect(mockSubscribeMember).toHaveBeenCalledWith({
+            firstName: "",
+            email: "ada@example.com",
             other: "",
         });
         expect(await screen.findByRole("status")).toBeInTheDocument();
@@ -112,7 +122,7 @@ describe("CallToActionForm", () => {
         const user = userEvent.setup();
         render(<CallToActionForm />);
 
-        await user.type(screen.getByLabelText("First Name"), "Test");
+        await user.type(screen.getByLabelText("First Name (Optional)"), "Test");
         await user.type(screen.getByLabelText("Email"), "test@example.com");
         await user.type(screen.getByPlaceholderText("Other"), "bot-input");
         await user.click(screen.getByRole("button", { name: "Subscribe" }));
@@ -129,14 +139,12 @@ describe("CallToActionForm", () => {
 
         render(<CallToActionForm />);
 
-        await user.type(screen.getByLabelText("First Name"), "Ada");
-        await user.type(screen.getByLabelText("Last Name (Optional)"), "Lovelace");
+        await user.type(screen.getByLabelText("First Name (Optional)"), "Ada");
         await user.type(screen.getByLabelText("Email"), "ada@example.com");
         await user.click(screen.getByRole("button", { name: "Subscribe" }));
 
         expect(mockSubscribeMember).toHaveBeenCalledWith({
             firstName: "Ada",
-            lastName: "Lovelace",
             email: "ada@example.com",
             other: "",
         });
@@ -152,7 +160,7 @@ describe("CallToActionForm", () => {
 
         render(<CallToActionForm />);
 
-        await user.type(screen.getByLabelText("First Name"), "Ada");
+        await user.type(screen.getByLabelText("First Name (Optional)"), "Ada");
         await user.type(screen.getByLabelText("Email"), "ada@example.com");
         await user.click(screen.getByRole("button", { name: "Subscribe" }));
 
@@ -168,7 +176,7 @@ describe("CallToActionForm", () => {
 
         render(<CallToActionForm />);
 
-        await user.type(screen.getByLabelText("First Name"), "Ada");
+        await user.type(screen.getByLabelText("First Name (Optional)"), "Ada");
         await user.type(screen.getByLabelText("Email"), "ada@example.com");
         await user.click(screen.getByRole("button", { name: "Subscribe" }));
 
@@ -187,7 +195,7 @@ describe("CallToActionForm", () => {
 
         render(<CallToActionForm />);
 
-        await user.type(screen.getByLabelText("First Name"), "Ada");
+        await user.type(screen.getByLabelText("First Name (Optional)"), "Ada");
         await user.type(screen.getByLabelText("Email"), "ada@example.com");
         const form = screen.getByRole("button", { name: "Subscribe" }).closest("form");
         const submit = screen.getByRole("button", { name: "Subscribe" });
