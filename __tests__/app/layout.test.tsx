@@ -20,10 +20,6 @@ type BodyLayoutProps = {
 };
 
 describe("app/layout", () => {
-    beforeEach(() => {
-        process.env.GA4_MEASUREMENT_ID = "G-TEST-ID";
-    });
-
     it("exports expected metadata and viewport", () => {
         expect(metadata).toMatchObject({
             title: "Cloud City",
@@ -33,7 +29,7 @@ describe("app/layout", () => {
         expect(viewport).toEqual({ themeColor: "#1f1b21" });
     });
 
-    it("renders html/body wrapper with navbar, footer, and GA component", () => {
+    it("renders html/body wrapper without optional analytics while suspension is active", () => {
         const layoutTree = RootLayout({ children: <main>Main Content</main> });
 
         expect(React.isValidElement<HtmlLayoutProps>(layoutTree)).toBe(true);
@@ -58,7 +54,7 @@ describe("app/layout", () => {
         expect(body.props.className).toContain("font-open-sans");
 
         const bodyChildren = React.Children.toArray(body.props.children);
-        expect(bodyChildren).toHaveLength(4);
+        expect(bodyChildren).toHaveLength(3);
 
         const mainChild = bodyChildren[1];
         expect(React.isValidElement<{ children?: React.ReactNode }>(mainChild)).toBe(true);
@@ -66,13 +62,6 @@ describe("app/layout", () => {
             throw new Error("Main content child should be a valid element");
         }
 
-        const gaChild = bodyChildren[3];
-        expect(React.isValidElement<{ gaId?: string }>(gaChild)).toBe(true);
-        if (!React.isValidElement<{ gaId?: string }>(gaChild)) {
-            throw new Error("Google Analytics child should be a valid element");
-        }
-
         expect(mainChild.props.children).toBe("Main Content");
-        expect(gaChild.props.gaId).toBe("G-TEST-ID");
     });
 });

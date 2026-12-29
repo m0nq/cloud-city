@@ -9,7 +9,7 @@ import { Button } from '@components/utils/button';
 import { FormValues } from '@data-types/types';
 import { subscribeMember } from '@utils/api/mailer-actions';
 import { ErrorMessage } from '@components/utils/error-message';
-import { isProduction } from '@utils/analytics-config';
+import { isOptionalAnalyticsSuspended, isProduction } from '@utils/analytics-config';
 import { isValidNewsletterName } from '@utils/newsletter-signup-validation';
 
 const initialValues: FormValues = {
@@ -116,8 +116,8 @@ const CallToActionForm = memo(() => {
                     ? 'We couldn\'t confirm whether your request was received. Please wait before trying again.'
                     : 'That didn\'t work for some reason. Try again.';
 
-                // Track form submission
-                if (isProduction && window.gtag) {
+                // Track form submission only after deliberate analytics reactivation.
+                if (!isOptionalAnalyticsSuspended && isProduction && window.gtag) {
                     window.gtag('event', 'form_submission', {
                         event_category: 'engagement',
                         event_label: ok ? 'success' : 'error'

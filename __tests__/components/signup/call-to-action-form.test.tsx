@@ -7,6 +7,7 @@ jest.mock("@/utils/api/mailer-actions", () => ({
 
 jest.mock("@/utils/analytics-config", () => ({
     isProduction: false,
+    isOptionalAnalyticsSuspended: true,
 }));
 
 import CallToActionForm from "@/components/signup/call-to-action-form";

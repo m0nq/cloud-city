@@ -7,6 +7,7 @@ jest.mock("@/utils/api/mailer-actions", () => ({
 
 jest.mock("@/utils/analytics-config", () => ({
     isProduction: true,
+    isOptionalAnalyticsSuspended: true,
 }));
 
 import CallToActionForm from "@/components/signup/call-to-action-form";
@@ -14,7 +15,7 @@ import { subscribeMember } from "@/utils/api/mailer-actions";
 
 const mockSubscribeMember = subscribeMember as jest.Mock;
 
-describe("CallToActionForm analytics in production", () => {
+describe("CallToActionForm with optional analytics suspended", () => {
     beforeEach(() => {
         jest.clearAllMocks();
         (window as any).gtag = jest.fn();
@@ -24,7 +25,7 @@ describe("CallToActionForm analytics in production", () => {
         delete (window as any).gtag;
     });
 
-    it("tracks successful submissions with success label", async () => {
+    it("does not track successful submissions", async () => {
         const user = userEvent.setup();
         mockSubscribeMember.mockResolvedValueOnce({ ok: true });
 
@@ -35,13 +36,10 @@ describe("CallToActionForm analytics in production", () => {
         await user.click(screen.getByRole("button", { name: "Subscribe" }));
 
         expect(await screen.findByText(/Check your email to confirm your subscription/i)).toBeInTheDocument();
-        expect((window as any).gtag).toHaveBeenCalledWith("event", "form_submission", {
-            event_category: "engagement",
-            event_label: "success",
-        });
+        expect((window as any).gtag).not.toHaveBeenCalled();
     });
 
-    it("tracks failed submissions with error label", async () => {
+    it("does not track failed submissions", async () => {
         const user = userEvent.setup();
         mockSubscribeMember.mockResolvedValueOnce({ ok: false });
 
@@ -52,9 +50,6 @@ describe("CallToActionForm analytics in production", () => {
         await user.click(screen.getByRole("button", { name: "Subscribe" }));
 
         expect(await screen.findAllByText("That didn't work for some reason. Try again.")).toHaveLength(1);
-        expect((window as any).gtag).toHaveBeenCalledWith("event", "form_submission", {
-            event_category: "engagement",
-            event_label: "error",
-        });
+        expect((window as any).gtag).not.toHaveBeenCalled();
     });
 });
