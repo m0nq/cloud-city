@@ -30,7 +30,7 @@ describe("CallToActionForm analytics in production", () => {
 
         render(<CallToActionForm />);
 
-        await user.type(screen.getByLabelText("First Name"), "Ada");
+        await user.type(screen.getByLabelText("First Name (Optional)"), "Ada");
         await user.type(screen.getByLabelText("Email"), "ada@example.com");
         await user.click(screen.getByRole("button", { name: "Subscribe" }));
 
@@ -47,7 +47,7 @@ describe("CallToActionForm analytics in production", () => {
 
         render(<CallToActionForm />);
 
-        await user.type(screen.getByLabelText("First Name"), "Ada");
+        await user.type(screen.getByLabelText("First Name (Optional)"), "Ada");
         await user.type(screen.getByLabelText("Email"), "ada@example.com");
         await user.click(screen.getByRole("button", { name: "Subscribe" }));
 
