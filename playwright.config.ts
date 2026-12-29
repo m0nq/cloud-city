@@ -25,7 +25,7 @@ const runtimeEnv = {
 
 export default defineConfig({
     testDir: './e2e',
-    testMatch: ['relationship-experience.spec.ts', 'published-articles.spec.ts'],
+    testMatch: ['relationship-experience.spec.ts', 'published-articles.spec.ts', 'analytics-suspension.spec.ts'],
     testIgnore: 'public-presentation-smoke.spec.ts',
     timeout: 30_000,
     expect: {
@@ -86,7 +86,7 @@ export default defineConfig({
                 CC_SIGNUP_PROVIDER: 'mailerlite',
                 CC_SYNTHETIC_MAILERLITE_BASE_PATH: fixtureURL,
                 CC_SYNTHETIC_PROVIDER_MODE: '1',
-                GA4_MEASUREMENT_ID: ''
+                GA4_MEASUREMENT_ID: process.env.GA4_MEASUREMENT_ID || ''
             }
         }
     ]
