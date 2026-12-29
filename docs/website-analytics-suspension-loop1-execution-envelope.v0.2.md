@@ -15,11 +15,12 @@ Status: Founder-approved bounded development authority
 
 Application source, focused Jest tests, the bounded Playwright browser slice,
 the existing test configuration needed to select blank/populated synthetic
-measurement IDs, and these two versioned documents are in scope.
+measurement IDs, the existing CI invocation needed to enforce that browser
+slice, and these two versioned documents are in scope.
 
-No package manifest, lockfile, dependency, CI workflow, deployment setting,
-provider account, credential, production configuration, privacy policy, or
-external analytics setting may change.
+No package manifest, lockfile, dependency, deployment setting, provider
+account, credential, production configuration, privacy policy, or external
+analytics setting may change.
 
 ## Network and data boundary
 
@@ -53,7 +54,7 @@ corepack pnpm test:runInBand --runTestsByPath \
   __tests__/components/signup/call-to-action-form.test.tsx \
   __tests__/components/signup/call-to-action-form.production.test.tsx
 corepack pnpm exec playwright test e2e/analytics-suspension.spec.ts
-CC_ANALYTICS_TEST_MEASUREMENT_ID=G-SYNTHETIC \
+GA4_MEASUREMENT_ID=G-SYNTHETIC \
   corepack pnpm exec playwright test e2e/analytics-suspension.spec.ts
 corepack pnpm lint
 corepack pnpm typecheck

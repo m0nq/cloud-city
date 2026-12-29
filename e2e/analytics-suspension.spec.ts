@@ -79,6 +79,7 @@ test('blocks optional analytics in a fresh context while preserving success, nav
         await page.goto('/');
         const relationship = signupRelationship(page);
         await expect(relationship).toBeVisible();
+        expect((await context.cookies()).filter(cookie => cookie.name.startsWith('_ga'))).toEqual([]);
 
         await relationship.getByText('Prefer email updates?', { exact: true }).click();
         await relationship.getByLabel('Email').fill('synthetic-success@example.invalid');
@@ -88,13 +89,17 @@ test('blocks optional analytics in a fresh context while preserving success, nav
         await page.getByRole('link', { name: 'Articles' }).click();
         await expect(page).toHaveURL(/\/blog\/?$/);
 
-        await page.goto('/newsletter/confirmation?token=synthetic-confirmation-token');
+        await page.goto('/newsletter/confirmation?token=synthetic-confirmation-token', {
+            referer: 'http://127.0.0.1:3417/'
+        });
         await expect(page.getByRole('heading', { name: 'Check your inbox' })).toBeVisible();
         expect(page.url()).toContain('token=synthetic-confirmation-token');
+        expect(await page.evaluate(() => document.referrer)).toBe('http://127.0.0.1:3417/');
 
         await page.goto('/');
         const outboundLink = signupRelationship(page).getByRole('link', { name: 'Follow us on Partiful' });
         await expect(outboundLink).toHaveAttribute('href', 'https://partiful.com/u/DP5LUHhnO6h071bspIY6');
+        expect((await context.cookies()).filter(cookie => cookie.name.startsWith('_ga'))).toEqual([]);
         expectNoAnalytics(evidence);
     } finally {
         await context.close();
