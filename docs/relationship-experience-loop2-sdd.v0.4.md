@@ -1,13 +1,13 @@
-# CLO-171 Loop 2 — Relationship experience SDD v0.4
+# Relationship experience Loop 2 — Relationship experience SDD v0.4
 
 Date: 2026-11-28
-Accountable issue: [CLO-171](https://linear.app/cloud-city-fest/issue/CLO-171/marketing-reconcile-governed-digital-portfolio-and-necessary-audience)
-Related accessibility owner: [CLO-174](https://linear.app/cloud-city-fest/issue/CLO-174/website-restore-signup-error-accessibility-and-footer-social-link)
+Accountability: maintained outside the repository
+Related accessibility ownership: maintained outside the repository
 Status: Founder-authorized final bounded corrective increment; contextual acceptance remains pending
 
 ## Authority and provenance
 
-This document preserves unaffected requirements in [Loop 2 SDD v0.3](./CLO-171-loop2-sdd.v0.3.md) and amends only the final responsive ornament, relationship-specific contrast investigation, and preview-verification requirements. It is not a new creative exploration, marketing-strategy change, or accepted-master revision.
+This document preserves unaffected requirements in [Loop 2 SDD v0.3](./relationship-experience-loop2-sdd.v0.3.md) and amends only the final responsive ornament, relationship-specific contrast investigation, and preview-verification requirements. It is not a new creative exploration, marketing-strategy change, or accepted-master revision.
 
 Accepted creative direction remains A2 and Original 01.
 
@@ -15,13 +15,13 @@ Accepted creative direction remains A2 and Original 01.
 - Feature base: `24b6dc34e331b3873b9c877cfe11fdc50a8a9d75`
 - Last reviewed candidate: `d40881e3e9b239924deaea32120f6f04ee8aba86`
 - Reconciled pre-increment HEAD: `b7a84265c11c45912fa0f0cd017e16fbb5028957`
-- Branch: `mw/CLO-171-relationship-experience`
-- Worktree: `/Users/archimedes/Projects/cloud-city/mw-CLO-171-relationship-experience`
+- Branch: `mw/relationship-experience`
+- Worktree: `/Users/archimedes/Projects/cloud-city/mw-relationship-experience`
 - Runtime target: Node `24.14.1`, Corepack `0.34.6`, pnpm `11.9.0`
 
 The native bare-repository registry recognizes the candidate worktree at the expected sibling path. The pre-increment HEAD differed from the last reviewed SHA because the earlier bounded correction had already been committed; the remaining tracked edits were preserved and reconciled before this increment. Git configuration repair remains separately governed.
 
-Authoritative references: [CLO-171](https://linear.app/cloud-city-fest/issue/CLO-171/marketing-reconcile-governed-digital-portfolio-and-necessary-audience), [CLO-174](https://linear.app/cloud-city-fest/issue/CLO-174/website-restore-signup-error-accessibility-and-footer-social-link), [approved review folder](https://drive.google.com/drive/folders/1Xq_Di2_2NJdnNvWdKtWUHyGzwmKi1uR1), [Founder-accepted creative v0.3](https://drive.google.com/file/d/1kdm0_n0R4JYGUIIANkZP6rUOGEylTEO5/view), [Design Context Reference v1.0](https://docs.google.com/document/d/1fGEBKzUrBFkFwwFNXEcw0QY_kuEyRIUqg01FLU52oeA/edit), and [Design Evaluation Guide v0.1 §6.1](https://docs.google.com/document/d/17sVNxhuKAgIPrSdvGuDzvkFNgVLvmOv5nhWPSi6qxJc/edit).
+Authoritative references: the corresponding external work-item records, [approved review folder](https://drive.google.com/drive/folders/1Xq_Di2_2NJdnNvWdKtWUHyGzwmKi1uR1), [Founder-accepted creative v0.3](https://drive.google.com/file/d/1kdm0_n0R4JYGUIIANkZP6rUOGEylTEO5/view), [Design Context Reference v1.0](https://docs.google.com/document/d/1fGEBKzUrBFkFwwFNXEcw0QY_kuEyRIUqg01FLU52oeA/edit), and [Design Evaluation Guide v0.1 §6.1](https://docs.google.com/document/d/17sVNxhuKAgIPrSdvGuDzvkFNgVLvmOv5nhWPSi6qxJc/edit).
 
 ## User outcome and integration baseline
 
@@ -69,7 +69,7 @@ Retain exactly:
 
 Original 01 remains exact in the primary action: solid Deep Lavender `#8888DD`; accepted four-color 112-degree gradient; `.57` peak opacity; 520 ms spectral passage; directional arrow `translate(3px, -3px)` with its accepted 260 ms cubic-bezier transition; white 8×8 four-point glint; exact `animation: glint .19s .37s ease-out both;`; visible focus; touch activation; reduced-motion suppression; forced-colors fallback; and decorative SVGs hidden from assistive technology.
 
-Preserve existing signup accessibility and duplicate-submission protection. Valid values call `subscribeMember` once only after local validation; invalid values and the honeypot remain local-only; pending, provider-failure, confirmation, and analytics boundaries remain unchanged. CLO-174 retains ownership of its signup and footer remediation and is not marked complete.
+Preserve existing signup accessibility and duplicate-submission protection. Valid values call `subscribeMember` once only after local validation; invalid values and the honeypot remain local-only; pending, provider-failure, confirmation, and analytics boundaries remain unchanged. signup-footer-accessibility-remediation retains ownership of its signup and footer remediation and is not marked complete.
 
 ## Amendment 3 — engineering and preview verification
 
@@ -79,8 +79,8 @@ Reuse the existing Jest provider mocks and the verified disposable loopback Word
 
 Verified temporary fixture files:
 
-- `/private/tmp/clo171-wordpress-fixture.js`
-- `/private/tmp/clo171-preview-csp-proxy.js`
+- `/private/tmp/loopback-wordpress-fixture.js`
+- `/private/tmp/loopback-preview-csp-proxy.js`
 
 Safe local preview procedure, only after checking that the exact candidate build is being served:
 
@@ -90,16 +90,16 @@ export COREPACK_HOME=/Users/archimedes/.cache/node/corepack
 export NEXT_TELEMETRY_DISABLED=1
 
 # Terminal 1: synthetic event responses only
-CLO171_WP_STATE=empty node /private/tmp/clo171-wordpress-fixture.js 4318
+WORDPRESS_FIXTURE_STATE=empty node /private/tmp/loopback-wordpress-fixture.js 4318
 
 # Terminal 2: candidate build; loopback WordPress only
-cd /Users/archimedes/Projects/cloud-city/mw-CLO-171-relationship-experience
+cd /Users/archimedes/Projects/cloud-city/mw-relationship-experience
 WORDPRESS_API_URL=http://127.0.0.1:4318/graphql \
 CC_API_KEY= GA4_MEASUREMENT_ID= \
 corepack pnpm exec next start --hostname 127.0.0.1 --port 3400
 
 # Terminal 3: temporary local CSP boundary; not server-side egress isolation
-node /private/tmp/clo171-preview-csp-proxy.js 3500 3400
+node /private/tmp/loopback-preview-csp-proxy.js 3500 3400
 ```
 
 Safe browser URL: `http://127.0.0.1:3500/`. The fixture supports synthetic empty, populated, delayed, and failed event responses. Stop only positively identified assignment processes by exact command/PID and verify ports `4318`, `3400`, and `3500` are released. Do not stop unrelated development processes.
@@ -108,10 +108,10 @@ Safe browser URL: `http://127.0.0.1:3500/`. The fixture supports synthetic empty
 
 Existing v0.2/v0.3 acceptance IDs remain active. This amendment adds:
 
-- `CLO171-V04-RESP-01`: at 1440×900, an intermediate desktop width, 390×844, and 320×568, the ornament is no smaller than the primary CTA, no wider than the relationship container, preserves the central peak, and remains stable through disclosure open/close.
-- `CLO171-V04-CON-01`: relationship contrast evidence distinguishes theoretical calculation, static rendered/computed measurement, animated rendered measurement, subjective observation, and Unknowns.
-- `CLO171-V04-CON-02`: any future localized contrast correction preserves the original cloud system, open A2, Original 01, wrapping, keyboard focus, reduced motion, forced colors, and layout stability.
-- `CLO171-V04-REG-01`: selector ownership, exact optical values, signup boundaries, duplicate-submission guard, and event-state behavior remain covered.
+- `RELATIONSHIP-V04-RESP-01`: at 1440×900, an intermediate desktop width, 390×844, and 320×568, the ornament is no smaller than the primary CTA, no wider than the relationship container, preserves the central peak, and remains stable through disclosure open/close.
+- `RELATIONSHIP-V04-CON-01`: relationship contrast evidence distinguishes theoretical calculation, static rendered/computed measurement, animated rendered measurement, subjective observation, and Unknowns.
+- `RELATIONSHIP-V04-CON-02`: any future localized contrast correction preserves the original cloud system, open A2, Original 01, wrapping, keyboard focus, reduced motion, forced colors, and layout stability.
+- `RELATIONSHIP-V04-REG-01`: selector ownership, exact optical values, signup boundaries, duplicate-submission guard, and event-state behavior remain covered.
 
 TDD sequence:
 
@@ -140,4 +140,4 @@ Founder QA should inspect the safe loopback URL at 1440×900, an intermediate wi
 
 Stop if provenance, branch, worktree, base/previous HEAD, isolation, accepted creative invariants, or full gates drift; if rendered contrast becomes a consequential unresolved failure; or if a correction would require a card, cloud-system change, provider mutation, credential access, dependency/lockfile/CI change, Git or shell configuration change, push, merge, deploy, or production action.
 
-Return the exact new local SHA, scoped diff, acceptance-ID evidence, contrast classifications, gate results, preview start/stop procedure, remaining Unknowns, CLO-174 traceability, and self-review disposition. Contextual acceptance, integration to main, release, and production authority remain with independent CC / Web, CC / Design, Marketing, and Founder review.
+Return the exact new local SHA, scoped diff, acceptance-ID evidence, contrast classifications, gate results, preview start/stop procedure, remaining Unknowns, signup-footer-accessibility-remediation traceability, and self-review disposition. Contextual acceptance, integration to main, release, and production authority remain with independent CC / Web, CC / Design, Marketing, and Founder review.

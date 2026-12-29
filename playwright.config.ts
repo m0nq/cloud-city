@@ -1,13 +1,13 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const baseURL = process.env.CLO140_BASE_URL || 'http://127.0.0.1:3417';
-const fixtureURL = process.env.CLO140_FIXTURE_URL || 'http://127.0.0.1:4318';
-const e2eMode = process.env.CLO140_E2E_MODE || 'production';
-const useExistingBuild = process.env.CLO140_USE_EXISTING_BUILD === '1';
-const corepackCommand = process.env.CLO140_COREPACK_COMMAND || 'corepack';
+const baseURL = process.env.CC_E2E_BASE_URL || 'http://127.0.0.1:3417';
+const fixtureURL = process.env.CC_FIXTURE_URL || 'http://127.0.0.1:4318';
+const e2eMode = process.env.CC_E2E_MODE || 'production';
+const useExistingBuild = (process.env.CC_E2E_USE_EXISTING_BUILD || '0') === '1';
+const corepackCommand = process.env.CC_E2E_COREPACK_COMMAND || 'corepack';
 
 if (!['production', 'development'].includes(e2eMode)) {
-    throw new Error(`Unsupported CLO140_E2E_MODE: ${e2eMode}`);
+    throw new Error(`Unsupported CC_E2E_MODE: ${e2eMode}`);
 }
 
 const appCommand =
@@ -25,8 +25,8 @@ const runtimeEnv = {
 
 export default defineConfig({
     testDir: './e2e',
-    testMatch: ['clo-171-relationship.spec.ts', 'published-articles.spec.ts'],
-    testIgnore: 'clo-214-production-smoke.spec.ts',
+    testMatch: ['relationship-experience.spec.ts', 'published-articles.spec.ts'],
+    testIgnore: 'public-presentation-smoke.spec.ts',
     timeout: 30_000,
     expect: {
         timeout: 5_000
@@ -36,8 +36,8 @@ export default defineConfig({
     forbidOnly: Boolean(process.env.CI),
     retries: process.env.CI ? 1 : 0,
     reporter: [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
-    globalSetup: './scripts/clo-140-agents-setup.ts',
-    globalTeardown: './scripts/clo-140-agents-teardown.ts',
+    globalSetup: './scripts/agents-file-setup.ts',
+    globalTeardown: './scripts/agents-file-teardown.ts',
     use: {
         baseURL,
         colorScheme: 'dark',
@@ -56,8 +56,8 @@ export default defineConfig({
     ],
     webServer: [
         {
-            command: 'node scripts/clo-140-wordpress-fixture.mjs',
-            name: 'CLO-140 WordPress fixture',
+            command: 'node scripts/loopback-fixture-server.mjs',
+            name: 'Cloud City loopback fixture',
             url: `${fixtureURL}/health`,
             timeout: 120_000,
             reuseExistingServer: false,
@@ -66,12 +66,12 @@ export default defineConfig({
             stderr: 'pipe',
             env: {
                 ...runtimeEnv,
-                CLO140_FIXTURE_PORT: '4318'
+                CC_FIXTURE_PORT: '4318'
             }
         },
         {
             command: appCommand,
-            name: `CLO-140 ${e2eMode} preview`,
+            name: `Cloud City ${e2eMode} preview`,
             url: baseURL,
             timeout: 120_000,
             reuseExistingServer: false,

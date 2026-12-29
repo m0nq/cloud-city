@@ -9,7 +9,7 @@ Cloud City Agent Builder Bounded L2 Operator Decision-Record Scope Evaluation v0
 - Docs-only.
 - Planning-only.
 - Draft for human review only.
-- Created for CLO-53: `Evaluate bounded draft-only L2 operator decision-record scope`.
+- Created for bounded-scope-evaluation: `Evaluate bounded draft-only L2 operator decision-record scope`.
 - Drafting baseline for this pass: `bfde25e docs(agent-builder): add bounded L2 operator readiness map`.
 - This artifact evaluates whether a later bounded draft-only L2 operator decision-record candidate is appropriate now or premature.
 - This artifact references existing governing records. It does not replace, rewrite, or supersede them.
@@ -32,7 +32,7 @@ This artifact is not:
 - a roadmap rewrite
 - a decision record
 - the later L2 decision record itself
-- a replacement for CLO-52
+- a replacement for operator-readiness-prerequisite-map
 
 This artifact is a scope/evaluation gate only. Sequencing reduces ambiguity; it does not create approval inheritance.
 
@@ -59,21 +59,21 @@ Additional posture preserved by this artifact:
 - Drive governance/status context may inform human review, but it does not become runtime, source, release, or operational authority by implication.
 - A scoped evaluation gate is not a maturity promotion.
 
-## 4. What CLO-52 Already Established And What CLO-53 Does Not Duplicate
+## 4. What operator-readiness-prerequisite-map Already Established And What bounded-scope-evaluation Does Not Duplicate
 
-CLO-52 already established:
+operator-readiness-prerequisite-map already established:
 
 - the governing-record inventory relevant to future bounded L2/operator evaluation
 - the explicit prerequisite lanes across operator surface, source authority, data classification, runtime/model behavior, Drive necessity, retention/logging/records, release/rollback, operational approval, and downstream UI dependency
 - the lane-by-lane human checkpoints, blocked implications, and stop conditions
 - what must be true before a future bounded L2/operator proposal can be evaluated
-- the downstream card shapes that remain safest after CLO-52
+- the downstream card shapes that remain safest after operator-readiness-prerequisite-map
 
 This artifact does not duplicate:
 
-- CLO-52's sequencing table
-- CLO-52's lane-by-lane governing-record authority split
-- CLO-50's complete-vs-blocked crosswalk
+- operator-readiness-prerequisite-map's sequencing table
+- operator-readiness-prerequisite-map's lane-by-lane governing-record authority split
+- readiness-cross-domain-crosswalk's complete-vs-blocked crosswalk
 - the roadmap's maturity model
 - any decision record's authority over its own domain
 
@@ -113,7 +113,7 @@ That later candidate should not define:
 - persistence, runtime logging, automated records, or retained audit workflows
 - release readiness, rollback readiness, operational approval, or authority to act
 
-## 7. CLO-52 Lane Map
+## 7. operator-readiness-prerequisite-map Lane Map
 
 | Lane | Boundary reference required / Defer / Explicitly out of scope | Why | Required boundary language | Stop condition |
 | --- | --- | --- | --- | --- |
@@ -129,7 +129,7 @@ That later candidate should not define:
 
 ## 8. Authority-Confusion Risks And Failure Modes
 
-- Treating this CLO-53 artifact as L2 approval.
+- Treating this bounded-scope-evaluation artifact as L2 approval.
 - Treating a later L2 candidate as permission to proceed with operator-surface implementation.
 - Treating conceptual operator vocabulary as executable workflow behavior.
 - Treating `PASS`, deterministic validation, or bounded review classification as operator-surface readiness.
@@ -169,13 +169,13 @@ A narrower dependency card must come first when the intended later L2 candidate 
 - define operational approval semantics beyond explicit separation
 - drift into UI-4 operator workflow planning or UI implementation
 
-If that happens, the first narrower card should match the first CLO-52 lane that can no longer stay planning-only or explicitly out of scope.
+If that happens, the first narrower card should match the first operator-readiness-prerequisite-map lane that can no longer stay planning-only or explicitly out of scope.
 
 ## 10. UX Workflow Readiness Decision
 
-### What UX Workflow Planning May Begin As Docs-Only Dependency Mapping After CLO-53
+### What UX Workflow Planning May Begin As Docs-Only Dependency Mapping After bounded-scope-evaluation
 
-The following may begin as docs-only dependency mapping, UI-1 information-architecture clarification, and conceptual accessibility/readability planning only after CLO-53, still below UI-4 and without implementation:
+The following may begin as docs-only dependency mapping, UI-1 information-architecture clarification, and conceptual accessibility/readability planning only after bounded-scope-evaluation, still below UI-4 and without implementation:
 
 - dependency mapping for future review/operator-facing surfaces
 - UI-1 information-architecture clarification for review, blocked, follow-up, approval-gated, and status concepts
@@ -248,7 +248,7 @@ This artifact proves only that:
 
 - this artifact provides a planning-only scope/evaluation gate for deciding whether a later bounded draft-only L2 operator decision-record candidate is appropriate
 - the gate distinguishes between a later L2 candidate that may be drafted for human review only and the conditions that would require a narrower dependency card first
-- the gate maps which CLO-52 lanes a later L2 candidate may need to reference at the boundary level, defer, or keep explicitly out of scope
+- the gate maps which operator-readiness-prerequisite-map lanes a later L2 candidate may need to reference at the boundary level, defer, or keep explicitly out of scope
 - the gate keeps UX workflow planning conditional, downstream, and below UI-4
 
 ## 13. What This Artifact Does Not Prove
@@ -280,9 +280,9 @@ This artifact is sufficient if it:
 - includes the required boundary statements verbatim
 - states clearly that it is a scope/evaluation gate, not a decision record or roadmap rewrite
 - states clearly that sequencing does not create approval inheritance
-- references CLO-52 and explains what it is not duplicating
+- references operator-readiness-prerequisite-map and explains what it is not duplicating
 - identifies whether a later bounded L2 candidate may be drafted for human review only now or would be premature
-- maps CLO-52 lanes as boundary reference required, defer, or explicitly out of scope
+- maps operator-readiness-prerequisite-map lanes as boundary reference required, defer, or explicitly out of scope
 - states when a narrower dependency card must come first
 - keeps UX workflow planning conditional and below UI-4
 - preserves explicit non-approvals and does not imply L2 approval, implementation approval, or operational approval
@@ -292,7 +292,7 @@ This artifact is sufficient if it:
 Stop and report if any of the following appears:
 
 - this artifact begins acting like the later L2 decision record instead of a scope/evaluation gate
-- the draft rewrites CLO-52, CLO-50, the roadmap, current-state reconciliation, or any decision record instead of referencing them
+- the draft rewrites operator-readiness-prerequisite-map, readiness-cross-domain-crosswalk, the roadmap, current-state reconciliation, or any decision record instead of referencing them
 - the draft starts implying executable workflow behavior, runtime behavior, source reads, non-synthetic data use, Drive behavior, persistence, logging, release readiness, operational approval, or authority to act
 - Drive, Linear, status mirrors, or docs start being treated as runtime source authority
 - UX/operator planning drifts into UI-4 approval or implementation planning
@@ -302,7 +302,7 @@ Stop and report if any of the following appears:
 
 ## 16. Recommended Next Action
 
-Use this CLO-53 artifact as the scope/evaluation gate for human review.
+Use this bounded-scope-evaluation artifact as the scope/evaluation gate for human review.
 
 If the gate is accepted, the recommended next planning step is:
 

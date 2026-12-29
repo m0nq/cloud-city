@@ -51,7 +51,7 @@ Current UI levels remain separately gated:
 | UI-4 | Operator workflow planning | Blocked unless separately approved. |
 | UI-5 | UI implementation | Blocked until this approval gate is satisfied and a separate implementation proposal is explicitly approved. |
 
-CLO-47 concerns the gate into UI-5. It does not approve UI-5.
+repository-baseline-after-UI-gate concerns the gate into UI-5. It does not approve UI-5.
 
 ## 5. What Counts As UI Implementation
 
@@ -372,6 +372,6 @@ This record is sufficient if it:
 
 ## 18. Recommended Next Step
 
-Use this record as the CLO-47 planning artifact.
+Use this record as the repository-baseline-after-UI-gate planning artifact.
 
 After human review, future work should remain blocked until a separate UI implementation proposal names the exact surface, scope, approval authority, validation plan, and preserved non-approvals.

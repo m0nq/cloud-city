@@ -341,7 +341,7 @@ export const renderFirstSliceReviewerDocument = ({
 <fieldset id="classification-group" aria-describedby="classification-error">
 <legend>Choose one planning classification</legend>
 <label class="choice"><input type="radio" name="classification" value="later bounded L2 candidate" autocomplete="off"> later bounded L2 candidate</label>
-<label class="choice"><input type="radio" name="classification" value="first implicated CLO-52 lane dependency card" autocomplete="off"> first implicated CLO-52 lane dependency card</label>
+<label class="choice"><input type="radio" name="classification" value="first implicated prerequisite lane dependency card" autocomplete="off"> first implicated prerequisite lane dependency card</label>
 <label class="choice"><input type="radio" name="classification" value="hold / clarify" autocomplete="off"> hold / clarify</label>
 <p id="classification-error" class="error" hidden>Choose one planning classification.</p>
 </fieldset>

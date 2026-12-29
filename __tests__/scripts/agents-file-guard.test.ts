@@ -1,6 +1,6 @@
-import { agentsSnapshotMatches, snapshotForContent } from '../../scripts/clo-140-agents-guard';
+import { agentsSnapshotMatches, snapshotForContent } from '../../scripts/agents-file-guard';
 
-describe('CLO-140 AGENTS.md ownership guard', () => {
+describe('AGENTS.md ownership guard', () => {
     it('accepts unchanged pre-existing content, including recognized framework blocks', () => {
         const content = '# Founder guidance\n\n<!-- BEGIN:nextjs-agent-rules -->\npre-existing\n';
         const snapshot = snapshotForContent(content);

@@ -57,7 +57,7 @@ function unmanagedDraft(overrides: Partial<Parameters<InMemoryWordPressTransport
 function createInput(overrides: Record<string, unknown> = {}) {
     return {
         operationId: 'op-create-001',
-        title: 'CLO-129 synthetic draft',
+        title: 'Synthetic draft',
         content: 'Synthetic content only.',
         event_datetime: '2026-04-18 16:00:00',
         address: '1740 Telegraph ave Oakland, CA 94612',
@@ -491,7 +491,7 @@ describe('WordPress marketing executor contract', () => {
 
         expect(result.status).toBe('verified_success');
         expect(result.value).toMatchObject({
-            title: 'CLO-129 synthetic draft',
+            title: 'Synthetic draft',
             content: 'Synthetic content only.',
             acf: {
                 address: 'New safe address',

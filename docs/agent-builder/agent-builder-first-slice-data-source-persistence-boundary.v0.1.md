@@ -5,7 +5,7 @@
 - Docs-only.
 - Planning-only.
 - Synthetic-first.
-- Created for CLO-77.
+- Created for data-source-persistence-boundary.
 - Baseline: `15a382d docs(agent-builder): define first slice readiness`.
 
 This decision record does not approve implementation, runtime behavior, UI work, source integration, storage, release, external communication, or authority to act.
@@ -54,14 +54,14 @@ Drive snapshots and Source-of-Truth Index rows remain status aids, not runtime a
 
 ```text
 Fixture ID: SF-XX
-Planning reference: CLO-XX
+Planning reference: work-item-placeholder
 Workflow title: [invented title]
 Context category: synthetic
 Planning purpose: [bounded purpose]
 Reviewer role: human reviewer
 Allowed references: [synthetic list]
 Forbidden uses: [boundary list]
-Expected decision: later bounded L2 candidate / first implicated CLO-52 lane dependency card / hold / clarify
+Expected decision: later bounded L2 candidate / first implicated prerequisite lane dependency card / hold / clarify
 Evidence guidance: repo-first
 Stop condition: [ambiguity, disallowed information, runtime implication, or authority implication]
 Non-approval reminder: planning-only
@@ -138,7 +138,7 @@ Still unresolved:
 
 ## Acceptance Criteria
 
-CLO-77 passes for human review when:
+data-source-persistence-boundary passes for human review when:
 
 - synthetic-only input is explicit;
 - source retrieval prohibitions are explicit;
@@ -153,7 +153,7 @@ Stop if future work attempts to use non-synthetic information, retrieve source c
 
 ## Recommended Next Branch
 
-`CLO-78 — Define first-slice access, roles, and authority boundary`
+`access-roles-authority-boundary — Define first-slice access, roles, and authority boundary`
 
 Test/evaluation/release planning and static IA/UX work remain deferred until that boundary is explicit.
 

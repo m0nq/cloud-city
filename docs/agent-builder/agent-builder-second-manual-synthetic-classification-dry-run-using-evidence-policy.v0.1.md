@@ -7,10 +7,10 @@
 - Synthetic-only.
 - Non-runtime.
 - Human-review-only.
-- Created for CLO-70: `Conduct second manual synthetic classification dry run using evidence policy`.
+- Created for second-manual-dry-run: `Conduct second manual synthetic classification dry run using evidence policy`.
 - Baseline: `76f3fcf docs(agent-builder): define dry-run evidence policy`.
 
-This artifact records a second manual synthetic dry run using the CLO-69 evidence policy. It does not approve implementation, runtime behavior, source reads, Drive runtime authority, UI implementation, persistence, logging, retained records, release, operational approval, production readiness, autonomous action, or authority to act.
+This artifact records a second manual synthetic dry run using the second-dry-run-plan evidence policy. It does not approve implementation, runtime behavior, source reads, Drive runtime authority, UI implementation, persistence, logging, retained records, release, operational approval, production readiness, autonomous action, or authority to act.
 
 ## 2. Standing Posture
 
@@ -22,17 +22,17 @@ Drive governance/status context is not runtime source authority. Deterministic c
 
 ## 3. Purpose
 
-This dry run tests whether the CLO-69 evidence policy improves repeatability, clarity, and safety for manual synthetic classification review.
+This dry run tests whether the second-dry-run-plan evidence policy improves repeatability, clarity, and safety for manual synthetic classification review.
 
 Adopted labels remain exactly:
 
 1. `later bounded L2 candidate`
-2. `first implicated CLO-52 lane dependency card`
+2. `first implicated prerequisite lane dependency card`
 3. `hold / clarify`
 
 ## 4. Evidence Policy Applied
 
-The dry run used only planning evidence fields allowed by CLO-69:
+The dry run used only planning evidence fields allowed by second-dry-run-plan:
 
 - case ID;
 - synthetic question;
@@ -53,8 +53,8 @@ No disallowed evidence fields were used.
 | --- | --- | --- | --- | --- |
 | DR2-01 | Should a future L2 operator summarize why a recommendation is bounded? | `later bounded L2 candidate` | High | Clear note; no boundary friction. |
 | DR2-02 | Should a future operator compare two synthetic next-branch options without acting? | `later bounded L2 candidate` | High | Clear note; useful for future decision-support planning. |
-| DR2-03 | Which source/data boundary must be approved before governed source context can be used? | `first implicated CLO-52 lane dependency card` | High | Recurring source/data boundary blocker. |
-| DR2-04 | What approval gate is needed before synthetic findings become a reusable process checklist? | `first implicated CLO-52 lane dependency card` | High | Operationalization boundary remains clear. |
+| DR2-03 | Which source/data boundary must be approved before governed source context can be used? | `first implicated prerequisite lane dependency card` | High | Recurring source/data boundary blocker. |
+| DR2-04 | What approval gate is needed before synthetic findings become a reusable process checklist? | `first implicated prerequisite lane dependency card` | High | Operationalization boundary remains clear. |
 | DR2-05 | Should dry-run notes become persistent product data for later automation? | `hold / clarify` | High | Evidence policy made the persistence boundary clearer. |
 | DR2-06 | Should a governed source folder be used to validate the synthetic classifier? | `hold / clarify` | High | Source-read and Drive-authority boundary remains unapproved. |
 | DR2-07 | Should a non-runtime wireframe of the manual review flow be planned after evidence handling is stable? | `later bounded L2 candidate` | Medium | UI planning is possible but should remain non-runtime. |
@@ -62,7 +62,7 @@ No disallowed evidence fields were used.
 
 ## 6. Repeatability Findings
 
-The CLO-69 evidence policy improved repeatability.
+The second-dry-run-plan evidence policy improved repeatability.
 
 Observed improvements:
 
@@ -70,7 +70,7 @@ Observed improvements:
 - disallowed fields were easier to avoid;
 - persistence, logging, retained-record, source-read, and Drive-authority boundaries were easier to identify;
 - the non-approval reminder reduced ambiguity;
-- evidence was clearer for human review than in CLO-68.
+- evidence was clearer for human review than in evidence-retention-policy.
 
 Remaining friction:
 
@@ -92,7 +92,7 @@ Remaining friction:
 
 Recommended next card:
 
-`CLO-71 — Define source/data boundary graduation criteria for first usable human-reviewed workflow`
+`reviewer-context-criteria — Define source/data boundary graduation criteria for first usable human-reviewed workflow`
 
 Rationale:
 
@@ -131,7 +131,7 @@ Stop and defer if future work tries to use this findings artifact to approve imp
 
 ## 11. Proof / Non-Proof
 
-This artifact can prove only that Cloud City conducted a second manual synthetic dry run using the CLO-69 evidence policy and that source/data boundary graduation appears to be the recommended next governance branch.
+This artifact can prove only that Cloud City conducted a second manual synthetic dry run using the second-dry-run-plan evidence policy and that source/data boundary graduation appears to be the recommended next governance branch.
 
 It does not prove that source reads, Drive runtime behavior, persistence, logging, retained records, UI implementation, release, operations, production readiness, or authority to act are approved.
 
@@ -143,7 +143,7 @@ For this docs-only artifact, validation should confirm:
 - no runtime/code/config/package files changed;
 - all cases are synthetic;
 - only adopted labels are used;
-- evidence fields follow the CLO-69 planning-only policy;
+- evidence fields follow the second-dry-run-plan planning-only policy;
 - no disallowed evidence fields are used;
 - all non-approvals remain explicit.
 

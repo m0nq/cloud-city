@@ -1,8 +1,8 @@
-# CLO-171 Loop 2 SDD v0.5 — Foreground contrast correction
+# Relationship experience Loop 2 SDD v0.5 — Foreground contrast correction
 
 Status: Founder-authorized bounded corrective increment; contextual acceptance remains pending.
 
-This amendment preserves [SDD v0.4](./CLO-171-loop2-sdd.v0.4.md) and the accepted A2 / Original 01 direction. It scopes one relationship-local foreground treatment for the consequential animated-background readability risk.
+This amendment preserves [SDD v0.4](./relationship-experience-loop2-sdd.v0.4.md) and the accepted A2 / Original 01 direction. It scopes one relationship-local foreground treatment for the consequential animated-background readability risk.
 
 ## Outcome and boundaries
 
@@ -45,11 +45,11 @@ Verify collapsed, expanded, and synthetic-invalid states at desktop and mobile w
 
 All v0.2–v0.4 IDs remain active. This amendment adds:
 
-- `CLO171-V05-CON-01`: the probe validates font metrics, canvas mapping, scaling, opacity, filter, compositing, and effective adjacent backgrounds before reporting contrast.
-- `CLO171-V05-CON-02`: an adverse baseline demonstrates the prior animated-background readability risk using actual rendered evidence.
-- `CLO171-V05-CON-03`: the localized halo improves affected text to the applicable threshold across representative animated and controlled adverse states without changing the cloud system or Original 01.
-- `CLO171-V05-CON-04`: the halo is absent from already-sufficient controls and is disabled or ineffective in forced-colors behavior without relying on text shadows.
-- `CLO171-V05-REG-01`: collapsed, expanded, invalid, feedback, responsive, and existing provider-boundary behavior remain covered.
+- `RELATIONSHIP-V05-CON-01`: the probe validates font metrics, canvas mapping, scaling, opacity, filter, compositing, and effective adjacent backgrounds before reporting contrast.
+- `RELATIONSHIP-V05-CON-02`: an adverse baseline demonstrates the prior animated-background readability risk using actual rendered evidence.
+- `RELATIONSHIP-V05-CON-03`: the localized halo improves affected text to the applicable threshold across representative animated and controlled adverse states without changing the cloud system or Original 01.
+- `RELATIONSHIP-V05-CON-04`: the halo is absent from already-sufficient controls and is disabled or ineffective in forced-colors behavior without relying on text shadows.
+- `RELATIONSHIP-V05-REG-01`: collapsed, expanded, invalid, feedback, responsive, and existing provider-boundary behavior remain covered.
 
 ## TDD and gates
 
@@ -68,11 +68,11 @@ corepack pnpm test:runInBand
 corepack pnpm build
 ```
 
-Use the independently reviewed CLO-140 production-mode foundation without modifying its worktree or branch. Keep provider delivery synthetic and loopback-isolated.
+Use the independently reviewed browser-testing-foundation production-mode foundation without modifying its worktree or branch. Keep provider delivery synthetic and loopback-isolated.
 
 ## Ownership and review
 
-CLO-171 owns this relationship-specific correction. CLO-174 retains signup and footer accessibility ownership; inherited footer axe findings remain separately traceable. CLO-140 remains the reusable browser foundation and is not reopened.
+relationship-experience owns this relationship-specific correction. signup-footer-accessibility-remediation retains signup and footer accessibility ownership; inherited footer axe findings remain separately traceable. browser-testing-foundation remains the reusable browser foundation and is not reopened.
 
 The candidate returns for independent CC / Web verification, CC / Design and Founder contrast/contextual acceptance, Marketing copy confirmation, and later authorized integration. Implementation completion is not acceptance, merge, release, or production authority.
 

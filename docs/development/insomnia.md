@@ -8,7 +8,7 @@ The shared `Cloud City API` collection lives in the Cirquitree Workspace.
 Use the local fixture first. From the Cloud City worktree, start it with:
 
 ```sh
-CLO140_FIXTURE_PORT=4318 corepack pnpm exec node scripts/clo-140-wordpress-fixture.mjs
+CC_FIXTURE_PORT=4318 corepack pnpm exec node scripts/loopback-fixture-server.mjs
 ```
 
 In Insomnia, select the `Local Fixture` collection environment before sending

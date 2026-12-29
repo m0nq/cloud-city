@@ -1,6 +1,6 @@
 # Published articles restoration
 
-Specification for [CLO-225](https://linear.app/cloud-city-fest/issue/CLO-225/web-restore-published-articles-on-the-cloud-city-website).
+Specification for the external work item (recorded outside the repository).
 
 ## Outcome
 

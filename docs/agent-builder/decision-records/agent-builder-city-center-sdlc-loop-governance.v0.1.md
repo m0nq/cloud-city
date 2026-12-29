@@ -4,7 +4,7 @@
 
 - Proposed for human review only.
 - Docs-only, planning-only governance decision record.
-- Current CLO-18 scope only.
+- Current City-Center-SDLC-governance scope only.
 - Not runtime authority.
 - Not production readiness.
 - Not operational approval.
@@ -457,7 +457,7 @@ This record does not:
 - approve source, data, tool, persistence, logging, Drive, or Linear expansion
 - approve release-readiness, rollback-readiness, or production-readiness by implication
 
-For the current posture, CLO-18 remains an L0 planning/docs-only loop. Any future `/city-center` implementation path
+For the current posture, City-Center-SDLC-governance remains an L0 planning/docs-only loop. Any future `/city-center` implementation path
 still requires a separate approved plan, explicit file scope, and any additional dependency records required by the
 affected tier.
 

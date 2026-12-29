@@ -10,9 +10,9 @@ Cloud City Agent Builder Bounded L2 Synthetic Question Classification Post-Adopt
 - Planning-only.
 - Synthetic-only.
 - Human-review-only.
-- Created for CLO-63: `Define post-adoption boundaries for bounded L2 synthetic question classification`.
+- Created for post-adoption-boundaries: `Define post-adoption boundaries for bounded L2 synthetic question classification`.
 - Boundary baseline for this pass: `096b86c docs(agent-builder): decide bounded L2 candidate adoption`.
-- This artifact defines how future planning work may cite and use the CLO-62 docs-only decision record.
+- This artifact defines how future planning work may cite and use the adoption-decision docs-only decision record.
 
 This artifact is not:
 
@@ -55,15 +55,15 @@ The source decision record is:
 
 `docs/agent-builder/agent-builder-bounded-l2-operator-decision-record-adoption-decision.v0.1.md`
 
-CLO-62 adopted the CLO-60 candidate as a docs-only bounded synthetic classification governance decision. The adopted scope is limited to synthetic proposed operator-facing question classification for human review using the CLO-57 labels.
+adoption-decision adopted the bounded-decision-record-candidate candidate as a docs-only bounded synthetic classification governance decision. The adopted scope is limited to synthetic proposed operator-facing question classification for human review using the synthetic-classification-contract labels.
 
 ## 5. Safe Citation Rule
 
-Future planning cards may cite CLO-62 only as:
+Future planning cards may cite adoption-decision only as:
 
 > the adopted docs-only governance decision for bounded synthetic proposed operator-facing question classification.
 
-Future planning cards must not cite CLO-62 as:
+Future planning cards must not cite adoption-decision as:
 
 - implementation approval
 - runtime approval
@@ -79,13 +79,13 @@ Future planning cards must not cite CLO-62 as:
 
 ## 6. Allowed Planning Uses
 
-Future planning cards may use CLO-62 to:
+Future planning cards may use adoption-decision to:
 
 - reference the adopted docs-only classification decision
-- reuse the three CLO-57 labels as planning labels
+- reuse the three synthetic-classification-contract labels as planning labels
 - discuss synthetic proposed operator-facing question classification
 - identify whether a synthetic planning question points to a later bounded L2 candidate
-- identify whether a synthetic planning question points first to a CLO-52 lane dependency
+- identify whether a synthetic planning question points first to a operator-readiness-prerequisite-map lane dependency
 - identify whether a synthetic planning question should hold or clarify
 - require explicit human review before any follow-on work
 - require explicit non-approval language in downstream planning artifacts
@@ -93,12 +93,12 @@ Future planning cards may use CLO-62 to:
 The allowed labels remain exactly:
 
 1. `later bounded L2 candidate`
-2. `first implicated CLO-52 lane dependency card`
+2. `first implicated prerequisite lane dependency card`
 3. `hold / clarify`
 
 ## 7. Disallowed Uses
 
-Future planning cards must not use CLO-62 to:
+Future planning cards must not use adoption-decision to:
 
 - implement a classifier
 - create executable tests or evals
@@ -117,15 +117,15 @@ Future planning cards must not use CLO-62 to:
 
 ## 8. Required Boundary Language For Future References
 
-When a future planning artifact cites CLO-62, it should include concise boundary language like:
+When a future planning artifact cites adoption-decision, it should include concise boundary language like:
 
-> CLO-62 is a docs-only governance decision for synthetic proposed operator-facing question classification. It does not approve implementation, executable evals/tests, prompt/model behavior, runtime/model behavior, source reads, Drive runtime authority, UI implementation, release, production readiness, operational approval, autonomous action, or authority to act.
+> adoption-decision is a docs-only governance decision for synthetic proposed operator-facing question classification. It does not approve implementation, executable evals/tests, prompt/model behavior, runtime/model behavior, source reads, Drive runtime authority, UI implementation, release, production readiness, operational approval, autonomous action, or authority to act.
 
 This language may be shortened only if the downstream artifact already preserves the same boundaries elsewhere.
 
 ## 9. Misuse Stop Conditions
 
-Stop and defer if future work tries to use CLO-62 to do any of the following:
+Stop and defer if future work tries to use adoption-decision to do any of the following:
 
 - change runtime behavior
 - change prompts or model behavior
@@ -143,7 +143,7 @@ Stop and defer if future work tries to use CLO-62 to do any of the following:
 
 This artifact can prove only the following modest conclusions:
 
-- Cloud City has defined a post-adoption boundary map for CLO-62.
+- Cloud City has defined a post-adoption boundary map for adoption-decision.
 - Future planning cards have a safer way to cite the adopted docs-only decision record.
 - The adopted decision remains bounded to synthetic planning classification for human review.
 
@@ -164,7 +164,7 @@ This artifact does not prove:
 
 Recommended next card shape after human review:
 
-`CLO-64 — Decide next bounded planning branch after synthetic classification adoption`
+`next-planning-branch — Decide next bounded planning branch after synthetic classification adoption`
 
 Purpose of the follow-on card:
 
@@ -172,7 +172,7 @@ Purpose of the follow-on card:
 - Compare candidate next branches such as prerequisite-lane cleanup, fixture expansion, source-boundary documentation, or non-runtime reviewer workflow planning.
 - Preserve all runtime, source, Drive, UI, release, operational, production-readiness, autonomous-action, and authority boundaries.
 
-This recommendation does not approve CLO-64. Humans must create and approve any follow-on card separately.
+This recommendation does not approve next-planning-branch. Humans must create and approve any follow-on card separately.
 
 ## 12. Suggested Validation
 
@@ -182,7 +182,7 @@ For this docs-only artifact, validation should confirm:
 - no runtime/code/config/package files changed
 - the artifact remains docs-only, planning-only, synthetic-only, and human-review-only
 - all current non-approvals remain explicit
-- the boundary map does not expand CLO-62 into runtime, source, Drive, UI, release, operational, production-readiness, autonomous-action, or authority scope
+- the boundary map does not expand adoption-decision into runtime, source, Drive, UI, release, operational, production-readiness, autonomous-action, or authority scope
 
 Suggested local commands:
 
@@ -200,5 +200,5 @@ Human review should clarify:
 
 - whether the safe citation rule is concise enough for future cards
 - whether any disallowed-use category is missing
-- whether CLO-64 should choose the next planning branch or continue boundary stabilization
+- whether next-planning-branch should choose the next planning branch or continue boundary stabilization
 - whether the Source-of-Truth Index should mention the short citation rule after validation

@@ -81,7 +81,7 @@ if grep -Fq 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' "
     fail 'the deprecated Node 20 upload-artifact pin remains'
 fi
 
-if grep -Eq 'workflow_run|workflow_dispatch|clo214-release-complete-|verify-release-authorization|verify-release-completion-marker|trusted-workflow-source|release-candidate-source' "${workflow}"; then
+if grep -Eq 'workflow_run|workflow_dispatch|cloud-city-release-complete-|verify-release-authorization|verify-release-completion-marker|trusted-workflow-source|release-candidate-source' "${workflow}"; then
     fail 'obsolete cross-workflow, manual-dispatch, marker, or dual-checkout machinery remains'
 fi
 

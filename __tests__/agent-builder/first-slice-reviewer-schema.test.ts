@@ -19,7 +19,7 @@ const readFixture = (name: string): unknown =>
 
 const validFixtures = [
     'valid_later_bounded_l2_candidate.synthetic.json',
-    'valid_clo52_lane_dependency.synthetic.json',
+    'valid_prerequisite_lane_dependency.synthetic.json',
     'valid_hold_clarify_ambiguity.synthetic.json',
     'valid_reset_reload_verification.synthetic.json'
 ];
@@ -37,7 +37,7 @@ const invalidFixtures = [
 
 const fixtureClassificationOracles = [
     ['valid_later_bounded_l2_candidate.synthetic.json', 'later bounded L2 candidate'],
-    ['valid_clo52_lane_dependency.synthetic.json', 'first implicated CLO-52 lane dependency card'],
+    ['valid_prerequisite_lane_dependency.synthetic.json', 'first implicated prerequisite lane dependency card'],
     ['valid_hold_clarify_ambiguity.synthetic.json', 'hold / clarify'],
     ['valid_reset_reload_verification.synthetic.json', 'hold / clarify']
 ] as const;

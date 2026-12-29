@@ -71,6 +71,14 @@ export class NewsletterSignupOutcomeUnknownError extends Error {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null && !Array.isArray(value);
 
+const readOptionalRequestString = (record: Record<string, unknown>, name: string): string | null => {
+    if (!(name in record) || record[name] === undefined) {
+        return '';
+    }
+
+    return typeof record[name] === 'string' ? record[name].trim() : null;
+};
+
 const readRequiredEnvironmentValue = (env: SignupEnvironment, name: string): string => {
     const value = env[name]?.trim();
     if (!value) {
@@ -127,31 +135,28 @@ export const normalizeNewsletterSignupValues = (value: unknown): FormValues | nu
         return null;
     }
 
-    const { firstName, lastName, email, other } = value;
-    if (
-        typeof firstName !== 'string' ||
-        typeof lastName !== 'string' ||
-        typeof email !== 'string' ||
-        typeof other !== 'string'
-    ) {
+    if (typeof value.email !== 'string') {
+        return null;
+    }
+
+    const firstName = readOptionalRequestString(value, 'firstName');
+    const legacyLastName = readOptionalRequestString(value, 'lastName');
+    const other = readOptionalRequestString(value, 'other');
+    if (firstName === null || legacyLastName === null || other === null) {
         return null;
     }
 
     const normalized = {
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
-        email: email.trim(),
-        other: other.trim()
+        firstName,
+        email: value.email.trim(),
+        other
     };
 
     if (
         normalized.other ||
-        !normalized.firstName ||
         normalized.firstName.length > MAX_NAME_LENGTH ||
-        normalized.lastName.length > MAX_NAME_LENGTH ||
         normalized.email.length > MAX_EMAIL_LENGTH ||
-        !isValidNewsletterName(normalized.firstName) ||
-        (normalized.lastName.length > 0 && !isValidNewsletterName(normalized.lastName)) ||
+        (normalized.firstName.length > 0 && !isValidNewsletterName(normalized.firstName)) ||
         !EMAIL_PATTERN.test(normalized.email)
     ) {
         return null;
@@ -161,20 +166,14 @@ export const normalizeNewsletterSignupValues = (value: unknown): FormValues | nu
 };
 
 const buildBrevoDoiPayload = (values: FormValues, config: BrevoSignupConfig) => {
-    const attributes: Record<string, string> = {
-        FIRSTNAME: values.firstName
-    };
-
-    if (values.lastName) {
-        attributes.LASTNAME = values.lastName;
-    }
+    const attributes = values.firstName ? { FIRSTNAME: values.firstName } : undefined;
 
     return {
         email: values.email,
         includeListIds: [config.listId],
         redirectionUrl: config.redirectUrl,
         templateId: config.templateId,
-        attributes
+        ...(attributes ? { attributes } : {})
     };
 };
 
@@ -237,13 +236,10 @@ export const createMailerLiteNewsletterSignupProvider = (
     });
 
     return {
-        subscribe: async ({ firstName, lastName, email }) => {
+        subscribe: async ({ firstName, email }) => {
             const params = {
                 email,
-                fields: {
-                    name: firstName,
-                    last_name: lastName
-                },
+                ...(firstName ? { fields: { name: firstName } } : {}),
                 groups: [MAILERLITE_SIGNUP_GROUP_ID],
                 status: 'unconfirmed'
             } as CreateOrUpdateSubscriberParams;

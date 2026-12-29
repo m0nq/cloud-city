@@ -5,7 +5,7 @@
 - Docs-only.
 - Planning-only.
 - Synthetic-first.
-- Created for CLO-80.
+- Created for IA-UX-accessibility-acceptance.
 - Baseline: `9177499 docs(agent-builder): define first slice validation boundary`.
 
 This decision record does not approve implementation, a route, screen, component, prototype, executable interaction, authentication change, source retrieval, persistence, shared access, deployment, release, external communication, autonomous action, or authority to act.
@@ -18,7 +18,7 @@ The slice remains not ready for implementation.
 
 ## Purpose
 
-This record refines the CLO-74 conceptual reviewer information architecture into a first-slice planning model for task flow, information hierarchy, interaction states, language, keyboard and focus behavior, screen-reader semantics, responsive behavior, and accessibility acceptance.
+This record refines the reviewer-workflow-information-architecture conceptual reviewer information architecture into a first-slice planning model for task flow, information hierarchy, interaction states, language, keyboard and focus behavior, screen-reader semantics, responsive behavior, and accessibility acceptance.
 
 It defines future acceptance boundaries only. It is not a UI specification or implementation authorization.
 
@@ -36,13 +36,13 @@ The following decisions remain controlling:
 - governance failures are release-blocking;
 - anonymous, public, shared non-production, and production access remain unapproved.
 
-## Relationship To CLO-74
+## Relationship To reviewer-workflow-information-architecture
 
-CLO-74 remains the conceptual information architecture source for what a reviewer sees, decides, records, and escalates.
+reviewer-workflow-information-architecture remains the conceptual information architecture source for what a reviewer sees, decides, records, and escalates.
 
-CLO-80 narrows that IA to the current candidate slice and adds planning-only state and accessibility acceptance criteria.
+IA-UX-accessibility-acceptance narrows that IA to the current candidate slice and adds planning-only state and accessibility acceptance criteria.
 
-CLO-74's earlier prohibition on a UI state model prevented premature UI design at that phase. This record does not backpatch or invalidate CLO-74. It permits only a non-executable planning model now that data, authority, validation, release, and rollback boundaries are explicit.
+reviewer-workflow-information-architecture's earlier prohibition on a UI state model prevented premature UI design at that phase. This record does not backpatch or invalidate reviewer-workflow-information-architecture. It permits only a non-executable planning model now that data, authority, validation, release, and rollback boundaries are explicit.
 
 ## Accessibility Conformance Target
 
@@ -77,7 +77,7 @@ A future bounded surface should present information in this order:
 
 1. **Review identity**
    - synthetic fixture ID;
-   - related CLO issue;
+   - related work item;
    - repository baseline;
    - reviewer role.
 2. **Planning posture**
@@ -95,7 +95,7 @@ A future bounded surface should present information in this order:
    - stop conditions.
 5. **Reviewer decision**
    - `later bounded L2 candidate`;
-   - `first implicated CLO-52 lane dependency card`;
+   - `first implicated prerequisite lane dependency card`;
    - `hold / clarify`.
 6. **Rationale and evidence preview**
    - concise rationale;
@@ -113,7 +113,7 @@ Boundary and non-approval information must not be visually or semantically hidde
 
 ### Step 1 — Orient
 
-The reviewer confirms the fixture ID, related CLO issue, baseline, role, and planning-only posture.
+The reviewer confirms the fixture ID, related work item, baseline, role, and planning-only posture.
 
 If identity or posture information is missing or contradictory, the flow enters `blocked`.
 
@@ -128,7 +128,7 @@ The reviewer must not be required to infer boundaries from surrounding documenta
 The reviewer chooses exactly one:
 
 - `later bounded L2 candidate`;
-- `first implicated CLO-52 lane dependency card`;
+- `first implicated prerequisite lane dependency card`;
 - `hold / clarify`.
 
 No option may imply implementation, release, production use, external action, or operational approval.
@@ -462,7 +462,7 @@ Accessibility failures are blocking for any future exposure and cannot be waived
 
 ## Decisions
 
-1. CLO-74 remains the conceptual IA foundation.
+1. reviewer-workflow-information-architecture remains the conceptual IA foundation.
 2. WCAG 2.2 Level AA is the minimum future accessibility target for the approved first-slice surface.
 3. The first-slice task flow is explicit for planning review.
 4. Initial, ready, in-progress, validation, preview, completion, hold, blocked, error, reset/exit, and bounded loading states are defined.
@@ -490,7 +490,7 @@ Still unresolved:
 
 ## Acceptance Criteria
 
-CLO-80 passes for human review when:
+IA-UX-accessibility-acceptance passes for human review when:
 
 - the reviewer goal and task flow are explicit;
 - information hierarchy preserves visible boundaries;
@@ -511,9 +511,9 @@ Stop if future work attempts to use this record alone to approve a route, screen
 
 ## Recommended Next Branch
 
-`CLO-81 — Reassess first-slice Definition of Ready and implementation authorization prerequisites`
+`definition-of-ready-reassessment — Reassess first-slice Definition of Ready and implementation authorization prerequisites`
 
-The next branch should consolidate CLO-76 through CLO-80, identify remaining blockers without assuming implementation approval, and determine whether another planning card is required before a Founder implementation-authorization decision.
+The next branch should consolidate candidate-vertical-slice through IA-UX-accessibility-acceptance, identify remaining blockers without assuming implementation approval, and determine whether another planning card is required before a Founder implementation-authorization decision.
 
 ## Explicit Non-Approvals
 

@@ -108,7 +108,7 @@ jobs:
                   node scripts/assert-jest-report.mjs "${JEST_JSON_OUTPUT_FILE}"
             - name: Build with loopback fixture
               run: |
-                  node scripts/clo-140-wordpress-fixture.mjs &
+                  node scripts/loopback-fixture-server.mjs &
                   fixture_pid=$!
                   trap 'kill "$fixture_pid"' EXIT
                   wait_for_fixture() {
@@ -132,12 +132,12 @@ jobs:
               run: corepack pnpm exec playwright install --with-deps chromium
             - name: Run mandatory synthetic Playwright and accessibility gate
               env:
-                  CLO140_E2E_MODE: production
-                  CLO140_USE_EXISTING_BUILD: '1'
+                  CC_E2E_MODE: production
+                  CC_E2E_USE_EXISTING_BUILD: '1'
                   PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/cloud-city-playwright.json
               run: |
                   set -euo pipefail
-                  corepack pnpm exec playwright test e2e/clo-171-relationship.spec.ts e2e/published-articles.spec.ts --config=playwright.config.ts --reporter=line,json
+                  corepack pnpm exec playwright test e2e/relationship-experience.spec.ts e2e/published-articles.spec.ts --config=playwright.config.ts --reporter=line,json
                   node scripts/assert-playwright-report.mjs "${PLAYWRIGHT_JSON_OUTPUT_NAME}" 12 \
                     'preserves relationship geometry' \
                     'supports keyboard disclosure' \
@@ -442,8 +442,8 @@ jobs:
 
             - name: Run credential-free public smoke
               env:
-                  CLO214_PUBLIC_BASE_URL: https://cloudcityfestival.com/
-                  CLO214_NEGATIVE_BASE_URL: https://cirquitree.com/
+                  CC_PUBLIC_SMOKE_BASE_URL: https://cloudcityfestival.com/
+                  CC_PUBLIC_SMOKE_NEGATIVE_BASE_URL: https://cirquitree.com/
                   PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/cloud-city-public-smoke.json
               run: |
                   set -euo pipefail

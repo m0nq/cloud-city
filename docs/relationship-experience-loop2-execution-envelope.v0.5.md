@@ -1,16 +1,16 @@
-# CLO-171 Loop 2 execution envelope v0.5
+# Relationship experience Loop 2 execution envelope v0.5
 
 ## Authorized scope
 
 Work only in:
 
 - Repository: `m0nq/cloud-city`
-- Worktree: `/Users/archimedes/Projects/cloud-city/mw-CLO-171-relationship-experience`
-- Branch: `mw/CLO-171-relationship-experience`
+- Worktree: `/Users/archimedes/Projects/cloud-city/mw-relationship-experience`
+- Branch: `mw/relationship-experience`
 - Application baseline: `be46530e5fe374d02e8875a865b550672e076cf4`
 - Current feature HEAD: `0909036c2096e4b6ef9d864ff9fd93b73e6f904c`
 
-The CLO-140 foundation remains independently verified at `428b5b37f7ad552215e8a52b8c78af7685a81585` in its separate worktree. Do not modify, merge, rebase, or rewrite that branch.
+The browser-testing-foundation foundation remains independently verified at `428b5b37f7ad552215e8a52b8c78af7685a81585` in its separate worktree. Do not modify, merge, rebase, or rewrite that branch.
 
 ## Preconditions
 
@@ -33,7 +33,7 @@ No dependency installation is authorized. Use existing dependencies and browser 
 3. Implement the smallest relationship-local `#181820` glyph halo.
 4. Keep the halo off Partiful, arrow, glint, already-sufficient controls, and all cloud-system source.
 5. Add or use a scoped feedback styling hook only when needed for validation/error/status readability.
-6. Run the corrected production-mode browser probe against this exact application worktree using the existing CLO-140 lifecycle topology. Do not combine branches.
+6. Run the corrected production-mode browser probe against this exact application worktree using the existing browser-testing-foundation lifecycle topology. Do not combine branches.
 7. Run focused tests, lint, typecheck, full Jest, exact build, and applicable browser gates.
 8. Perform self-review, verify the source diff and cloud-system preservation, then create one local corrective commit only after all required gates pass.
 
@@ -60,7 +60,7 @@ Return:
 - Original 01 and cloud-system preservation evidence;
 - lint, typecheck, Jest, build, and production-browser results;
 - preview and safe cleanup instructions;
-- CLO-174 traceability;
+- signup-footer-accessibility-remediation traceability;
 - compact review-package location and transfer status;
 - remaining native, perceptual, Marketing, Design, and contextual acceptance gaps;
 - proposed final integration sequence.

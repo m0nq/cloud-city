@@ -5,7 +5,7 @@ import {
     MUSIC_BLOCK_DRAFT_OPERATION_ID
 } from '@/wordpress-executor/music-block-draft';
 
-describe('CLO-117 bounded Music Block draft command', () => {
+describe('Bounded Music Block draft command', () => {
     it('exposes only the fixed approved command and event envelope', () => {
         expect(isMusicBlockDraftCommand(MUSIC_BLOCK_DRAFT_COMMAND)).toBe(true);
         expect(isMusicBlockDraftCommand('music-block-20261017-draft --title=unsafe')).toBe(false);

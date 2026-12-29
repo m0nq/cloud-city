@@ -4,16 +4,16 @@
 
 - Docs-only governance decision record.
 - Synthetic-first.
-- Created for CLO-83.
+- Created for stage-1-implementation-authorization.
 - Contract baseline: `bae0d3b docs(agent-builder): finalize first slice local contract`.
 - Founder outcome: **APPROVE AS WRITTEN**.
 - Approving role: Founder / Governance Approver.
 - Approval date: `2026-07-10`.
 - Decision state: **Founder approved; effectiveness pending the final validation gates in this record**.
 
-The Founder explicitly approves the exact CLO-82 bounded Stage 1 proposal as written.
+The Founder explicitly approves the exact local-implementation-contract-validation-plan bounded Stage 1 proposal as written.
 
-This approval does not become implementation authority until the final decision commit passes local docs validation and observed main-branch CI with Deploy skipped, CLO-84 exists and cites that commit, and its worktree starts from that final validated commit.
+This approval does not become implementation authority until the final decision commit passes local docs validation and observed main-branch CI with Deploy skipped, loopback-local-reviewer-surface exists and cites that commit, and its worktree starts from that final validated commit.
 
 ## Approved Decision
 
@@ -29,10 +29,10 @@ The approval is local-only, reversible, exact-file scoped, dependency-free, synt
 
 ## Evidence Considered
 
-- CLO-76 through CLO-82.
+- candidate-vertical-slice through local-implementation-contract-validation-plan.
 - Repository `main@bae0d3b`.
 - Successful docs-only CI run `29111177063` with deployment skipped.
-- Validated CLO-83 proposal at `main@e0ed7ad`.
+- Validated stage-1-implementation-authorization proposal at `main@e0ed7ad`.
 - Successful proposal CI run `29114172477` with deployment skipped.
 
 These artifacts support the bounded implementation authorization recorded here. They do not prove that implementation, tests, QA, a PR, merge, deployment, release, production readiness, operational approval, external communication, autonomous action, or authority to act has occurred.
@@ -46,8 +46,8 @@ Implementation authority becomes effective only after all of the following are t
 1. this approval is recorded in the repo-first decision artifact;
 2. the final decision artifact passes local docs validation;
 3. the final decision commit passes observed main-branch CI with Deploy skipped;
-4. `CLO-84 — Implement first-slice loopback local reviewer surface` exists and cites the final validated CLO-83 commit;
-5. the approved CLO-84 worktree starts from that commit.
+4. `loopback-local-reviewer-surface — Implement first-slice loopback local reviewer surface` exists and cites the final validated stage-1-implementation-authorization commit;
+5. the approved loopback-local-reviewer-surface worktree starts from that commit.
 
 A conversation statement initiated this repo update but does not replace the final repo-first record. Linear, local tests, CI, or a PR cannot independently expand authority.
 
@@ -60,15 +60,15 @@ A conversation statement initiated this repo update but does not replace the fin
 
 One person may hold multiple roles, but role authority does not transfer automatically. Implementing, testing, reviewing, committing, or pushing is not merge approval. Implementation authorization and merge authorization remain separate explicit decisions.
 
-## CLO-84 And Git Authorization
+## loopback-local-reviewer-surface And Git Authorization
 
 Create:
 
-`CLO-84 — Implement first-slice loopback local reviewer surface`
+`loopback-local-reviewer-surface — Implement first-slice loopback local reviewer surface`
 
-CLO-84 must cite CLO-82 and the final validated CLO-83 commit and reproduce this goal, scope, acceptance gate, validation plan, non-approvals, three-pass budget, and stop conditions.
+loopback-local-reviewer-surface must cite local-implementation-contract-validation-plan and the final validated stage-1-implementation-authorization commit and reproduce this goal, scope, acceptance gate, validation plan, non-approvals, three-pass budget, and stop conditions.
 
-No implementation action begins before CLO-84 exists and the effectiveness gates are satisfied.
+No implementation action begins before loopback-local-reviewer-surface exists and the effectiveness gates are satisfied.
 
 Required `/main` preflight:
 
@@ -84,8 +84,8 @@ git rev-parse --short HEAD
 Authorized Git shape:
 
 - keep `/main` unchanged during implementation;
-- create one sibling worktree from the final validated CLO-83 commit;
-- use branch `mw/clo-84-first-slice-local-reviewer`;
+- create one sibling worktree from the final validated stage-1-implementation-authorization commit;
+- use branch `mw/loopback-local-reviewer-surface`;
 - do not create additional branches or worktrees;
 - do not rebase, merge, normalize branches, or modify unrelated worktrees;
 - do not implement directly on `main`.
@@ -130,7 +130,7 @@ Directory:
 Authorized files:
 
 1. `valid_later_bounded_l2_candidate.synthetic.json`
-2. `valid_clo52_lane_dependency.synthetic.json`
+2. `valid_prerequisite_lane_dependency.synthetic.json`
 3. `valid_hold_clarify_ambiguity.synthetic.json`
 4. `invalid_operational_data_field.synthetic.json`
 5. `invalid_source_retrieval_instruction.synthetic.json`
@@ -193,15 +193,15 @@ Fixture reads:
 
 The surface must make no model-backed runtime, existing runtime prototype, prompt, provider, tool, or integration call; write no file, record, cookie, storage, log, analytic event, trace, or history; send no reviewer input to the server; use no Clipboard API; enforce restrictive CSP, Permissions Policy, no-store headers, inert rendering, and safe errors; and clear temporary state on reset, reload, pagehide, persisted pageshow, back navigation, tab close, and process termination.
 
-## CLO-85 Clarification Amendment — Process Termination And Already-Loaded Documents
+## process-termination-clarification Clarification Amendment — Process Termination And Already-Loaded Documents
 
 This amendment cites
 `docs/agent-builder/agent-builder-first-slice-process-termination-loaded-document-semantics-clarification.v0.1.md`.
 It is a non-scope-expanding interpretation of this Founder-approved decision, not a new implementation authorization or
 approval of a new technical mechanism.
 
-The CLO-85 clarification document and this amendment are separately authorized docs-only governance artifacts. They do
-not add to or alter CLO-84's exact implementation file scope.
+The process-termination-clarification clarification document and this amendment are separately authorized docs-only governance artifacts. They do
+not add to or alter loopback-local-reviewer-surface's exact implementation file scope.
 
 For this decision record, the controlling interpretation is that CLI termination immediately disables the loopback
 server and makes its URL unavailable for future requests and loads. It leaves no server-side reviewer state, session,
@@ -224,11 +224,11 @@ Polling, heartbeat requests, `fetch`/XHR, WebSocket, Server-Sent Events, beacon,
 cookies, server sessions, and any new client/server liveness mechanism remain unapproved. All exact file, worktree,
 branch, TDD, validation, QA, pass-budget, stop, expiration, and non-approval boundaries remain unchanged.
 
-CLO-84 Pass 1 remains consumed and two implementation/validation passes remain. CLO-84 remains blocked until this
+loopback-local-reviewer-surface Pass 1 remains consumed and two implementation/validation passes remain. loopback-local-reviewer-surface remains blocked until this
 clarification receives its required docs validation and reviewed main-push evidence with Deploy skipped. This amendment
-does not resume CLO-84 or alter merge, release, deployment, production-readiness, operational, external-action,
-autonomous-action, or authority-to-act boundaries. Before any CLO-84 resumption, its preserved code, tests, reviewer
-copy, and architecture text must be aligned with this controlling interpretation in the preserved CLO-84 Pass 2, only
+does not resume loopback-local-reviewer-surface or alter merge, release, deployment, production-readiness, operational, external-action,
+autonomous-action, or authority-to-act boundaries. Before any loopback-local-reviewer-surface resumption, its preserved code, tests, reviewer
+copy, and architecture text must be aligned with this controlling interpretation in the preserved loopback-local-reviewer-surface Pass 2, only
 after separate human authorization to resume that pass.
 
 ## TDD And Pass Budget
@@ -378,7 +378,7 @@ This authorization expires at the earliest of:
 - 30 calendar days after `2026-07-10` if implementation has not begun;
 - relevant contract, path, tooling, CI, or governance drift before worktree creation;
 - `main` touching an authorized or prohibited file before worktree creation;
-- creation of the worktree from a baseline other than the final validated CLO-83 commit;
+- creation of the worktree from a baseline other than the final validated stage-1-implementation-authorization commit;
 - pass-budget exhaustion;
 - a stop condition;
 - explicit Founder revocation.
@@ -426,24 +426,24 @@ Approval date:
 
 Scope:
 
-`The exact CLO-82 Stage 1 local implementation contract, without narrowing.`
+`The exact local-implementation-contract-validation-plan Stage 1 local implementation contract, without narrowing.`
 
 Effective-commit rule:
 
-`The authorization becomes effective only after this approval commit passes local docs validation and observed main CI with Deploy skipped, CLO-84 exists and cites that commit, and its worktree starts from that commit.`
+`The authorization becomes effective only after this approval commit passes local docs validation and observed main CI with Deploy skipped, loopback-local-reviewer-surface exists and cites that commit, and its worktree starts from that commit.`
 
 Continued non-approval:
 
 `Merge, deployment, shared access, release, production readiness, operational use, external communication, autonomous action, and authority to act remain unapproved.`
 
-## CLO-83 Acceptance
+## stage-1-implementation-authorization Acceptance
 
-CLO-83 may close after:
+stage-1-implementation-authorization may close after:
 
 - the Founder outcome is recorded;
 - the final decision commit passes local docs validation;
 - observed main CI succeeds with Deploy skipped;
-- CLO-84 is created and cites the final validated commit;
+- loopback-local-reviewer-surface is created and cites the final validated commit;
 - Snapshot v53 and the Source-of-Truth Index are updated.
 
 ## Suggested Docs Validation

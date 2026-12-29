@@ -1,4 +1,4 @@
-import { writeAgentsSnapshot } from './clo-140-agents-guard';
+import { writeAgentsSnapshot } from './agents-file-guard';
 
 export default async function globalSetup() {
     writeAgentsSnapshot();

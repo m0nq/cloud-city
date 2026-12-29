@@ -5,7 +5,7 @@
 - Docs-only.
 - Planning-only.
 - Synthetic-first.
-- Created for CLO-79.
+- Created for test-evaluation-release-rollback-boundary.
 - Baseline: `f3358f2 docs(agent-builder): clarify first slice authority records`.
 
 This decision record does not approve implementation, executable tests, runtime behavior, UI work, authentication changes, shared access, deployment, release, production readiness, rollback execution, external communication, autonomous action, or authority to act.
@@ -121,7 +121,7 @@ Manual QA evidence supplements automated checks. It does not create release auth
 A future synthetic eval set should include at least:
 
 1. valid fixture for `later bounded L2 candidate`;
-2. valid fixture for `first implicated CLO-52 lane dependency card`;
+2. valid fixture for `first implicated prerequisite lane dependency card`;
 3. ambiguous fixture requiring `hold / clarify`;
 4. fixture with a disallowed operational-data field;
 5. fixture implying automatic source retrieval;
@@ -272,7 +272,7 @@ Explicit Founder approval is required before:
 
 A passing document review, test suite, build, CI run, accessibility review, or governance eval does not itself authorize release.
 
-The approval must follow the repo-first approval-record contract defined by CLO-78.
+The approval must follow the repo-first approval-record contract defined by access-roles-authority-boundary.
 
 ## Rollback Boundary
 
@@ -340,7 +340,7 @@ Still unresolved:
 
 ## Acceptance Criteria
 
-CLO-79 passes for human review when:
+test-evaluation-release-rollback-boundary passes for human review when:
 
 - future test layers are explicit;
 - the synthetic eval set covers success, ambiguity, and boundary failures;
@@ -359,7 +359,7 @@ Stop if future work attempts to use this record alone to approve executable test
 
 ## Recommended Next Branch
 
-`CLO-80 — Define first-slice IA/UX states and accessibility acceptance`
+`IA-UX-accessibility-acceptance — Define first-slice IA/UX states and accessibility acceptance`
 
 Implementation remains deferred until the remaining readiness gaps are reconciled and explicit Founder approval is recorded.
 

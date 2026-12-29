@@ -5,15 +5,14 @@ export const Content = () => {
         <>
             <div className={styles.contentContainer}>
                 <p className={styles.paragraph}>
-                    Sign up to receive Cloud City updates about future events. We&apos;ll email you to confirm.
-                    Unsubscribe at any time.
+                    Sign up to receive Cloud City updates.
                 </p>
                 <p className={styles.subparagraph}>
-                    We never share your email or any other information about you to anyone – ever.
+                    Look out for an email to confirm your subscription. Unsubscribe at any time.{' '}
+                    <a className={styles.privacyLink} href="https://www.cloudcityfestival.com/privacy-policy">
+                        Privacy Policy
+                    </a>
                 </p>
-                <a className={styles.privacyLink} href="https://www.cloudcityfestival.com/privacy-policy">
-                    Privacy Policy
-                </a>
             </div>
         </>
     );

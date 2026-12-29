@@ -1,13 +1,13 @@
-# CLO-140 Loop 1 — Local E2E execution envelope v0.3
+# Local browser-testing foundation Loop 1 — Local E2E execution envelope v0.3
 
 Status: authorized bounded corrective Loop 2 increment
-Owner boundary: CLO-140 browser foundation; CLO-171 feature behavior; CLO-174 signup/footer accessibility remediation
+Owner boundary: browser-testing foundation; relationship-experience feature behavior; signup/footer accessibility remediation
 
 ## Authorized scope
 
-Continue in `/Users/archimedes/Projects/cloud-city/mw-CLO-140-playwright-foundation` on `mw/CLO-140-playwright-foundation`, from candidate `77151fe9a111fba58844b4f56c47b1f9e2626cf9`. Preserve the CLO-171 worktree, main, unrelated worktrees and accepted creative direction.
+Continue in `/Users/archimedes/Projects/cloud-city/mw-browser-testing-foundation-playwright-foundation` on `mw/browser-testing-foundation`, from candidate `77151fe9a111fba58844b4f56c47b1f9e2626cf9`. Preserve the relationship-experience worktree, main, unrelated worktrees and accepted creative direction.
 
-Authorized changes are limited to Playwright configuration, browser tests, loopback fixtures, runner/diagnostic scripts, generated-artifact handling, relevant typecheck configuration/package scripts and these v0.3 documents. One additional local corrective commit is authorized after review and gates. Do not modify application source, redesign CLO-171, change dependencies or the lockfile, alter CI/CD, shell/Git configuration, history, external accounts or production systems.
+Authorized changes are limited to Playwright configuration, browser tests, loopback fixtures, runner/diagnostic scripts, generated-artifact handling, relevant typecheck configuration/package scripts and these v0.3 documents. One additional local corrective commit is authorized after review and gates. Do not modify application source, redesign relationship-experience, change dependencies or the lockfile, alter CI/CD, shell/Git configuration, history, external accounts or production systems.
 
 ## Runtime prerequisites
 
@@ -23,11 +23,11 @@ The existing frozen installation and local Chromium must be available. No `.env*
 ## Default lifecycle
 
 ```sh
-cd /Users/archimedes/Projects/cloud-city/mw-CLO-140-playwright-foundation
+cd /Users/archimedes/Projects/cloud-city/mw-browser-testing-foundation-playwright-foundation
 export PATH=/Users/archimedes/.nvm/versions/node/v24.14.1/bin:$PATH
 export COREPACK_HOME=/Users/archimedes/.cache/node/corepack
 corepack pnpm install --frozen-lockfile
-corepack pnpm e2e:clo-171
+corepack pnpm e2e:playwright
 ```
 
 The command starts only the loopback fixture and a fresh production preview. It builds the checked-out candidate, serves it at `http://127.0.0.1:3417`, waits for readiness, runs Chromium with service workers blocked and aborts non-loopback browser traffic. The fixture is at `http://127.0.0.1:4318`. Playwright sends SIGTERM to the named servers and the state-specific test previews, with bounded escalation only for those child processes. It does not reuse stale servers.
@@ -35,7 +35,7 @@ The command starts only the loopback fixture and a fresh production preview. It 
 The optional debugging path is explicit:
 
 ```sh
-CLO140_E2E_MODE=development corepack pnpm e2e:clo-171:dev
+CC_E2E_MODE=development corepack pnpm e2e:playwright:dev
 ```
 
 This path is not the acceptance default because `next dev` previously caused watcher pressure and transient generated `AGENTS.md` content. The recognized Next-managed block is removed only by the guarded teardown script; unrelated Founder-authored `AGENTS.md` content is preserved.
@@ -49,8 +49,8 @@ corepack pnpm typecheck
 corepack pnpm lint
 corepack pnpm test:runInBand
 corepack pnpm build
-corepack pnpm e2e:clo-171
-corepack pnpm e2e:clo-171
+corepack pnpm e2e:playwright
+corepack pnpm e2e:playwright
 ```
 
 Record the exact candidate SHA, Node/pnpm/Playwright/Chromium versions, each command’s terminal result and duration, browser diagnostics, axe attachments, network outcomes, generated-file state and final `git status --short --branch`. Review failures before any repeat. Do not rerun a denied native operation indefinitely.
@@ -59,7 +59,7 @@ The suite must demonstrate:
 
 - production build/start provenance and clean teardown;
 - type generation without the `.next/dev` route-type collision;
-- whole-page axe scans in collapsed and expanded states, with individually attributed inherited CLO-174 findings;
+- whole-page axe scans in collapsed and expanded states, with individually attributed inherited signup-footer-accessibility-remediation findings;
 - responsive widths 1440×900, 1024×900, 390×844 and 320×568;
 - keyboard activation, visible focus and disclosure value persistence;
 - touch/no-hover activation;

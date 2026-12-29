@@ -1,7 +1,7 @@
 import type { CreateMarketingDraftInput } from './types';
 
 export const MUSIC_BLOCK_DRAFT_COMMAND = 'music-block-20261017-draft' as const;
-export const MUSIC_BLOCK_DRAFT_OPERATION_ID = 'clo117-music-block-20261017-draft' as const;
+export const MUSIC_BLOCK_DRAFT_OPERATION_ID = 'music-block-draft-20261017' as const;
 
 export const MUSIC_BLOCK_DRAFT: CreateMarketingDraftInput = {
     operationId: MUSIC_BLOCK_DRAFT_OPERATION_ID,

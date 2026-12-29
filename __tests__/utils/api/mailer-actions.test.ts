@@ -184,13 +184,47 @@ describe('mailer-actions', () => {
         expect(mockCreateOrUpdate).toHaveBeenCalledWith({
             email: 'ada@example.com',
             fields: {
-                name: 'Ada',
-                last_name: 'Lovelace',
+                name: 'Ada'
             },
             groups: ['125237533318579422'],
             status: 'unconfirmed',
         });
         expect(result).toEqual({ ok: true });
+    });
+
+    it('accepts email-only input without sending name fields to MailerLite', async () => {
+        const { subscribeMember, mockCreateOrUpdate } = await loadMailerActionsModule({ CC_API_KEY: 'another-key' });
+        mockCreateOrUpdate.mockResolvedValueOnce({ data: { id: 'subscriber-email-only' } });
+
+        const result = await subscribeMember({
+            email: '  ada@example.com  ',
+            other: ''
+        });
+
+        expect(mockCreateOrUpdate).toHaveBeenCalledWith({
+            email: 'ada@example.com',
+            groups: ['125237533318579422'],
+            status: 'unconfirmed'
+        });
+        expect(result).toEqual({ ok: true });
+    });
+
+    it('accepts a legacy last-name property without mapping or replacing it', async () => {
+        const { subscribeMember, mockCreateOrUpdate } = await loadMailerActionsModule({ CC_API_KEY: 'another-key' });
+        mockCreateOrUpdate.mockResolvedValueOnce({ data: { id: 'subscriber-legacy-name' } });
+
+        await subscribeMember({
+            email: 'ada@example.com',
+            firstName: '',
+            lastName: 'Lovelace',
+            other: ''
+        });
+
+        expect(mockCreateOrUpdate).toHaveBeenCalledWith({
+            email: 'ada@example.com',
+            groups: ['125237533318579422'],
+            status: 'unconfirmed'
+        });
     });
 
     it('rejects malformed direct server-action input before provider construction', async () => {
@@ -208,7 +242,7 @@ describe('mailer-actions', () => {
     it.each([
         ['a non-record value', null],
         ['a non-string field', { ...validValues, email: 42 }],
-        ['a missing required field', { ...validValues, firstName: undefined }],
+        ['a non-string optional first name', { ...validValues, firstName: 42 }],
         ['an over-length first name', { ...validValues, firstName: 'A'.repeat(101) }],
         ['an over-length email', { ...validValues, email: 'a'.repeat(321) }],
         ['an invalid server-side name', { ...validValues, firstName: 'Ada1' }],
@@ -248,8 +282,7 @@ describe('mailer-actions', () => {
         expect(mockCreateOrUpdate).toHaveBeenCalledWith(
             expect.objectContaining({
                 fields: {
-                    name: firstName,
-                    last_name: lastName
+                    name: firstName
                 }
             })
         );
@@ -436,14 +469,35 @@ describe('mailer-actions', () => {
                     redirectionUrl: CANONICAL_BREVO_REDIRECT_URL,
                     templateId: 7,
                     attributes: {
-                        FIRSTNAME: 'Ada',
-                        LASTNAME: 'Lovelace',
+                        FIRSTNAME: 'Ada'
                     },
                 }),
                 redirect: 'error',
                 cache: 'no-store',
         });
         expect(requestInit.signal).toBeTruthy();
+    });
+
+    it('omits Brevo name attributes when first name is absent or blank', async () => {
+        const fetchMock = jest.fn().mockResolvedValue({ ok: true, status: 201 });
+        const env = createBrevoEnvironment();
+        const { createNewsletterSignupProvider } = await loadMailerActionsModule(env);
+        const provider = createNewsletterSignupProvider({ env, fetchImpl: fetchMock as unknown as typeof fetch });
+
+        await provider.subscribe({
+            email: 'ada@example.com',
+            firstName: '',
+            lastName: 'Lovelace',
+            other: ''
+        });
+
+        const [, requestInit] = fetchMock.mock.calls[0] as [string, RequestInit];
+        expect(JSON.parse(String(requestInit.body))).toEqual({
+            email: 'ada@example.com',
+            includeListIds: [42],
+            redirectionUrl: CANONICAL_BREVO_REDIRECT_URL,
+            templateId: 7
+        });
     });
 
     it.each([200, 202, 204])('classifies unexpected successful HTTP %s as ambiguous without retrying', async status => {

@@ -20,15 +20,15 @@ import type { CanonicalPost, ExecutorResult } from '@/wordpress-executor/types';
 const WORDPRESS_USERNAME_ENV = 'CLOUD_CITY_WORDPRESS_USERNAME';
 const WORDPRESS_MACHINE_USER_ID_ENV = 'CLOUD_CITY_WORDPRESS_MACHINE_USER_ID';
 const GRAPHQL_ENDPOINT = `${CLOUD_CITY_WORDPRESS_ORIGIN}/graphql`;
-const PROOF_OPERATION_PREFIX = 'clo149-proof-20260908';
+const PROOF_OPERATION_PREFIX = 'disposable-write-proof-20260908';
 const FIXTURE = {
     operationId: PROOF_OPERATION_PREFIX,
     title: 'DISPOSABLE TEST — House in the Park #3 — DO NOT PUBLISH',
     content:
-        'Synthetic CLO-149 write-gate fixture only. Do not publish. This is not a real House in the Park record or current Cloud City event.',
+        'Synthetic disposable write-gate fixture only. Do not publish. This is not a real House in the Park record or current Cloud City event.',
     event_datetime: '2027-01-17 14:37:00',
     address: 'SYNTHETIC TEST ADDRESS — DO NOT PUBLISH',
-    ticket_link: 'https://example.com/cloud-city-clo-149-test'
+    ticket_link: 'https://example.com/cloud-city-disposable-write-test'
 } as const;
 const UPDATED_ADDRESS = 'SYNTHETIC TEST ADDRESS — UPDATED — DO NOT PUBLISH';
 
@@ -48,7 +48,7 @@ function requireConfiguration(): { username: string; machineUserId: number } {
     const username = process.env[WORDPRESS_USERNAME_ENV]?.trim();
     const machineUserId = Number(process.env[WORDPRESS_MACHINE_USER_ID_ENV]);
     if (!username || !Number.isInteger(machineUserId) || machineUserId <= 0) {
-        throw new Error('CLO-149 write configuration is incomplete.');
+        throw new Error('Disposable write configuration is incomplete.');
     }
     return { username, machineUserId };
 }
@@ -79,7 +79,7 @@ function sanitizeResult(result: ExecutorResult<CanonicalPost>): SanitizedResult 
 }
 
 async function readPublicVisibility(slug: string): Promise<Record<string, unknown>> {
-    const query = `query CLO149Visibility($slug: ID!) {
+    const query = `query WordPressPostVisibility($slug: ID!) {
         post(id: $slug, idType: SLUG) {
             databaseId
             slug
@@ -184,13 +184,13 @@ function printStoppedEvidence(
 
 async function run(): Promise<void> {
     const command = process.argv.length === 3 ? process.argv[2] : undefined;
-    if (command !== 'clo149-proof' && !isMusicBlockDraftCommand(command)) {
-        throw new Error(`Only the bounded commands "clo149-proof" and "${MUSIC_BLOCK_DRAFT_COMMAND}" are available.`);
+    if (command !== 'disposable-write-proof' && !isMusicBlockDraftCommand(command)) {
+        throw new Error(`Only the bounded commands "disposable-write-proof" and "${MUSIC_BLOCK_DRAFT_COMMAND}" are available.`);
     }
 
     const isMusicBlockDraft = isMusicBlockDraftCommand(command);
     const operation = isMusicBlockDraft ? MUSIC_BLOCK_DRAFT : FIXTURE;
-    const operationSlugNamespace = isMusicBlockDraft ? 'clo117-music-block' : 'clo149-disposable';
+    const operationSlugNamespace = isMusicBlockDraft ? 'music-block-draft' : 'disposable-write-proof';
 
     const { username, machineUserId } = requireConfiguration();
     const credentials = new KeychainCredentialProvider({
@@ -209,8 +209,8 @@ async function run(): Promise<void> {
         audit: preflightAudit,
         machineUserId,
         invokingClient: isMusicBlockDraft
-            ? 'clo-117-music-block-draft-preflight-read'
-            : 'clo-149-write-proof-preflight-read'
+            ? 'music-block-draft-preflight-read'
+            : 'disposable-write-proof-preflight-read'
     });
     const preflight = await runAuthenticatedReadOnlyProof(
         readExecutor,
@@ -236,7 +236,7 @@ async function run(): Promise<void> {
         ledger,
         audit,
         machineUserId,
-        invokingClient: isMusicBlockDraft ? 'clo-117-music-block-draft-create' : 'clo-149-bounded-write-proof'
+        invokingClient: isMusicBlockDraft ? 'music-block-draft-create' : 'disposable-write-proof-create'
     });
 
     if (isMusicBlockDraft) {
@@ -245,7 +245,7 @@ async function run(): Promise<void> {
         const evidence = {
             status:
                 create.status === 'verified_success' && create.value && visibility.status === 'not_publicly_visible'
-                    ? 'clo117_music_block_draft_verified'
+                    ? 'music_block_draft_verified'
                     : 'create_requires_reconciliation',
             endpoint: {
                 restOrigin: CLOUD_CITY_WORDPRESS_ORIGIN,
@@ -275,7 +275,7 @@ async function run(): Promise<void> {
             audit: auditEvidence(audit)
         };
         console.log(JSON.stringify(evidence, null, 2));
-        if (evidence.status !== 'clo117_music_block_draft_verified') process.exitCode = 2;
+        if (evidence.status !== 'music_block_draft_verified') process.exitCode = 2;
         return;
     }
 
@@ -333,7 +333,7 @@ async function run(): Promise<void> {
 
     const evidence = {
         status: trashRead.status === 'verified_success' && visibility.status === 'not_publicly_visible'
-            ? 'clo149_write_proof_verified'
+            ? 'disposable_write_proof_verified'
             : 'production_state_requires_reconciliation',
         endpoint: {
             restOrigin: CLOUD_CITY_WORDPRESS_ORIGIN,
@@ -365,10 +365,10 @@ async function run(): Promise<void> {
         audit: auditEvidence(audit)
     };
     console.log(JSON.stringify(evidence, null, 2));
-    if (evidence.status !== 'clo149_write_proof_verified') process.exitCode = 2;
+    if (evidence.status !== 'disposable_write_proof_verified') process.exitCode = 2;
 }
 
 run().catch(error => {
-    console.error(error instanceof Error ? error.message : 'CLO-149 proof stopped.');
+    console.error(error instanceof Error ? error.message : 'Disposable write proof stopped.');
     process.exitCode = 2;
 });

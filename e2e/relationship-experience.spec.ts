@@ -2,7 +2,7 @@ import { expect, Page, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { spawn } from 'node:child_process';
 
-const fixtureURL = process.env.CLO140_FIXTURE_URL || 'http://127.0.0.1:4318';
+const fixtureURL = process.env.CC_FIXTURE_URL || 'http://127.0.0.1:4318';
 const canonicalConfirmationURL = 'https://www.cloudcityfestival.com/newsletter/confirmation';
 
 const localHosts = new Set(['127.0.0.1', 'localhost']);
@@ -28,17 +28,17 @@ const isExternalRequest = (url: string) => {
 };
 
 const setFixtureState = async (state: 'empty' | 'populated' | 'delayed' | 'failed') => {
-    const response = await fetch(`${fixtureURL}/__clo140/state/${state}`);
+    const response = await fetch(`${fixtureURL}/__cc_fixture/state/${state}`);
     expect(response.ok).toBeTruthy();
 };
 
 const setSignupState = async (state: 'success' | 'failure' | 'delayed-success') => {
-    const response = await fetch(`${fixtureURL}/__clo140/signup-state/${state}`);
+    const response = await fetch(`${fixtureURL}/__cc_fixture/signup-state/${state}`);
     expect(response.ok).toBeTruthy();
 };
 
 const readSignupRequests = async () => {
-    const response = await fetch(`${fixtureURL}/__clo140/signup-requests`);
+    const response = await fetch(`${fixtureURL}/__cc_fixture/signup-requests`);
     expect(response.ok).toBeTruthy();
     return (await response.json()) as {
         signupState: string;
@@ -246,8 +246,8 @@ const axeFingerprint = (ruleId: string, node: { html: string; target: unknown })
 };
 
 const inheritedAxeFindings = new Map([
-    ['link-name|https://www.instagram.com/cloudcityfestival', 'CLO-174: footer Instagram icon accessible name'],
-    ['link-name|https://www.facebook.com/cloudcityfestival/', 'CLO-174: footer Facebook icon accessible name']
+    ['link-name|https://www.instagram.com/cloudcityfestival', 'signup-footer-accessibility-remediation: footer Instagram icon accessible name'],
+    ['link-name|https://www.facebook.com/cloudcityfestival/', 'signup-footer-accessibility-remediation: footer Facebook icon accessible name']
 ]);
 
 test.beforeEach(async ({ page }) => {
@@ -356,15 +356,11 @@ test('supports keyboard disclosure, focus visibility, persistence, and form vali
     await page.keyboard.press('Enter');
 
     await expect(details).toHaveAttribute('open', '');
-    await expect(
-        relationship.getByText(
-            "Sign up to receive Cloud City updates about future events. We'll email you to confirm. Unsubscribe at any time.",
-            { exact: true }
-        )
-    ).toBeVisible();
-    const firstName = relationship.getByLabel('First Name');
+    await expect(relationship.getByText('Sign up to receive Cloud City updates.', { exact: true })).toBeVisible();
+    await expect(relationship.getByText(/Look out for an email to confirm your subscription\. Unsubscribe at any time\./)).toBeVisible();
+    const firstName = relationship.getByLabel('First Name (Optional)');
     const email = relationship.getByLabel('Email');
-    await expect(firstName).toHaveAttribute('aria-required', 'true');
+    await expect(firstName).not.toHaveAttribute('aria-required');
     await expect(email).toHaveAttribute('aria-required', 'true');
     await firstName.fill('Synthetic Tester');
     await email.fill('synthetic@example.invalid');
@@ -381,9 +377,7 @@ test('supports keyboard disclosure, focus visibility, persistence, and form vali
     await firstName.fill('');
     await email.fill('not-an-email');
     await relationship.getByRole('button', { name: 'Subscribe' }).click();
-    await expect(relationship.getByText('Gotta name...?')).toHaveAttribute('role', 'alert');
-    await expect(firstName).toHaveAttribute('aria-invalid', 'true');
-    await expect(firstName).toHaveAttribute('aria-describedby', 'firstName-error');
+    await expect(firstName).toHaveAttribute('aria-invalid', 'false');
     await expect(relationship.getByText("That email doesn't look quite right...")).toHaveAttribute('role', 'alert');
     await expect(email).toHaveAttribute('aria-describedby', 'email-error');
 });
@@ -393,8 +387,7 @@ test('submits the rendered form through the loopback MailerLite boundary and rep
 
     const relationship = relationshipSection(page);
     await relationship.getByText('Prefer email updates?', { exact: true }).click();
-    await relationship.getByLabel('First Name').fill('Ada');
-    await relationship.getByLabel('Last Name (Optional)').fill('Lovelace');
+    await relationship.getByLabel('First Name (Optional)').fill('Ada');
     await relationship.getByLabel('Email').fill('ada@example.invalid');
     await relationship.getByRole('button', { name: 'Subscribe' }).click();
 
@@ -404,12 +397,30 @@ test('submits the rendered form through the loopback MailerLite boundary and rep
     expect(signup.requests[0]).toMatchObject({
         email: 'ada@example.invalid',
         fields: {
-            name: 'Ada',
-            last_name: 'Lovelace'
+            name: 'Ada'
         },
         groups: ['125237533318579422'],
         status: 'unconfirmed'
     });
+});
+
+test('submits an email-only signup without overwriting historical name attributes', async ({ page }) => {
+    await page.goto('/');
+
+    const relationship = relationshipSection(page);
+    await relationship.getByText('Prefer email updates?', { exact: true }).click();
+    await relationship.getByLabel('Email').fill('email-only@example.invalid');
+    await relationship.getByRole('button', { name: 'Subscribe' }).click();
+
+    await expect(relationship.getByRole('status')).toHaveText(/Check your email to confirm your subscription/i);
+    const signup = await readSignupRequests();
+    expect(signup.requests).toHaveLength(1);
+    expect(signup.requests[0]).toMatchObject({
+        email: 'email-only@example.invalid',
+        groups: ['125237533318579422'],
+        status: 'unconfirmed'
+    });
+    expect(signup.requests[0]).not.toHaveProperty('fields');
 });
 
 test('renders failure feedback and recovers on a later submission', async ({ page }) => {
@@ -418,7 +429,7 @@ test('renders failure feedback and recovers on a later submission', async ({ pag
 
     const relationship = relationshipSection(page);
     await relationship.getByText('Prefer email updates?', { exact: true }).click();
-    await relationship.getByLabel('First Name').fill('Ada');
+    await relationship.getByLabel('First Name (Optional)').fill('Ada');
     await relationship.getByLabel('Email').fill('ada@example.invalid');
     await relationship.getByRole('button', { name: 'Subscribe' }).click();
 
@@ -438,7 +449,7 @@ test('prevents duplicate server-action submissions while the loopback provider i
 
     const relationship = relationshipSection(page);
     await relationship.getByText('Prefer email updates?', { exact: true }).click();
-    await relationship.getByLabel('First Name').fill('Ada');
+    await relationship.getByLabel('First Name (Optional)').fill('Ada');
     await relationship.getByLabel('Email').fill('ada@example.invalid');
     const submit = relationship.locator('button[type="submit"]');
     await submit.click();
@@ -463,7 +474,7 @@ test('keeps Brevo transport inactive in the rendered server-action journey', asy
         await page.goto(`${preview.url}/`);
         const relationship = relationshipSection(page);
         await relationship.getByText('Prefer email updates?', { exact: true }).click();
-        await relationship.getByLabel('First Name').fill('Ada');
+        await relationship.getByLabel('First Name (Optional)').fill('Ada');
         await relationship.getByLabel('Email').fill('ada@example.invalid');
         await relationship.getByRole('button', { name: 'Subscribe' }).click();
 
@@ -557,7 +568,7 @@ test.describe('touch/no-hover', () => {
         const disclosure = relationship.getByText('Prefer email updates?', { exact: true });
         await disclosure.tap();
         await expect(relationship.locator('details')).toHaveAttribute('open', '');
-        await expect(relationship.getByLabel('First Name')).toBeVisible();
+        await expect(relationship.getByLabel('First Name (Optional)')).toBeVisible();
     });
 });
 
@@ -713,7 +724,7 @@ test('reports applicable A/AA axe findings in collapsed and expanded states', as
 
     await scan('collapsed');
     await relationship.getByText('Prefer email updates?', { exact: true }).click();
-    await expect(relationship.getByLabel('First Name')).toBeVisible();
+    await expect(relationship.getByLabel('First Name (Optional)')).toBeVisible();
     await scan('expanded');
 
     const findings = scans.flatMap(scanResult =>
@@ -773,14 +784,14 @@ test('reports applicable A/AA axe findings in collapsed and expanded states', as
 
 test('proves the browser interception boundary without external completion or navigation', async ({ page }) => {
     await page.goto('/');
-    await page.evaluate(() => fetch('https://example.invalid/clo140-interception-probe').catch(() => undefined));
+    await page.evaluate(() => fetch('https://example.invalid/cloud-city-interception-probe').catch(() => undefined));
 
     const diagnostics = diagnosticsByPage.get(page);
     await expect
-        .poll(() => diagnostics?.externalAttempts.some(url => url.includes('clo140-interception-probe')))
+        .poll(() => diagnostics?.externalAttempts.some(url => url.includes('cloud-city-interception-probe')))
         .toBeTruthy();
     await expect
-        .poll(() => diagnostics?.externalAborts.some(item => item.url.includes('clo140-interception-probe')))
+        .poll(() => diagnostics?.externalAborts.some(item => item.url.includes('cloud-city-interception-probe')))
         .toBeTruthy();
     expect(diagnostics?.externalResponses).toEqual([]);
     expect(diagnostics?.externalNavigations).toEqual([]);

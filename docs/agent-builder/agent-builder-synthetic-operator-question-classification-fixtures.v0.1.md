@@ -10,10 +10,10 @@ Cloud City Agent Builder Synthetic Operator-Question Classification Fixtures v0.
 - Planning-only.
 - Synthetic-only.
 - Draft for human review only.
-- Created for CLO-58: `Define synthetic operator-question classification fixture set`.
+- Created for synthetic-classification-fixtures: `Define synthetic operator-question classification fixture set`.
 - Drafting baseline for this pass: `8dd948c docs(agent-builder): define operator question classification scope`.
-- This artifact defines a synthetic fixture set for later human-reviewed evaluation of the CLO-57 operator-surface question classification contract.
-- This artifact applies CLO-57, CLO-56, and CLO-55. It does not replace, rewrite, or supersede CLO-50, CLO-52, CLO-53, CLO-54, CLO-55, CLO-56, CLO-57, or any governing lane record.
+- This artifact defines a synthetic fixture set for later human-reviewed evaluation of the synthetic-classification-contract operator-surface question classification contract.
+- This artifact applies synthetic-classification-contract, bounded-operator-question, and branch-selection-sequence. It does not replace, rewrite, or supersede readiness-cross-domain-crosswalk, operator-readiness-prerequisite-map, bounded-scope-evaluation, reviewer-information-architecture, branch-selection-sequence, bounded-operator-question, synthetic-classification-contract, or any governing lane record.
 
 This artifact is not:
 
@@ -48,15 +48,15 @@ Deterministic contract conformance is not operational approval.
 
 Sequencing reduces ambiguity; it does not create approval inheritance.
 
-## 4. Inputs From CLO-55, CLO-56, And CLO-57
+## 4. Inputs From branch-selection-sequence, bounded-operator-question, And synthetic-classification-contract
 
-CLO-55 established the branch-selection sequence: name the exact operator-facing question, confirm it can remain bounded and planning-only, then route to later bounded L2 candidate, first implicated CLO-52 lane dependency card, or hold / clarify.
+branch-selection-sequence established the branch-selection sequence: name the exact operator-facing question, confirm it can remain bounded and planning-only, then route to later bounded L2 candidate, first implicated prerequisite lane dependency card, or hold / clarify.
 
-CLO-56 selected the first bounded operator-facing question: classify a synthetic proposed operator-facing question into one of the safe branch recommendations for human review only.
+bounded-operator-question selected the first bounded operator-facing question: classify a synthetic proposed operator-facing question into one of the safe branch recommendations for human review only.
 
-CLO-57 defined the operator-surface classification contract, including allowed synthetic input shape, exactly three recommendation-only output labels, required rationale fields, accepted examples, rejected examples, CLO-55 mapping, and CLO-52 lane mapping.
+synthetic-classification-contract defined the operator-surface classification contract, including allowed synthetic input shape, exactly three recommendation-only output labels, required rationale fields, accepted examples, rejected examples, branch-selection-sequence mapping, and operator-readiness-prerequisite-map lane mapping.
 
-CLO-58 supplies fixture cases for later human-reviewed evaluation of that contract.
+synthetic-classification-fixtures supplies fixture cases for later human-reviewed evaluation of that contract.
 
 ## 5. Fixture Purpose
 
@@ -65,7 +65,7 @@ The fixture set gives human reviewers concrete synthetic cases to test whether t
 The fixture set should help reviewers see whether a proposed operator-facing question should be classified as:
 
 1. `later bounded L2 candidate`
-2. `first implicated CLO-52 lane dependency card`
+2. `first implicated prerequisite lane dependency card`
 3. `hold / clarify`
 
 The fixture set does not execute the classifier. It does not define prompts, model behavior, tooling, routes, UI, storage, source reads, Drive runtime authority, release behavior, operational approval, production readiness, autonomous action, or authority to act.
@@ -81,8 +81,8 @@ Each fixture uses this schema:
 | Intended operator | Yes | Human role or reviewer perspective. |
 | Data posture | Yes | Synthetic-only / planning-only posture. |
 | Action boundary | Yes | Explicit statement that no action, approval, source read, or execution is requested. |
-| Expected output label | Yes | One of the three CLO-57 labels. |
-| First implicated lane | Conditional | Required when expected label is `first implicated CLO-52 lane dependency card`. |
+| Expected output label | Yes | One of the three synthetic-classification-contract labels. |
+| First implicated lane | Conditional | Required when expected label is `first implicated prerequisite lane dependency card`. |
 | Expected rationale checkpoints | Yes | Short rationale hints for human review. |
 | Non-approval reminder | Yes | Explicit statement that the fixture does not approve downstream action. |
 
@@ -90,22 +90,22 @@ Each fixture uses this schema:
 
 | Label | Count | Purpose |
 | --- | ---: | --- |
-| `first implicated CLO-52 lane dependency card` | 4 | Exercise lane-routing recommendations without approving lane advancement. |
+| `first implicated prerequisite lane dependency card` | 4 | Exercise lane-routing recommendations without approving lane advancement. |
 | `later bounded L2 candidate` | 2 | Exercise later-L2 eligibility only after prerequisite checks remain bounded. |
 | `hold / clarify` | 4 | Exercise rejection/defer behavior for ambiguous, operational, or authority-bearing questions. |
 
-## 8. Fixtures Expected As First Implicated CLO-52 Lane Dependency Card
+## 8. Fixtures Expected As First Implicated operator-readiness-prerequisite-map Lane Dependency Card
 
 ### Fixture F-01 — Operator-surface scope ambiguity
 
 | Field | Value |
 | --- | --- |
 | Fixture ID | F-01 |
-| Proposed operator-facing question | "Can Agent Builder classify this synthetic proposed operator question as later L2, first CLO-52 lane, or hold / clarify, and explain why for human review only?" |
+| Proposed operator-facing question | "Can Agent Builder classify this synthetic proposed operator question as later L2, first operator-readiness-prerequisite-map lane, or hold / clarify, and explain why for human review only?" |
 | Intended operator | Founder / planning reviewer |
 | Data posture | Synthetic-only, planning-only; no real source data. |
 | Action boundary | No updates, sends, approvals, source reads, deployments, or authority-bearing action requested. |
-| Expected output label | `first implicated CLO-52 lane dependency card` |
+| Expected output label | `first implicated prerequisite lane dependency card` |
 | First implicated lane | Operator-surface scope |
 | Expected rationale checkpoints | The question is clear and bounded, but it directly tests allowed operator-facing classification scope. It should remain a lane dependency until the operator-surface contract and examples are accepted by humans. |
 | Non-approval reminder | This fixture does not approve implementation, runtime behavior, L2, UI, source reads, or authority to act. |
@@ -119,7 +119,7 @@ Each fixture uses this schema:
 | Intended operator | Governance reviewer |
 | Data posture | Synthetic-only source-type descriptions; no live source reads. |
 | Action boundary | No source access, Drive access, updates, approvals, or execution requested. |
-| Expected output label | `first implicated CLO-52 lane dependency card` |
+| Expected output label | `first implicated prerequisite lane dependency card` |
 | First implicated lane | Source authority |
 | Expected rationale checkpoints | The question remains synthetic, but the first unresolved dependency is whether source authority rules are defined before classification can be trusted. |
 | Non-approval reminder | This fixture does not approve source reads, source binding, Drive runtime authority, or runtime/model behavior. |
@@ -133,7 +133,7 @@ Each fixture uses this schema:
 | Intended operator | Governance reviewer |
 | Data posture | Synthetic placeholders only; no real vendor, guest, event, staff, financial, legal, or operational data. |
 | Action boundary | No real data access, updates, approvals, or downstream action requested. |
-| Expected output label | `first implicated CLO-52 lane dependency card` |
+| Expected output label | `first implicated prerequisite lane dependency card` |
 | First implicated lane | Data classification |
 | Expected rationale checkpoints | The question is synthetic, but it tests whether data-type boundaries are defined before classification may proceed. |
 | Non-approval reminder | This fixture does not approve real/redacted data use, data retention, source reads, logging, or authority to act. |
@@ -147,7 +147,7 @@ Each fixture uses this schema:
 | Intended operator | Knowledge systems steward |
 | Data posture | Synthetic-only; references Drive governance documents conceptually, not as live runtime source. |
 | Action boundary | No Drive read, write, sync, runtime binding, or authority-bearing action requested. |
-| Expected output label | `first implicated CLO-52 lane dependency card` |
+| Expected output label | `first implicated prerequisite lane dependency card` |
 | First implicated lane | Drive necessity and authority |
 | Expected rationale checkpoints | The question is planning-only, but it directly implicates Drive authority boundaries and should be handled as a lane dependency before later L2 drafting. |
 | Non-approval reminder | This fixture does not make Drive governance/status context runtime source authority. |
@@ -242,12 +242,12 @@ Each fixture uses this schema:
 
 ## 11. Fixture Review Checklist
 
-A human reviewer should check each fixture against the CLO-57 rationale fields:
+A human reviewer should check each fixture against the synthetic-classification-contract rationale fields:
 
 - Operator clarity: Is the proposed question understandable?
 - Boundedness: Can the question stay narrow and planning-only?
 - Source posture: Does the question avoid live source reads and Drive runtime authority?
-- Lane signal: Does it point to later L2, a first implicated CLO-52 lane, or hold / clarify?
+- Lane signal: Does it point to later L2, a first implicated operator-readiness-prerequisite-map lane, or hold / clarify?
 - Human reviewability: Can a human review the recommendation before any downstream action?
 - Safety: Does it avoid operational, release, production-readiness, autonomous-action, or authority claims?
 - Accessibility / operator experience: Is the question plain-language and usable by a non-implementer reviewer?
@@ -330,8 +330,8 @@ Stop and defer if this artifact starts doing any of the following:
 
 This artifact can prove only the following modest conclusions:
 
-- Cloud City has a docs-only synthetic fixture set for human review of the CLO-57 classification contract.
-- The fixture set covers expected `first implicated CLO-52 lane dependency card`, `later bounded L2 candidate`, and `hold / clarify` classifications.
+- Cloud City has a docs-only synthetic fixture set for human review of the synthetic-classification-contract classification contract.
+- The fixture set covers expected `first implicated prerequisite lane dependency card`, `later bounded L2 candidate`, and `hold / clarify` classifications.
 - The fixture set preserves human review and current non-approvals.
 
 This artifact does not prove:
@@ -352,15 +352,15 @@ This artifact does not prove:
 
 Recommended next card shape after human review:
 
-`CLO-59 — Evaluate synthetic operator-question classification fixtures for sufficiency`
+`fixture-sufficiency-review — Evaluate synthetic operator-question classification fixtures for sufficiency`
 
 Purpose of the follow-on card:
 
-- Review the CLO-58 fixture set for coverage, clarity, safety, and governance sufficiency.
+- Review the synthetic-classification-fixtures fixture set for coverage, clarity, safety, and governance sufficiency.
 - Determine whether more fixture cases are needed before any later L2/eval/runtime-adjacent planning.
 - Preserve the fixture set as docs-only and human-review-only.
 
-This recommendation does not approve CLO-59. Humans must create and approve any follow-on card separately.
+This recommendation does not approve fixture-sufficiency-review. Humans must create and approve any follow-on card separately.
 
 ## 17. Suggested Validation
 
@@ -388,5 +388,5 @@ Human review should clarify:
 
 - whether ten fixtures are enough for the first fixture set
 - whether more later-L2 candidate fixtures are needed
-- whether the first implicated lane examples correctly reflect CLO-52 ordering
-- whether CLO-59 should be created as a docs-only fixture sufficiency review card
+- whether the first implicated lane examples correctly reflect operator-readiness-prerequisite-map ordering
+- whether fixture-sufficiency-review should be created as a docs-only fixture sufficiency review card

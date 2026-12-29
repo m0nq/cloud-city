@@ -6,7 +6,7 @@
 - Planning-only.
 - Synthetic-first.
 - Definition-of-Ready only.
-- Created for CLO-76: `Define first candidate vertical slice and Definition of Ready`.
+- Created for candidate-vertical-slice: `Define first candidate vertical slice and Definition of Ready`.
 - Baseline: `8eee5ca docs(agent-builder): define vertical slice transition charter`.
 
 This artifact does not approve implementation, runtime behavior, source automation, Drive runtime authority, UI implementation, CLI behavior, database changes, persistence, logging, retained records, release, operational approval, production readiness, autonomous action, external communication, or authority to act.
@@ -76,7 +76,7 @@ so that I can record a clear planning recommendation without implying implementa
 ## 7. Allowed Classification Outcomes
 
 1. `later bounded L2 candidate`
-2. `first implicated CLO-52 lane dependency card`
+2. `first implicated prerequisite lane dependency card`
 3. `hold / clarify`
 
 These outcomes are planning classifications only. They are not operational approval.
@@ -120,7 +120,7 @@ The slice is not ready for implementation until all required items below are res
 
 ### 8.5 IA, UX, And Accessibility
 
-- [x] Reviewer information architecture exists in CLO-74.
+- [x] Reviewer information architecture exists in reviewer-workflow-information-architecture.
 - [ ] End-to-end task flow is accepted for this slice.
 - [ ] Empty, loading, blocked, error, and success states are defined.
 - [ ] Keyboard and focus behavior is defined.
@@ -163,9 +163,9 @@ The candidate user goal and governance boundary are sufficiently clear, but data
 
 This is an expected planning result, not a failure.
 
-## 10. Acceptance Criteria For CLO-76
+## 10. Acceptance Criteria For candidate-vertical-slice
 
-CLO-76 passes for human review when:
+candidate-vertical-slice passes for human review when:
 
 - the first candidate slice is explicit;
 - user goal and reviewer role are explicit;
@@ -193,11 +193,11 @@ Stop and defer if future work attempts to:
 
 Recommended next card:
 
-`CLO-77 — Define first-slice data, source, and persistence boundary`
+`data-source-persistence-boundary — Define first-slice data, source, and persistence boundary`
 
 Rationale:
 
-- CLO-76 identifies the first candidate slice and exposes its readiness gaps.
+- candidate-vertical-slice identifies the first candidate slice and exposes its readiness gaps.
 - Data, source, temporary-state, and persistence boundaries are the highest-risk prerequisites before detailed IA/UX/UI planning or implementation.
 - Resolving those boundaries will make later test, release, and visual-planning work more concrete.
 
@@ -242,7 +242,7 @@ git diff --check
 Human review should clarify:
 
 - whether this is the correct first candidate slice;
-- whether CLO-77 should cover temporary state and future persistence together;
-- whether auth/role planning belongs in CLO-77 or a separate card;
+- whether data-source-persistence-boundary should cover temporary state and future persistence together;
+- whether auth/role planning belongs in data-source-persistence-boundary or a separate card;
 - whether test/eval/release planning should remain a separate follow-up;
 - whether IA/UX prototype planning should remain deferred until those gates are resolved.

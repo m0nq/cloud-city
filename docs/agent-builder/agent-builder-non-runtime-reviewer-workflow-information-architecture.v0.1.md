@@ -7,7 +7,7 @@
 - Synthetic-first.
 - Non-runtime.
 - Human-review-only.
-- Created for CLO-74: `Define non-runtime reviewer workflow information architecture`.
+- Created for reviewer-workflow-information-architecture: `Define non-runtime reviewer workflow information architecture`.
 - Baseline: `ac0869a docs(agent-builder): clean dry-run markdown whitespace`.
 
 This artifact defines information architecture only. It does not approve implementation, runtime behavior, source automation, Drive runtime authority, UI implementation, CLI behavior, persistence, logging, retained records, release, operational approval, production readiness, autonomous action, external communication, or authority to act.
@@ -22,11 +22,11 @@ Drive governance/status context is not runtime source authority. Deterministic c
 
 ## 3. Source Context
 
-CLO-72 defined the first non-runtime reviewer workflow context packet shape.
+reviewer-context-packet defined the first non-runtime reviewer workflow context packet shape.
 
-CLO-73 dry-ran that packet shape with synthetic packet examples. The dry run found that the packet shape is usable for human review and that the next learning bottleneck is reviewer information architecture.
+reviewer-context-dry-run dry-ran that packet shape with synthetic packet examples. The dry run found that the packet shape is usable for human review and that the next learning bottleneck is reviewer information architecture.
 
-CLO-73 also identified that evidence location should be repo-first, with Linear comments reserved for concise progress or completion evidence.
+reviewer-context-dry-run also identified that evidence location should be repo-first, with Linear comments reserved for concise progress or completion evidence.
 
 ## 4. Information Architecture Goal
 
@@ -59,7 +59,7 @@ Purpose: orient the reviewer.
 Contains only:
 
 - review ID;
-- related CLO issue ID;
+- related work item ID;
 - baseline commit;
 - artifact path;
 - reviewer role;
@@ -71,10 +71,10 @@ Does not contain runtime IDs, user IDs, customer IDs, event records, model run I
 
 Purpose: show the bounded packet being reviewed.
 
-Contains only the CLO-72 packet fields:
+Contains only the reviewer-context-packet packet fields:
 
 - packet ID;
-- related CLO issue ID;
+- related work item ID;
 - baseline commit;
 - proposed workflow title;
 - context category;
@@ -142,7 +142,7 @@ Purpose: record the human planning classification.
 Allowed reviewer decisions:
 
 1. `later bounded L2 candidate`
-2. `first implicated CLO-52 lane dependency card`
+2. `first implicated prerequisite lane dependency card`
 3. `hold / clarify`
 
 The decision is a planning classification only. It is not operational approval.
@@ -201,7 +201,7 @@ A next-step recommendation is not approval to implement.
 Recommended planning flow:
 
 1. Read the review header.
-2. Confirm the baseline and related CLO issue.
+2. Confirm the baseline and related work item.
 3. Read the context packet summary.
 4. Check boundary reminders.
 5. Compare allowed references against forbidden uses.
@@ -217,7 +217,7 @@ If any step implies implementation, automation, runtime behavior, persistence, l
 ```text
 Review Header
 - Review ID
-- Related CLO
+- Related work item
 - Baseline
 - Artifact path
 - Reviewer role
@@ -240,7 +240,7 @@ Boundary Reminders
 
 Reviewer Decision
 - later bounded L2 candidate
-- first implicated CLO-52 lane dependency card
+- first implicated prerequisite lane dependency card
 - hold / clarify
 
 Evidence Note
@@ -305,17 +305,17 @@ Remaining questions:
 
 - whether to create a static visual prototype planning artifact next;
 - whether to run a tabletop review of this IA first;
-- whether repo-first evidence language should be backpatched into CLO-72 or left carried forward from CLO-73/CLO-74.
+- whether repo-first evidence language should be backpatched into reviewer-context-packet or left carried forward from reviewer-context-dry-run/reviewer-workflow-information-architecture.
 
 ## 12. Recommended Next Branch
 
 Recommended next card:
 
-`CLO-75 — Plan static non-runtime reviewer workflow visual prototype`
+`static-reviewer-workflow-prototype — Plan static non-runtime reviewer workflow visual prototype`
 
 Rationale:
 
-- CLO-74 defines the reviewer IA.
+- reviewer-workflow-information-architecture defines the reviewer IA.
 - A static visual prototype plan can test whether the IA is understandable without implementing UI.
 - This keeps the work planning-only and reversible.
 
@@ -383,4 +383,4 @@ Human review should clarify:
 - whether this IA is clear enough for static visual prototype planning;
 - whether a tabletop dry run should happen first;
 - whether repo-first evidence location should be backpatched into earlier packet artifacts;
-- whether CLO-75 should create a visual prototype plan or another IA dry run.
+- whether static-reviewer-workflow-prototype should create a visual prototype plan or another IA dry run.

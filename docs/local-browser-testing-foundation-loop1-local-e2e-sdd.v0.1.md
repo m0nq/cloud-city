@@ -1,17 +1,17 @@
-# CLO-140 Loop 1 — Local browser-testing foundation SDD v0.1
+# Local browser-testing foundation Loop 1 — Local browser-testing foundation SDD v0.1
 
 Date: 2026-11-28
-Issue: [CLO-140](https://linear.app/cloud-city-fest/issue/CLO-140/cicd-add-playwright-e2e-gates-around-vercel-deployment)
-Initial consumer: CLO-171 relationship experience
-Related accessibility owner: [CLO-174](https://linear.app/cloud-city-fest/issue/CLO-174/website-restore-signup-error-accessibility-and-footer-social-link)
-Related planning: CLO-48 tool-selection criteria and the repository Playwright direction record
+Historical work-item context: maintained outside the repository
+Initial consumer: relationship experience
+Related accessibility ownership: maintained outside the repository
+Related planning: UI-quality-tooling-direction tool-selection criteria and the repository Playwright direction record
 Status: proposal only; no implementation or dependency authorization
 
 ## Purpose and decision
 
 Define the smallest reusable local browser-testing foundation that can reduce recurring manual regression work without weakening human visual, native zoom, or screen-reader acceptance. Playwright is the repository’s recorded future direction. Cypress remains installed but dormant, with no active specs or CI gate. This SDD does not install Playwright, axe, browser binaries, or any new dependency.
 
-The first consumer should be a narrow CLO-171 relationship journey: render the actual homepage context, exercise the Partiful-first disclosure, verify keyboard/focus semantics, inspect responsive geometry, and run a supplemental axe scan. It should not become a generalized visual-regression suite or a replacement for Founder/Design acceptance.
+The first consumer should be a narrow relationship-experience relationship journey: render the actual homepage context, exercise the Partiful-first disclosure, verify keyboard/focus semantics, inspect responsive geometry, and run a supplemental axe scan. It should not become a generalized visual-regression suite or a replacement for Founder/Design acceptance.
 
 ## Current evidence
 
@@ -37,17 +37,17 @@ The first slice should:
 
 ## Proposed coverage and acceptance IDs
 
-- `CLO140-L1-KB-01`: keyboard order reaches Partiful and the native disclosure; activation works without a pointer; focus is visible and does not cause overflow.
-- `CLO140-L1-A11Y-01`: accessible names, roles, labels, required/invalid states, error IDs, and form-level error associations are present in the rendered tree.
-- `CLO140-L1-ARIA-01`: an ARIA snapshot is used where it adds stable structure evidence; it is not presented as proof of VoiceOver announcements.
-- `CLO140-L1-RESP-01`: 1440×900, intermediate desktop, 390×844, and 320×568 preserve wrapping, no horizontal overflow, stable disclosure reflow, and ornament width/proportion.
-- `CLO140-L1-MOTION-01`: computed Original 01 declarations remain exact; reduced motion suppresses the sweep, arrow transition, and glint.
-- `CLO140-L1-FORCED-01`: forced colors preserve usable control, focus, and text contrast without depending on decorative gradients.
-- `CLO140-L1-TOUCH-01`: a touch/no-hover context retains usable activation and does not depend on hover-only motion.
-- `CLO140-L1-REENTRY-01`: rapid pointer entry/exit does not leave an invalid persistent optical state.
-- `CLO140-L1-EVENT-01`: synthetic loading, empty, populated, and failure states are distinct and visitor-readable.
-- `CLO140-L1-FORM-01`: synthetic invalid, pending, provider-failure, confirmation, and duplicate-submit cases preserve existing provider boundaries and do not send external data.
-- `CLO140-L1-AXE-01`: an axe scan reports zero unreviewed serious/critical violations for the tested route, with documented exclusions and manual follow-up.
+- `BROWSER-L1-KB-01`: keyboard order reaches Partiful and the native disclosure; activation works without a pointer; focus is visible and does not cause overflow.
+- `BROWSER-L1-A11Y-01`: accessible names, roles, labels, required/invalid states, error IDs, and form-level error associations are present in the rendered tree.
+- `BROWSER-L1-ARIA-01`: an ARIA snapshot is used where it adds stable structure evidence; it is not presented as proof of VoiceOver announcements.
+- `BROWSER-L1-RESP-01`: 1440×900, intermediate desktop, 390×844, and 320×568 preserve wrapping, no horizontal overflow, stable disclosure reflow, and ornament width/proportion.
+- `BROWSER-L1-MOTION-01`: computed Original 01 declarations remain exact; reduced motion suppresses the sweep, arrow transition, and glint.
+- `BROWSER-L1-FORCED-01`: forced colors preserve usable control, focus, and text contrast without depending on decorative gradients.
+- `BROWSER-L1-TOUCH-01`: a touch/no-hover context retains usable activation and does not depend on hover-only motion.
+- `BROWSER-L1-REENTRY-01`: rapid pointer entry/exit does not leave an invalid persistent optical state.
+- `BROWSER-L1-EVENT-01`: synthetic loading, empty, populated, and failure states are distinct and visitor-readable.
+- `BROWSER-L1-FORM-01`: synthetic invalid, pending, provider-failure, confirmation, and duplicate-submit cases preserve existing provider boundaries and do not send external data.
+- `BROWSER-L1-AXE-01`: an axe scan reports zero unreviewed serious/critical violations for the tested route, with documented exclusions and manual follow-up.
 
 ## Evidence boundaries
 
@@ -59,12 +59,12 @@ Human or native checks: true browser zoom, actual VoiceOver announcements and ro
 
 ## Future CI relationship
 
-CLO-140 should eventually use a layered model: a release-blocking pre-production suite against a locally served production build or immutable preview, followed by a smaller non-mutating post-deploy browser smoke. Existing HTTP route checks remain a separate signal. A `200` response is never browser smoke. Deployment cannot be reported complete when required browser gates fail or cannot be observed.
+browser-testing-foundation should eventually use a layered model: a release-blocking pre-production suite against a locally served production build or immutable preview, followed by a smaller non-mutating post-deploy browser smoke. Existing HTTP route checks remain a separate signal. A `200` response is never browser smoke. Deployment cannot be reported complete when required browser gates fail or cannot be observed.
 
 The first local slice must prove stable evidence before CI enforcement. No production credentials, production signup, analytics mutation, Partiful authentication/following, or shared mutable test data is permitted.
 
 ## Risks and exclusions
 
-Do not add broad screenshot comparison, a second Cypress/Playwright parallel program, permanent test-only production abstractions, or generalized accessibility remediation under CLO-171. CLO-174 retains signup/footer remediation ownership. CLO-48 remains the tool-selection planning owner; this SDD is a bounded CLO-140 proposal, not a CLO-48 completion claim. CLO-20’s learning cadence remains separate.
+Do not add broad screenshot comparison, a second Cypress/Playwright parallel program, permanent test-only production abstractions, or generalized accessibility remediation under relationship-experience. signup-footer-accessibility-remediation retains signup/footer remediation ownership. UI-quality-tooling-direction remains the tool-selection planning owner; this SDD is a bounded browser-testing-foundation proposal, not a UI-quality-tooling-direction completion claim. learning-cadence’s learning cadence remains separate.
 
 Approval of this SDD alone does not authorize package changes, browser downloads, CI changes, production smoke, or release approval.

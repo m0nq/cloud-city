@@ -1,20 +1,20 @@
-# CLO-171 Loop 2 — Relationship experience SDD v0.3
+# Relationship experience Loop 2 — Relationship experience SDD v0.3
 
 Date: 2026-11-27
-Accountable issue: [CLO-171](https://linear.app/cloud-city-fest/issue/CLO-171/marketing-reconcile-governed-digital-portfolio-and-necessary-audience)
-Related accessibility owner: [CLO-174](https://linear.app/cloud-city-fest/issue/CLO-174/website-restore-signup-error-accessibility-and-footer-social-link)
+Accountability: maintained outside the repository
+Related accessibility ownership: maintained outside the repository
 Status: Founder-authorized bounded corrective increment; contextual acceptance remains pending
 
 ## Authority and amendment status
 
-This document supersedes the execution wording of [CLO-171 Loop 2 SDD v0.2](./CLO-171-loop2-sdd.v0.2.md) only where this amendment is explicit. All v0.2 contracts, acceptance IDs, provider boundaries, accessibility safeguards, TDD sequence, isolation rules and release exclusions remain normative.
+This document supersedes the execution wording of [relationship-experience Loop 2 SDD v0.2](./relationship-experience-loop2-sdd.v0.2.md) only where this amendment is explicit. All v0.2 contracts, acceptance IDs, provider boundaries, accessibility safeguards, TDD sequence, isolation rules and release exclusions remain normative.
 
 The accepted creative direction is unchanged: A2 and Original 01. This is an integration refinement, not a new creative exploration, alternate composition, or accepted-master revision.
 
 Authoritative sources:
 
-- [CLO-171](https://linear.app/cloud-city-fest/issue/CLO-171/marketing-reconcile-governed-digital-portfolio-and-necessary-audience)
-- [CLO-174](https://linear.app/cloud-city-fest/issue/CLO-174/website-restore-signup-error-accessibility-and-footer-social-link)
+- the corresponding external work-item record
+- the corresponding external work-item record
 - [approved review folder](https://drive.google.com/drive/folders/1Xq_Di2_2NJdnNvWdKtWUHyGzwmKi1uR1)
 - [Founder-accepted creative v0.3](https://drive.google.com/file/d/1kdm0_n0R4JYGUIIANkZP6rUOGEylTEO5/view)
 - [historical contextual evaluation v0.3](https://drive.google.com/file/d/1OLXutI34CWyFcGqvOJ3Y6kT_djIOXPzJ/view)
@@ -26,8 +26,8 @@ Authoritative sources:
 - Repository: `m0nq/cloud-city`
 - Expected remote main: `4bced56a720f07edd4416a4cd396cac4c873a12f`
 - Local main governance baseline: `24b6dc34e331b3873b9c877cfe11fdc50a8a9d75`
-- Feature branch: `mw/CLO-171-relationship-experience`
-- Feature worktree: `/Users/archimedes/Projects/cloud-city/mw-CLO-171-relationship-experience`
+- Feature branch: `mw/relationship-experience`
+- Feature worktree: `/Users/archimedes/Projects/cloud-city/mw-relationship-experience`
 - Previous candidate: `3f3121a747bef906f0eaccd8ce9c890e4c249e99`
 - Runtime: Node `24.14.1`, Corepack `0.34.6`, pnpm `11.9.0`
 - Install policy: existing `node_modules`, frozen lockfile only if re-install is separately needed; no dependency or lockfile changes
@@ -87,9 +87,9 @@ Remove only the redundant render-time `console.error` from `EventsList`. Preserv
 
 Strengthen the existing CSS contract test proportionately. Assert that the accepted optical declarations belong to the intended selectors (`.partiful`, `.partiful::before`, `.arrow`, `.glint` and the hover descendants), and assert that the new desktop sizing is scoped to the relationship surface. Do not build an animation parser or introduce a second motion implementation.
 
-### Signup and CLO-174 boundary
+### Signup and signup-footer-accessibility-remediation boundary
 
-Preserve the existing v0.2 signup accessibility and duplicate-submission corrections. Valid values still call `subscribeMember` once only after local validation; invalid values and the honeypot remain local-only; pending, provider failure and confirmation semantics remain unchanged; production-only analytics code remains unchanged. CLO-174 remains separately owned and is not marked complete. Footer remediation remains out of scope.
+Preserve the existing v0.2 signup accessibility and duplicate-submission corrections. Valid values still call `subscribeMember` once only after local validation; invalid values and the honeypot remain local-only; pending, provider failure and confirmation semantics remain unchanged; production-only analytics code remains unchanged. signup-footer-accessibility-remediation remains separately owned and is not marked complete. Footer remediation remains out of scope.
 
 ### Preview isolation
 
@@ -99,10 +99,10 @@ Use only a disposable loopback preview and temporary loopback WordPress GraphQL 
 
 The v0.2 acceptance IDs remain active. This increment adds:
 
-- `CLO171-V03-CSS-01`: desktop refinement is confined to the existing relationship section and does not alter the mobile composition;
-- `CLO171-V03-CSS-02`: geometry, typography, supporting copy, primary CTA and expanded email form have proportionate desktop dimensions without overlap or horizontal overflow;
-- `CLO171-V03-EVT-01`: an exercised `getPosts` rejection renders the failure state and emits the catch-block diagnostic exactly once;
-- `CLO171-V03-REG-01`: Original 01 selector ownership and exact motion/safeguard values remain covered by the CSS contract test.
+- `RELATIONSHIP-V03-CSS-01`: desktop refinement is confined to the existing relationship section and does not alter the mobile composition;
+- `RELATIONSHIP-V03-CSS-02`: geometry, typography, supporting copy, primary CTA and expanded email form have proportionate desktop dimensions without overlap or horizontal overflow;
+- `RELATIONSHIP-V03-EVT-01`: an exercised `getPosts` rejection renders the failure state and emits the catch-block diagnostic exactly once;
+- `RELATIONSHIP-V03-REG-01`: Original 01 selector ownership and exact motion/safeguard values remain covered by the CSS contract test.
 
 Deterministic TDD sequence:
 
@@ -144,4 +144,4 @@ Stop without further edits if:
 - the desktop refinement changes the accepted mobile composition or any Original 01 invariant;
 - the full gates or contextual browser checks expose a consequential regression.
 
-Return the new local candidate with the exact base, previous HEAD, new HEAD, scoped diff, focused and full gate results, preview isolation commands, contextual QA evidence and limitations, separately traceable CLO-174 evidence, self-review findings, and unresolved blockers. Do not infer merge, push, deployment, release or contextual acceptance authority.
+Return the new local candidate with the exact base, previous HEAD, new HEAD, scoped diff, focused and full gate results, preview isolation commands, contextual QA evidence and limitations, separately traceable signup-footer-accessibility-remediation evidence, self-review findings, and unresolved blockers. Do not infer merge, push, deployment, release or contextual acceptance authority.

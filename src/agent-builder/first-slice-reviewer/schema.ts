@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const FIRST_SLICE_CLASSIFICATIONS = [
     'later bounded L2 candidate',
-    'first implicated CLO-52 lane dependency card',
+    'first implicated prerequisite lane dependency card',
     'hold / clarify'
 ] as const;
 

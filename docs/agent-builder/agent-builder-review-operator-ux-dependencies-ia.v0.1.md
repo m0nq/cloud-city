@@ -9,10 +9,10 @@ Cloud City Agent Builder Review / Operator UX Dependencies And Information Archi
 - Docs-only.
 - Planning-only.
 - Draft for human review only.
-- Created for CLO-54: `Map Agent Builder review/operator UX dependencies and IA`.
+- Created for reviewer-information-architecture: `Map Agent Builder review/operator UX dependencies and IA`.
 - Drafting baseline for this pass: `d2328fe docs(agent-builder): add L2 operator scope evaluation`.
 - This artifact maps future review/operator UX dependencies and information architecture at UI-1 only.
-- This artifact organizes future planning only. It does not replace, rewrite, or supersede CLO-52, CLO-53, or any governing record.
+- This artifact organizes future planning only. It does not replace, rewrite, or supersede operator-readiness-prerequisite-map, bounded-scope-evaluation, or any governing record.
 - This artifact uses current repo artifacts as planning references. Prior discovery notes may help locate evidence, but they are not governing authority.
 
 This artifact is not:
@@ -67,8 +67,8 @@ This document is an architectural map for future review/operator UX planning at 
 
 Its purpose is to:
 
-- reference CLO-52 as the prerequisite dependency map for non-UI lanes
-- reference CLO-53 as the governing scope/evaluation gate for what may begin now
+- reference operator-readiness-prerequisite-map as the prerequisite dependency map for non-UI lanes
+- reference bounded-scope-evaluation as the governing scope/evaluation gate for what may begin now
 - explain what UI-1 planning is and what UI-1 planning is not
 - name conceptual information categories that future human-reviewed surfaces may need to keep visible
 - map future dependency references without redefining governing policy
@@ -121,13 +121,13 @@ This document also does not define:
 - prototypes
 - testing criteria beyond acknowledging that deeper validation remains future work
 
-## 7. Relationship To CLO-52
+## 7. Relationship To operator-readiness-prerequisite-map
 
-CLO-52 remains the prerequisite dependency map for this planning area:
+operator-readiness-prerequisite-map remains the prerequisite dependency map for this planning area:
 
 - `docs/agent-builder/agent-builder-bounded-l2-operator-readiness-prerequisite-map.v0.1.md`
 
-This document depends on CLO-52 for:
+This document depends on operator-readiness-prerequisite-map for:
 
 - the upstream lane inventory across operator scope, source authority, data classification, runtime/model behavior, Drive authority, retention/logging/records, release/rollback, and operational approval
 - the rule that UI remains downstream only
@@ -137,12 +137,12 @@ This document depends on CLO-52 for:
 
 This document does not duplicate:
 
-- CLO-52's sequencing table
-- CLO-52's lane-by-lane stop conditions
-- CLO-52's human checkpoint structure
-- CLO-52's downstream dependency framing
+- operator-readiness-prerequisite-map's sequencing table
+- operator-readiness-prerequisite-map's lane-by-lane stop conditions
+- operator-readiness-prerequisite-map's human checkpoint structure
+- operator-readiness-prerequisite-map's downstream dependency framing
 
-Instead, this document uses CLO-52 as the dependency map and limits itself to UI-1 conceptual information architecture that may name those lanes without redefining them.
+Instead, this document uses operator-readiness-prerequisite-map as the dependency map and limits itself to UI-1 conceptual information architecture that may name those lanes without redefining them.
 
 This means:
 
@@ -150,13 +150,13 @@ This means:
 - UI-1 naming clarity does not resolve operator, source, data, runtime, Drive, retention/logging/records, release/rollback, or operational approval questions.
 - Any later UI milestone progression remains separate from governance readiness in those upstream lanes unless the governing lane artifacts and human review say otherwise.
 
-## 8. Relationship To CLO-53
+## 8. Relationship To bounded-scope-evaluation
 
-CLO-53 remains the governing scope/evaluation gate for whether UX planning may begin now:
+bounded-scope-evaluation remains the governing scope/evaluation gate for whether UX planning may begin now:
 
 - `docs/agent-builder/agent-builder-bounded-l2-operator-decision-record-scope-evaluation.v0.1.md`
 
-This document follows CLO-53 by staying limited to:
+This document follows bounded-scope-evaluation by staying limited to:
 
 - docs-only dependency mapping
 - UI-1 information-architecture clarification
@@ -169,7 +169,7 @@ This document does not reopen or approve:
 - UI-4 operator workflow planning
 - UI-5 implementation
 
-If any section of this document starts implying workflow behavior, UI behavior, implementation, runtime semantics, or approval to proceed, it has left the CLO-53 boundary and should stop.
+If any section of this document starts implying workflow behavior, UI behavior, implementation, runtime semantics, or approval to proceed, it has left the bounded-scope-evaluation boundary and should stop.
 
 ## 9. Conceptual Information Architecture
 
@@ -316,14 +316,14 @@ This section maps dependency references only. It does not restate policy for any
 
 | Dependency lane | Why this document references it | Governing reference |
 | --- | --- | --- |
-| Operator scope | This UI-1 map depends on the bounded operator-scope lane already identified in CLO-52. | CLO-52 prerequisite map and `docs/agent-builder/decision-records/agent-builder-cli-operator-planning-governance.v0.1.md` |
-| Source authority | This UI-1 map references source-authority boundaries so category names do not imply stronger authority. | CLO-52 prerequisite map, `docs/agent-builder/decision-records/agent-builder-source-boundary-approval-authority.v0.1.md`, and `docs/agent-builder/decision-records/agent-builder-source-data-boundary-governance.v0.1.md` |
-| Data classification | This UI-1 map references the data-classification lane so conceptual categories do not imply approved data scope. | CLO-52 prerequisite map, `docs/agent-builder/decision-records/agent-builder-privacy-data-boundary-governance.v0.1.md`, and `docs/agent-builder/decision-records/agent-builder-source-data-boundary-governance.v0.1.md` |
-| Runtime/model behavior | This UI-1 map keeps runtime/model behavior external to UI-1 and separately governed. | CLO-52 prerequisite map and `docs/agent-builder/decision-records/agent-builder-runtime-model-call-governance.v0.1.md` |
-| Drive authority | This UI-1 map references the Drive lane so conceptual categories do not imply Drive-based source or runtime authority. | CLO-52 prerequisite map, `docs/agent-builder/decision-records/agent-builder-drive-behavior-governance.v0.1.md`, and `docs/agent-builder/decision-records/agent-builder-source-data-boundary-governance.v0.1.md` |
-| Retention/logging/records | This UI-1 map references the records lane so conceptual categories do not imply storage, retention, or logging decisions. | CLO-52 prerequisite map and `docs/agent-builder/decision-records/agent-builder-audit-log-records-retention-governance.v0.1.md` |
-| Release/rollback | This UI-1 map references the release/rollback lane so status language is not mistaken for release interpretation. | CLO-52 prerequisite map and `docs/agent-builder/decision-records/agent-builder-release-rollback-governance.v0.1.md` |
-| Operational approval | This UI-1 map references the operational-approval lane so review language is not mistaken for authority to act. | CLO-52 prerequisite map and `docs/agent-builder/decision-records/agent-builder-operational-approval-governance.v0.1.md` |
+| Operator scope | This UI-1 map depends on the bounded operator-scope lane already identified in operator-readiness-prerequisite-map. | operator-readiness-prerequisite-map prerequisite map and `docs/agent-builder/decision-records/agent-builder-cli-operator-planning-governance.v0.1.md` |
+| Source authority | This UI-1 map references source-authority boundaries so category names do not imply stronger authority. | operator-readiness-prerequisite-map prerequisite map, `docs/agent-builder/decision-records/agent-builder-source-boundary-approval-authority.v0.1.md`, and `docs/agent-builder/decision-records/agent-builder-source-data-boundary-governance.v0.1.md` |
+| Data classification | This UI-1 map references the data-classification lane so conceptual categories do not imply approved data scope. | operator-readiness-prerequisite-map prerequisite map, `docs/agent-builder/decision-records/agent-builder-privacy-data-boundary-governance.v0.1.md`, and `docs/agent-builder/decision-records/agent-builder-source-data-boundary-governance.v0.1.md` |
+| Runtime/model behavior | This UI-1 map keeps runtime/model behavior external to UI-1 and separately governed. | operator-readiness-prerequisite-map prerequisite map and `docs/agent-builder/decision-records/agent-builder-runtime-model-call-governance.v0.1.md` |
+| Drive authority | This UI-1 map references the Drive lane so conceptual categories do not imply Drive-based source or runtime authority. | operator-readiness-prerequisite-map prerequisite map, `docs/agent-builder/decision-records/agent-builder-drive-behavior-governance.v0.1.md`, and `docs/agent-builder/decision-records/agent-builder-source-data-boundary-governance.v0.1.md` |
+| Retention/logging/records | This UI-1 map references the records lane so conceptual categories do not imply storage, retention, or logging decisions. | operator-readiness-prerequisite-map prerequisite map and `docs/agent-builder/decision-records/agent-builder-audit-log-records-retention-governance.v0.1.md` |
+| Release/rollback | This UI-1 map references the release/rollback lane so status language is not mistaken for release interpretation. | operator-readiness-prerequisite-map prerequisite map and `docs/agent-builder/decision-records/agent-builder-release-rollback-governance.v0.1.md` |
+| Operational approval | This UI-1 map references the operational-approval lane so review language is not mistaken for authority to act. | operator-readiness-prerequisite-map prerequisite map and `docs/agent-builder/decision-records/agent-builder-operational-approval-governance.v0.1.md` |
 
 ## 11. Conceptual Accessibility Expectations
 
@@ -418,4 +418,4 @@ Human review should clarify:
 - how future planning should label human-provided context so it cannot be mistaken for repo evidence, source authority, or Drive authority
 - whether `source limits` and `action boundaries` should remain distinct categories or be kept adjacent only
 - what minimum future handoff should exist between this UI-1 map and any later UI-2 or UI-3 proposal
-- whether additional CLO-54 language is needed to keep review/operator terminology stable without becoming a workflow definition
+- whether additional reviewer-information-architecture language is needed to keep review/operator terminology stable without becoming a workflow definition

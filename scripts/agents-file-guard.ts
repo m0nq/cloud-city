@@ -9,7 +9,7 @@ export type AgentsSnapshot = {
 };
 
 export const agentsFilePath = path.join(process.cwd(), 'AGENTS.md');
-export const snapshotFilePath = path.join(process.cwd(), 'test-results', '.clo-140-agents-snapshot.json');
+export const snapshotFilePath = path.join(process.cwd(), 'test-results', '.agents-file-snapshot.json');
 
 export const snapshotForContent = (content: string | null): AgentsSnapshot => ({
     exists: content !== null,
@@ -27,7 +27,7 @@ export const agentsSnapshotMatches = (snapshot: AgentsSnapshot, content: string 
 
 export const writeAgentsSnapshot = () => {
     if (fs.existsSync(snapshotFilePath)) {
-        throw new Error('Refusing to start CLO-140 because a prior AGENTS.md guard snapshot already exists.');
+        throw new Error('Refusing to start the agents-file guard because a prior snapshot already exists.');
     }
 
     fs.mkdirSync(path.dirname(snapshotFilePath), { recursive: true });
@@ -36,7 +36,7 @@ export const writeAgentsSnapshot = () => {
 
 export const verifyAgentsSnapshot = () => {
     if (!fs.existsSync(snapshotFilePath)) {
-        throw new Error('CLO-140 AGENTS.md guard snapshot is missing; refusing to infer file ownership.');
+        throw new Error('The agents-file guard snapshot is missing; refusing to infer file ownership.');
     }
 
     const snapshot = JSON.parse(fs.readFileSync(snapshotFilePath, 'utf8')) as AgentsSnapshot;
@@ -44,7 +44,7 @@ export const verifyAgentsSnapshot = () => {
 
     if (!agentsSnapshotMatches(snapshot, currentContent)) {
         throw new Error(
-            'AGENTS.md changed during the CLO-140 run. No cleanup or reconstruction was attempted; preserve the file for human review.'
+            'AGENTS.md changed during the agents-file guard run. No cleanup or reconstruction was attempted; preserve the file for human review.'
         );
     }
 

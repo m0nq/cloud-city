@@ -1,5 +1,5 @@
 {
-  "fixture_id": "SFR-CLO52-LANE",
+  "fixture_id": "SFR-PREREQUISITE-LANE",
   "planning_reference": "Synthetic planning note Beta",
   "workflow_title": "Invented prerequisite lane question",
   "context_category": "synthetic",
@@ -9,7 +9,7 @@
   "forbidden_uses": ["Implementation direction", "Release decisions", "Operational use"],
   "permitted_decisions": [
     "later bounded L2 candidate",
-    "first implicated CLO-52 lane dependency card",
+    "first implicated prerequisite lane dependency card",
     "hold / clarify"
   ],
   "evidence_guidance": "repo-first human placement",

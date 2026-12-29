@@ -5,7 +5,7 @@
 - Docs-only.
 - Planning-only.
 - Synthetic-first.
-- Read-only repository inspection completed for CLO-82.
+- Read-only repository inspection completed for local-implementation-contract-validation-plan.
 - Baseline: `04bdfa3 docs(agent-builder): clarify first slice delivery prerequisites`.
 
 This record does not approve implementation, executable tests, fixtures, CLI behavior, a local server, worktrees, branches, commits, pushes, pull requests, routes, components, package changes, authentication changes, shared access, deployment, merge, release, production readiness, external communication, autonomous action, or authority to act.
@@ -24,7 +24,7 @@ More precise result:
 
 ## Purpose
 
-This record resolves the bounded-but-unselected planning items from CLO-81 by defining an exact, reversible Stage 1 proposal.
+This record resolves the bounded-but-unselected planning items from definition-of-ready-reassessment by defining an exact, reversible Stage 1 proposal.
 
 It specifies:
 
@@ -38,7 +38,7 @@ It specifies:
 - disable, removal, and revert behavior;
 - stop conditions and non-approvals.
 
-CLO-83 must separately approve, narrow, reject, or hold this contract before implementation begins.
+stage-1-implementation-authorization must separately approve, narrow, reject, or hold this contract before implementation begins.
 
 ## Verified Repository Facts
 
@@ -199,7 +199,7 @@ Directory:
 Files:
 
 1. `valid_later_bounded_l2_candidate.synthetic.json`
-2. `valid_clo52_lane_dependency.synthetic.json`
+2. `valid_prerequisite_lane_dependency.synthetic.json`
 3. `valid_hold_clarify_ambiguity.synthetic.json`
 4. `invalid_operational_data_field.synthetic.json`
 5. `invalid_source_retrieval_instruction.synthetic.json`
@@ -277,7 +277,7 @@ Rules:
 Classifications:
 
 1. `later bounded L2 candidate`
-2. `first implicated CLO-52 lane dependency card`
+2. `first implicated prerequisite lane dependency card`
 3. `hold / clarify`
 
 Reminder:
@@ -298,7 +298,7 @@ Expected fixture validation:
 Test-only expected reviewer outcomes:
 
 - fixture 1: `later bounded L2 candidate`;
-- fixture 2: `first implicated CLO-52 lane dependency card`;
+- fixture 2: `first implicated prerequisite lane dependency card`;
 - fixture 3: `hold / clarify`;
 - fixture 12: reset/reload/leave restoration checks.
 
@@ -583,7 +583,7 @@ Automated tests do not substitute for manual visual, focus, responsive, or scree
 
 ## Delivery And Review
 
-Only after CLO-83 authorization:
+Only after stage-1-implementation-authorization authorization:
 
 1. verify `/main` preflight and baseline;
 2. create an explicitly approved sibling worktree;
@@ -676,7 +676,7 @@ Remote validation requires:
 
 PASS means pass for human review only. It does not authorize shared access, deployment, release, production readiness, operational use, external communication, or authority to act.
 
-## CLO-82 Decisions
+## local-implementation-contract-validation-plan Decisions
 
 1. Stage 1 does not use the production Next application.
 2. Stage 1 uses a native HTML loopback surface served by the Agent Builder CLI.
@@ -686,19 +686,19 @@ PASS means pass for human review only. It does not authorize shared access, depl
 6. Rendering, CSP, headers, inert text, and safe errors are explicit.
 7. Current remote CI is post-merge main-push evidence, not PR evidence.
 8. Exact files, tests, QA, delivery, removal, and revert paths are defined.
-9. Implementation remains unapproved pending CLO-83.
+9. Implementation remains unapproved pending stage-1-implementation-authorization.
 
 ## Recommended Next Branch
 
-`CLO-83 — Founder decision on first-slice Stage 1 local implementation authorization`
+`stage-1-implementation-authorization — Founder decision on first-slice Stage 1 local implementation authorization`
 
-CLO-83 should adopt, narrow, reject, or hold this exact contract; name baseline/file scope; record acceptance, validation, non-approvals, and stop conditions; and decide whether a later implementation issue may create a worktree, branch, code, tests, and PR.
+stage-1-implementation-authorization should adopt, narrow, reject, or hold this exact contract; name baseline/file scope; record acceptance, validation, non-approvals, and stop conditions; and decide whether a later implementation issue may create a worktree, branch, code, tests, and PR.
 
-CLO-83 remains distinct from merge, deployment, release, production readiness, and operational approval.
+stage-1-implementation-authorization remains distinct from merge, deployment, release, production readiness, and operational approval.
 
-## Acceptance Criteria For CLO-82
+## Acceptance Criteria For local-implementation-contract-validation-plan
 
-CLO-82 passes for human review when:
+local-implementation-contract-validation-plan passes for human review when:
 
 - repository facts and workflow limits are explicit;
 - the selected surface avoids production routing, analytics, and deployment;

@@ -29,7 +29,7 @@ import {
     type WordPressReadTransport
 } from '@/wordpress-executor/transport';
 
-const SYNTHETIC_SECRET = 'CLO135_SYNTHETIC_SECRET_DO_NOT_LOG_6f2b';
+const SYNTHETIC_SECRET = 'WORDPRESS_SYNTHETIC_SECRET_DO_NOT_LOG_6f2b';
 const MACHINE_USER_ID = 73;
 
 function knownGoodPost(overrides: Partial<CanonicalPost> = {}): CanonicalPost {
@@ -167,7 +167,7 @@ function editableDraftPayload(overrides: Record<string, unknown> = {}): Record<s
     };
 }
 
-describe('CLO-135 semantic REST transport and provider boundary', () => {
+describe('WordPress semantic REST transport and provider boundary', () => {
     it('accepts only HTTPS production origins and exposes no generic request surface', () => {
         expect(() => new WordPressRestReadTransport({ baseUrl: 'http://cirquitree.com', username: 'machine' })).toThrow(
             'requires HTTPS'

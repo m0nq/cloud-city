@@ -1,10 +1,10 @@
-# CLO-140 Loop 1 — Local browser-testing foundation SDD v0.4 amendment
+# Local browser-testing foundation Loop 1 — Local browser-testing foundation SDD v0.4 amendment
 
 Date: 2026-11-29
-Controlling predecessor: [SDD v0.3](./CLO-140-loop1-local-e2e-sdd.v0.3.md)
-Issue: [CLO-140](https://linear.app/cloud-city-fest/issue/CLO-140/cicd-add-playwright-e2e-gates-around-vercel-deployment)
+Controlling predecessor: [SDD v0.3](./local-browser-testing-foundation-loop1-local-e2e-sdd.v0.3.md)
+Historical work-item context: maintained outside the repository
 
-This is a narrow safeguard amendment. All v0.3 scope, ownership and exclusions remain binding. It does not reopen runner selection, CLO-171 creative direction or later CI/CD work.
+This is a narrow safeguard amendment. All v0.3 scope, ownership and exclusions remain binding. It does not reopen runner selection, relationship-experience creative direction or later CI/CD work.
 
 ## Amendments
 
@@ -20,7 +20,7 @@ Collapsed and expanded scans use the applicable WCAG A/AA tag set:
 wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22a, wcag22aa
 ```
 
-Each scan retains actual `violations`, `incomplete`, `passes` and `inapplicable` results as an attachment, alongside the stable fingerprint summary. The inherited CLO-174 Instagram and Facebook footer `link-name` findings remain individually attributed in both relationship states. No region or rule is broadly excluded, and an axe result is not represented as complete WCAG conformance.
+Each scan retains actual `violations`, `incomplete`, `passes` and `inapplicable` results as an attachment, alongside the stable fingerprint summary. The inherited signup-footer-accessibility-remediation Instagram and Facebook footer `link-name` findings remain individually attributed in both relationship states. No region or rule is broadly excluded, and an axe result is not represented as complete WCAG conformance.
 
 The current evidence records one `color-contrast` rule as `incomplete` with serious impact in each state: 6 nodes collapsed and 27 expanded. This is neither a confirmed violation nor a pass; actual rendered contrast review remains open to the responsible design/accessibility owners.
 

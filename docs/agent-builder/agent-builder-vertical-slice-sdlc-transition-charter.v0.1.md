@@ -5,7 +5,7 @@
 - Docs-only.
 - Planning-only.
 - Transition charter only.
-- Created for CLO-75: `Define vertical-slice SDLC transition charter for Agent Builder`.
+- Created for static-reviewer-workflow-prototype: `Define vertical-slice SDLC transition charter for Agent Builder`.
 - Baseline: `0676e58 docs(agent-builder): define reviewer workflow IA`.
 
 This artifact does not approve implementation, runtime behavior, source automation, Drive runtime authority, UI implementation, CLI behavior, database changes, persistence, logging, retained records, release, operational approval, production readiness, autonomous action, external communication, or authority to act.
@@ -26,7 +26,7 @@ The goal is not to start implementation. The goal is to make implementation star
 
 ## 4. Why This Charter Exists
 
-CLO-74 defined a non-runtime reviewer workflow information architecture. That makes IA/UX/UI planning more concrete.
+reviewer-workflow-information-architecture defined a non-runtime reviewer workflow information architecture. That makes IA/UX/UI planning more concrete.
 
 Before any UI, database, or core-functionality work begins, the project needs a different operating model:
 
@@ -297,11 +297,11 @@ Stop and defer if future work attempts to:
 
 Recommended next card:
 
-`CLO-76 — Define first candidate vertical slice and Definition of Ready`
+`candidate-vertical-slice — Define first candidate vertical slice and Definition of Ready`
 
 Rationale:
 
-- CLO-75 defines the transition charter.
+- static-reviewer-workflow-prototype defines the transition charter.
 - The next bottleneck is choosing and scoping the first slice before data, persistence, test, release, IA/UX, or UI work proceeds.
 - This keeps the project in planning mode while preparing for disciplined vertical-slice development.
 
@@ -365,6 +365,6 @@ git diff --check
 Human review should clarify:
 
 - whether the first candidate slice should be the synthetic context-packet reviewer workflow;
-- whether CLO-76 should define Definition of Ready only or include first-slice scope;
+- whether candidate-vertical-slice should define Definition of Ready only or include first-slice scope;
 - whether persistence/data boundary planning should be separate from first-slice planning;
-- whether static prototype planning should remain deferred until CLO-76 is complete.
+- whether static prototype planning should remain deferred until candidate-vertical-slice is complete.
