@@ -5,7 +5,7 @@ export const Content = () => {
         <>
             <div className={styles.contentContainer}>
                 <p className={styles.paragraph}>
-                    Sign up to receive Cloud City updates about future events.
+                    Sign up to receive Cloud City updates.
                 </p>
                 <p className={styles.subparagraph}>
                     Look out for an email to confirm your subscription. Unsubscribe at any time.{' '}

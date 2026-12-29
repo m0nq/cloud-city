@@ -6,7 +6,7 @@ describe("Signup Content", () => {
     it("preserves the purpose and explains confirmation, unsubscribe, and privacy policy", () => {
         render(<Content />);
 
-        expect(screen.getByText("Sign up to receive Cloud City updates about future events.")).toBeInTheDocument();
+        expect(screen.getByText("Sign up to receive Cloud City updates.")).toBeInTheDocument();
         const privacyLink = screen.getByRole("link", { name: "Privacy Policy" });
         expect(privacyLink).toHaveAttribute(
             "href", "https://www.cloudcityfestival.com/privacy-policy"

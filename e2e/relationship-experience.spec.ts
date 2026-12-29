@@ -356,7 +356,7 @@ test('supports keyboard disclosure, focus visibility, persistence, and form vali
     await page.keyboard.press('Enter');
 
     await expect(details).toHaveAttribute('open', '');
-    await expect(relationship.getByText('Sign up to receive Cloud City updates about future events.', { exact: true })).toBeVisible();
+    await expect(relationship.getByText('Sign up to receive Cloud City updates.', { exact: true })).toBeVisible();
     await expect(relationship.getByText(/Look out for an email to confirm your subscription\. Unsubscribe at any time\./)).toBeVisible();
     const firstName = relationship.getByLabel('First Name (Optional)');
     const email = relationship.getByLabel('Email');
