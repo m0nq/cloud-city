@@ -313,7 +313,7 @@
         @apply flex flex-col gap-1 font-light w-full h-fit border-none;
 
         .label {
-            @apply mt-2 font-normal leading-tight;
+            @apply my-2 font-normal leading-tight;
         }
 
         .input {
