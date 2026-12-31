@@ -14,7 +14,9 @@ export const subscribeMember = async (values: unknown) => {
     }
 
     try {
-        const newsletterSignupProvider = createNewsletterSignupProvider();
+        const newsletterSignupProvider = createNewsletterSignupProvider({
+            fetchImpl: process.env.NODE_ENV === 'test' ? undefined : fetch
+        });
         await newsletterSignupProvider.subscribe(normalizedValues);
         return { ok: true };
     } catch (error) {

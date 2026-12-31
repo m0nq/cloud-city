@@ -39,7 +39,10 @@ const createLoopbackServer = async (handler: LoopbackHandler) => {
     };
 };
 
-const loadMailerActionsModule = async (envOverrides: Record<string, string> = {}) => {
+const loadMailerActionsModule = async (
+    envOverrides: Record<string, string> = {},
+    nodeEnvironment: 'development' | 'production' | 'test' = 'test'
+) => {
     jest.resetModules();
 
     const testEnv = { ...ORIGINAL_ENV };
@@ -54,7 +57,7 @@ const loadMailerActionsModule = async (envOverrides: Record<string, string> = {}
     ]) {
         delete testEnv[name];
     }
-    process.env = { ...testEnv, ...envOverrides };
+    process.env = { ...testEnv, NODE_ENV: nodeEnvironment, ...envOverrides };
 
     const mockCreateOrUpdate = jest.fn();
     const mockMailerLiteCtor = jest.fn().mockImplementation(() => ({
@@ -415,7 +418,7 @@ describe('mailer-actions', () => {
         }));
     });
 
-    it('denies Brevo transport from the public action even with complete configuration', async () => {
+    it('blocks Brevo transport in automated tests even with complete fictional configuration', async () => {
         const fetchMock = jest.fn();
         global.fetch = fetchMock as unknown as typeof fetch;
         const { subscribeMember, mockMailerLiteCtor } = await loadMailerActionsModule({
@@ -431,6 +434,75 @@ describe('mailer-actions', () => {
         expect(result).toEqual({ ok: false });
         expect(mockMailerLiteCtor).not.toHaveBeenCalled();
         expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('wires the Brevo transport through the server action outside automated test mode', async () => {
+        const fetchMock = jest.fn().mockResolvedValue({ ok: true, status: 201 });
+        global.fetch = fetchMock as unknown as typeof fetch;
+        const { subscribeMember, mockMailerLiteCtor } = await loadMailerActionsModule(
+            createBrevoEnvironment(),
+            'development'
+        );
+
+        const result = await subscribeMember(validValues);
+
+        expect(result).toEqual({ ok: true });
+        expect(mockMailerLiteCtor).not.toHaveBeenCalled();
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        const [requestUrl, requestInit] = fetchMock.mock.calls[0] as [string, RequestInit];
+        expect(requestUrl).toBe('https://api.brevo.com/v3/contacts/doubleOptinConfirmation');
+        expect(requestInit).toMatchObject({
+            method: 'POST',
+            headers: {
+                accept: 'application/json',
+                'content-type': 'application/json',
+                'api-key': 'synthetic-brevo-key'
+            },
+            body: JSON.stringify({
+                email: 'ada@example.com',
+                includeListIds: [42],
+                redirectionUrl: CANONICAL_BREVO_REDIRECT_URL,
+                templateId: 7,
+                attributes: {
+                    FIRSTNAME: 'Ada'
+                }
+            }),
+            redirect: 'error',
+            cache: 'no-store'
+        });
+        expect(requestInit.signal).toBeTruthy();
+    });
+
+    it('maps an ambiguous Brevo response through the public action without retrying', async () => {
+        const fetchMock = jest.fn().mockResolvedValue({ ok: true, status: 204 });
+        global.fetch = fetchMock as unknown as typeof fetch;
+        const { subscribeMember } = await loadMailerActionsModule(createBrevoEnvironment(), 'development');
+
+        const result = await subscribeMember(validValues);
+
+        expect(result).toEqual({ ok: false, outcome: 'unknown' });
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('maps a nameless Brevo submission through the public action without a last-name attribute', async () => {
+        const fetchMock = jest.fn().mockResolvedValue({ ok: true, status: 201 });
+        global.fetch = fetchMock as unknown as typeof fetch;
+        const { subscribeMember } = await loadMailerActionsModule(createBrevoEnvironment(), 'development');
+
+        const result = await subscribeMember({
+            email: 'ada@example.com',
+            lastName: 'Lovelace',
+            other: ''
+        });
+
+        expect(result).toEqual({ ok: true });
+        const [, requestInit] = fetchMock.mock.calls[0] as [string, RequestInit];
+        expect(JSON.parse(String(requestInit.body))).toEqual({
+            email: 'ada@example.com',
+            includeListIds: [42],
+            redirectionUrl: CANONICAL_BREVO_REDIRECT_URL,
+            templateId: 7
+        });
     });
 
     it('maps a valid Brevo DOI request only through an explicitly injected synthetic transport', async () => {

@@ -159,10 +159,12 @@ name shape, and the honeypot before constructing a provider. It returns only a
 generic success/failure result and does not log provider payloads, keys, raw
 errors, or addresses. Brevo uses the native DOI request with a bounded timeout
 and no automatic retry; ambiguous mutating outcomes are surfaced generically and
-are not retried. The public server action intentionally does not provide a live
-Brevo transport: complete or dummy configuration alone cannot send a request.
-Only an explicitly injected transport can exercise the adapter, preserving the
-inactive qualification boundary. The current implementation does not provide
+are not retried. The public server action supplies the runtime server transport
+only when `CC_SIGNUP_PROVIDER=brevo` is explicitly selected; MailerLite remains
+the default, and configuration is not an activation grant. Jest tests fail
+closed for Brevo even when fictional Brevo values are present, while browser
+fixtures use MailerLite and do not set valid Brevo configuration. Provider tests
+may inject a fictional transport. The current implementation does not provide
 rate limiting, bot scoring, or provider-side duplicate/suppression proof, so
 repeated requests and automated submissions remain activation-time
 abuse-prevention dependencies. A successful request means confirmation was
@@ -183,8 +185,7 @@ override is not used by the public action. The Playwright harness uses the
 test-only `CC_SYNTHETIC_PROVIDER_MODE=1` marker together with a loopback-only
 `CC_SYNTHETIC_MAILERLITE_BASE_PATH`; the provider rejects the base path without
 that marker or with a non-loopback URL. Do not set either value in a deployed
-environment. The public action supplies neither a live Brevo transport nor
-provider activation. Do not derive approval from the same
+environment. The public action does not derive approval from the same
 environment value, request headers, or `HOST_DOMAIN`. Effective route binding and
 provider settings remain unverified. The confirmation page cannot establish
 subscription status from a redirect or query parameter and shows neutral guidance
