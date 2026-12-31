@@ -38,3 +38,10 @@ If applicable, add screenshots to help explain your problem.
 
 **Additional context**
 Add any other context about the problem here.
+
+## Verification
+
+- Expected behavior or acceptance criteria:
+- Reproduction evidence or fixture:
+- Regression check to run:
+- Is this a shared-boundary or governed change? If yes, link the spec packet or authoritative record:
