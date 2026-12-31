@@ -98,6 +98,8 @@ jobs:
               run: bash scripts/test-vercel-build-with-local-config.sh
             - run: corepack pnpm peers check
             - run: corepack pnpm lint
+            - name: Check active spec packets
+              run: corepack pnpm spec:check
             - run: corepack pnpm typecheck
             - name: Run mandatory Jest suite
               env:
