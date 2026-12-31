@@ -15,6 +15,7 @@
         "start": "next start",
         "serve": "npx serve@latest out",
         "lint": "eslint .",
+        "spec:check": "tsx scripts/spec-check.ts",
         "typegen": "next typegen",
         "typecheck": "next typegen && tsc --project tsconfig.typecheck.json --noEmit --pretty false",
         "format": "prettier . --write",

@@ -11,3 +11,13 @@ As a \_**\_ I want to \_\_** so that I can \_\_\_\_
 ## Estimated Time
 
 ## Acceptance Criteria
+
+- [ ] Each material requirement is observable and testable.
+
+## SDD routing
+
+- Lane: `tiny` / `bug` / `standard` / `governed`
+- Spec packet or authoritative record: `docs/specs/<semantic-slug>.md` or link
+- Non-goals:
+- Validation evidence:
+- Owner and next action:
