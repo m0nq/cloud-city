@@ -461,12 +461,12 @@ test('prevents duplicate server-action submissions while the loopback provider i
     expect((await readSignupRequests()).requests).toHaveLength(1);
 });
 
-test('keeps Brevo transport inactive in the rendered server-action journey', async ({ page }) => {
+test('fails closed for malformed Brevo configuration in the rendered server-action journey', async ({ page }) => {
     const preview = await launchConfiguredPreview(3424, {
         CC_SIGNUP_PROVIDER: 'brevo',
         CC_BREVO_API_KEY: 'synthetic-brevo-key',
         CC_BREVO_SIGNUP_LIST_ID: '42',
-        CC_BREVO_DOI_TEMPLATE_ID: '7',
+        CC_BREVO_DOI_TEMPLATE_ID: 'not-an-id',
         CC_BREVO_DOI_REDIRECT_URL: canonicalConfirmationURL
     });
 
