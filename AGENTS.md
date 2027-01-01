@@ -137,6 +137,55 @@ Follow `docs/development/api-diagnostics.md` for operational procedures.
 - For Google Drive docs, perform readback after writes. For important docs, note whether browser-rendered visual QA was performed or remains open.
 - Do not perform external account, production data, email campaign, deployment, analytics, Vercel, MailerLite, WordPress, or outbound communication mutations without explicit approval.
 
+### Cross-agent artifact exchange
+
+Within a Founder-approved engineering task envelope, use the authorized shared
+Google Drive through the connected Drive tools when exchanging non-sensitive
+specifications, analysis artifacts, review packets, evidence, or handoff files
+between Codex and Cloud City Control Centers. This subsection implements the
+Founder-approved Shared Artifact Exchange v1.0 envelope and the canonical
+[AI Draft and Log Protocol §17](https://docs.google.com/document/d/1asoWS1gSXOy_ITTqHH7E9A9wnge4Ei3tP5fZ6Mucs3U/edit).
+Outside that approved envelope, existing project, user-scoped, and Agent
+Builder local-agent Drive restrictions remain in force.
+
+- Verify the approved Drive location and access before use; do not assume a
+  workstation mount or synchronization state is available to another agent.
+- Use `AI_Drafts` for temporary exchange copies and `AI_Logs` for durable,
+  human-readable traceability when a log is required.
+- Before transfer, identify the work item, artifact and version, sender,
+  recipient, purpose, stable Drive reference, provenance, integrity evidence,
+  lifecycle classification, and cleanup owner.
+- For unchanged-byte artifacts, verify size and checksum where supported. For
+  native Google Workspace artifacts, verify file identity, revision, and
+  relevant content readback. Do not require a standalone manifest or new
+  tooling.
+- Verify that the recipient can list, fetch, and read the exact artifact. Do
+  not claim delivery from a local copy alone.
+- Keep repository files and other designated canonical records authoritative.
+  Drive exchange copies are not runtime source authority, release authority, or
+  operational approval.
+- Transfer only the minimum necessary non-sensitive artifacts. Never transfer
+  credentials, tokens, secret-bearing URLs, unauthorized personal data, or
+  unrelated files.
+- Preserve existing Drive permissions. Do not broaden sharing or bypass access
+  restrictions.
+- Within the approved envelope, the named cleanup owner may move exact
+  temporary exchange copies to recoverable Drive Trash after confirmed
+  consumption, completion of the associated review, preservation of required
+  evidence, and clearance of active dependencies. Repeated per-copy Founder
+  approval is not required when those conditions and authority are explicit.
+- Never permanently delete files, delete canonical records, or expand
+  permissions. If identity, authority, retention, consumption, recipient
+  readability, or dependency clearance is uncertain, retain the artifact and
+  report the gap.
+- If exchange fails, classify the access, synchronization, permission, or
+  recipient-readability boundary and request only the minimum human action.
+
+This guidance is not a general Drive grant and does not authorize Agent Builder
+runtime Drive reads, writes, synchronization, source ingestion, persistence, or
+Drive-backed operational authority. Those capabilities remain separately
+governed.
+
 ## Review Expectations
 
 - Follow [code_review.md](./code_review.md) for reviews, pre-merge checks, and self-review before committing or pushing changes.
