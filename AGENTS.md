@@ -137,6 +137,40 @@ Follow `docs/development/api-diagnostics.md` for operational procedures.
 - For Google Drive docs, perform readback after writes. For important docs, note whether browser-rendered visual QA was performed or remains open.
 - Do not perform external account, production data, email campaign, deployment, analytics, Vercel, MailerLite, WordPress, or outbound communication mutations without explicit approval.
 
+### Cross-agent artifact exchange
+
+Use the authorized shared Google Drive through the connected Drive tools when
+exchanging non-sensitive specifications, analysis artifacts, review packets,
+evidence, or handoff files between Codex and Cloud City Control Centers.
+
+- Verify the approved Drive location and access before use; do not assume a
+  workstation mount or synchronization state is available to another agent.
+- Use `AI_Drafts` for temporary exchange copies and `AI_Logs` for durable,
+  human-readable traceability when a log is required.
+- Preserve source provenance, version, candidate or commit identifiers, stable
+  Drive references, and integrity metadata where appropriate.
+- Verify that the recipient can list, fetch, and read the exact artifact. Do
+  not claim delivery from a local copy alone.
+- Keep repository files and other designated canonical records authoritative.
+  Drive exchange copies are not runtime source authority, release authority, or
+  operational approval.
+- Transfer only the minimum necessary non-sensitive artifacts. Never transfer
+  credentials, tokens, secret-bearing URLs, unauthorized personal data, or
+  unrelated files.
+- Preserve existing Drive permissions. Do not broaden sharing or bypass access
+  restrictions.
+- Clean up only explicitly authorized temporary copies after confirmed
+  consumption and completion; use recoverable trash and preserve canonical
+  records, required evidence, and active dependencies.
+- If identity, retention, consumption status, or recipient readability is
+  uncertain, retain the artifact and report the gap.
+- If exchange fails, classify the access, synchronization, permission, or
+  recipient-readability boundary and request only the minimum human action.
+
+This guidance does not authorize Agent Builder runtime Drive reads, writes,
+synchronization, source ingestion, persistence, or Drive-backed operational
+authority. Those capabilities remain separately governed.
+
 ## Review Expectations
 
 - Follow [code_review.md](./code_review.md) for reviews, pre-merge checks, and self-review before committing or pushing changes.
